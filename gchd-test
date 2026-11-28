@@ -35,13 +35,21 @@ SUITE_VERSION=$(cat "$HERE/VERSION" 2>/dev/null || echo unknown)
 # ------------------------------------------------------------ registry
 
 PARTS=()		# part names in menu order
-declare -A PART_TITLE PART_SETUP
-CASES=()		# "part|tag|title|function"
+declare -A PART_TITLE PART_SETUP PART_ROUNDS PART_ROUND
+CASES=()		# "part|tag|title|function|scope"
 
-# part NAME TITLE SETUP: a part of the suite (an input or a program).
-part() { PARTS+=("$1"); PART_TITLE[$1]=$2; PART_SETUP[$1]=$3; }
-# tcase PART fast|deep TITLE FUNCTION: a case; fast cases run in both.
-tcase() { CASES+=("$1|$2|$3|$4"); }
+# part NAME TITLE SETUP [ROUNDS ROUND]: a part of the suite (an input or a
+# program). With ROUNDS (prints the rounds, e.g. the TV systems the tester
+# has) its cases run once per round, ROUND NAME NUMBER starting each round
+# (e.g. connecting that source); cases with the scope "once" only in the
+# last round.
+part() {
+	PARTS+=("$1"); PART_TITLE[$1]=$2; PART_SETUP[$1]=$3
+	PART_ROUNDS[$1]=${4:-}; PART_ROUND[$1]=${5:-}
+}
+# tcase PART fast|deep TITLE FUNCTION [once]: a case; fast cases run in
+# both tests.
+tcase() { CASES+=("$1|$2|$3|$4|${5:-round}"); }
 
 # shellcheck source=parts/analog.sh
 . "$HERE/parts/analog.sh"
@@ -54,30 +62,52 @@ LATER="S-video, component, HDMI, settings window, text menu, OBS plugin, install
 
 # run_part NAME: its setup, then its cases (all, or the fast ones).
 run_part() {
-	local c p t title fn
+	local c p t title fn scope
 	PART=$1
 	CASE=setup
 	printf '\n%s##### %s (%s test)%s\n' "$B" "${PART_TITLE[$1]}" "$MODE" "$N"
 	log ""
 	log "##### ${PART_TITLE[$1]} ($MODE test)"
 	"${PART_SETUP[$1]}"
-	for c in "${CASES[@]}"; do
-		IFS='|' read -r p t title fn <<< "$c"
-		[ "$p" = "$1" ] || continue
-		[ "$MODE" = deep ] || [ "$t" = fast ] || continue
-		case_start "$title"
-		"$fn"
-		case_end
+	local rounds=- r n=0 last scope
+	[ -n "${PART_ROUNDS[$1]}" ] && rounds=$("${PART_ROUNDS[$1]}")
+	[ -n "$rounds" ] || rounds=-
+	last=$(echo "$rounds" | awk '{ print $NF }')
+	for r in $rounds; do
+		n=$((n + 1))
+		if [ "$r" != - ]; then
+			printf '\n%s----- %s: %s%s\n' "$B" "${PART_TITLE[$1]}" "$r" "$N"
+			log "----- $r"
+			"${PART_ROUND[$1]}" "$r" $n
+		fi
+		for c in "${CASES[@]}"; do
+			IFS='|' read -r p t title fn scope <<< "$c"
+			[ "$p" = "$1" ] || continue
+			[ "$MODE" = deep ] || [ "$t" = fast ] || continue
+			[ "$scope" = once ] && [ "$r" != "$last" ] && continue
+			if [ "$r" != - ] && [ "$scope" != once ]; then
+				case_start "$title ($r)"
+			else
+				case_start "$title"
+			fi
+			"$fn"
+			case_end
+		done
 	done
 }
 
 list_cases() {
-	local name c p t title fn
+	local name c p t title fn scope
 	for name in "${PARTS[@]}"; do
 		echo "${PART_TITLE[$name]} ($name):"
 		for c in "${CASES[@]}"; do
-			IFS='|' read -r p t title fn <<< "$c"
-			[ "$p" = "$name" ] && printf '  %-5s %s\n' "$t" "$title"
+			IFS='|' read -r p t title fn scope <<< "$c"
+			[ "$p" = "$name" ] || continue
+			if [ -n "${PART_ROUNDS[$name]}" ] && [ "$scope" != once ]; then
+				printf '  %-5s %s (each TV system)\n' "$t" "$title"
+			else
+				printf '  %-5s %s\n' "$t" "$title"
+			fi
 		done
 	done
 	echo "Later: $LATER"

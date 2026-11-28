@@ -20,7 +20,8 @@ a_expect() {
 a_rate() { case "$BASE" in 480i) echo 30000/1001 ;; *) echo 25/1 ;; esac; }
 
 # source_mode MODE: ask the tester to set the source to MODE (once), with
-# a window showing the source's picture to do it.
+# a window showing the source's picture to do it (a mode of the round's
+# TV system: 480i/240p or 576i/288p).
 source_mode() {
 	[ "$SRC" = "$1" ] && return 0
 	viewer_start "Elgato $ANAME"
@@ -40,21 +41,57 @@ a_defaults() {
 
 a_setup() {
 	input $AIN
-	viewer_start "Elgato $ANAME"
-	prompt "Connect the source to the Elgato's $ANAME input (video and the red/white audio) and switch it on; a window 'Elgato $ANAME' shows its picture. The window closes when you press Enter."
-	viewer_stop
-	have ntsc "Can the source output NTSC (60 Hz) 480i on $ANAME?"
-	have pal "Can the source output PAL (50 Hz) 576i on $ANAME?"
-	if [ "${HAVE[ntsc]}" = 1 ]; then BASE=480i; elif [ "${HAVE[pal]}" = 1 ]; then BASE=576i; else BASE=; fi
+	have ntsc "Do you have an NTSC (60 Hz, 480i) source for $ANAME?"
+	have pal "Do you have a PAL (50 Hz, 576i) source for $ANAME (another device or a setting of the same one)?"
 	if [ "$MODE" = deep ]; then
-		have p240 "Can it output 240p (NTSC progressive, e.g. older consoles)?"
-		have p288 "Can it output 288p (PAL progressive)?"
+		[ "${HAVE[ntsc]}" = 1 ] && have p240 "Can the NTSC source output 240p (e.g. older consoles in games)?"
+		[ "${HAVE[pal]}" = 1 ] && have p288 "Can the PAL source output 288p?"
 		have tone "Can you play a steady sound (a constant tone, e.g. from a phone with a 3.5 mm to RCA cable) into the red/white audio input for the audio level test?"
 	fi
+	BASE=
 	SRC=
-	input $AIN
 	a_defaults
-	[ -n "$BASE" ] || say "${R}No NTSC or PAL source on $ANAME: its cases are skipped.${N}"
+	[ "${HAVE[ntsc]}" = 1 ] || [ "${HAVE[pal]}" = 1 ] ||
+		say "${R}No NTSC or PAL source for $ANAME: its cases are skipped.${N}"
+}
+
+# The rounds: one per TV system the tester has (NTSC first); all cases of
+# a TV system run before the next source is connected.
+a_rounds() {
+	local r=
+	[ "${HAVE[ntsc]:-0}" = 1 ] && r="480i"
+	[ "${HAVE[pal]:-0}" = 1 ] && r="$r 576i"
+	echo "$r"
+}
+
+# a_round MODE NUMBER: connect the source of the round. From the second
+# round on, the deep test changes the source while capturing (the 60/50 Hz
+# change), the fast test just asks for it.
+a_round() {
+	local prev=$BASE
+	BASE=$1
+	a_defaults
+	if [ "$2" -gt 1 ] && [ "$MODE" = deep ]; then
+		case_start "TV system change $prev -> $1 while capturing"
+		kmark
+		viewer_start "Elgato $ANAME"
+		prompt "A window 'Elgato $ANAME' shows the $prev source. Now change to the $1 source (connect the other device to $ANAME, or change the setting) and wait until its picture is in the window."
+		SRC=$1
+		sleep 5
+		expect "change to $1 followed" "analog mode now $1|signal detected: input=$AIN mode=720x${1%i}" kmsg
+		viewer_stop
+		# shellcheck disable=SC2046
+		capture 8 $(a_expect $1)
+		confirm "The window showed the new source's picture after the change (perhaps reopened)?"
+		case_end
+	else
+		local sys=NTSC
+		[ "$1" = 576i ] && sys=PAL
+		viewer_start "Elgato $ANAME"
+		prompt "Connect the $sys source to the Elgato's $ANAME input (video and the red/white audio), switch it on and set it to $1; a window 'Elgato $ANAME' shows its picture. Keep a colourful picture on screen (e.g. a game's title or menu screen). The window closes when you press Enter."
+		viewer_stop
+		SRC=$1
+	fi
 }
 
 # needs_base: a source the cases can use.
@@ -76,7 +113,9 @@ a_capture() {
 
 a_modes() {
 	local m k n=0
-	for m in 480i 576i 240p 288p; do
+	local ms="480i 240p"
+	[ "$BASE" = 576i ] && ms="576i 288p"
+	for m in $ms; do
 		case $m in 480i) k=ntsc ;; 576i) k=pal ;; 240p) k=p240 ;; 288p) k=p288 ;; esac
 		[ "${HAVE[$k]:-0}" = 1 ] || continue
 		n=$((n + 1))
@@ -105,23 +144,6 @@ a_mode_change() {
 	expect "change back to $BASE followed" "analog mode now $BASE" kmsg
 	viewer_stop
 	confirm "The window showed the picture again after each change (perhaps reopened), in the right shape?"
-}
-
-a_family_change() {
-	local o
-	needs ntsc pal || return
-	o=576i; [ "$BASE" = 576i ] && o=480i
-	source_mode $BASE
-	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. Now change the source to $o (the other TV system: another console or its video setting) and wait until the picture is back."
-	SRC=$o
-	sleep 5
-	expect "change to $o followed" "analog mode now $o|signal detected: input=$AIN mode=720x${o%i}" kmsg
-	viewer_stop
-	# shellcheck disable=SC2046
-	capture 8 $(a_expect $o)
-	confirm "The window showed the new source's picture after the change (perhaps reopened)?"
-	source_mode $BASE
 }
 
 a_sizes() {
@@ -348,18 +370,18 @@ analog_cases() {
 	tcase "$1" fast "capture at the source's mode" a_capture
 	tcase "$1" deep "every source mode" a_modes
 	tcase "$1" deep "source mode change while capturing" a_mode_change
-	tcase "$1" deep "TV system change (60/50 Hz) while capturing" a_family_change
 	tcase "$1" fast "output sizes 640x480 and 480x360" a_sizes
 	tcase "$1" deep "stretch SD input" a_stretch
 	tcase "$1" fast "bitrate: CBR measured" a_bitrate_cbr
-	tcase "$1" deep "bitrate: VBR, limits, per output size, change while capturing" a_bitrate_more
 	tcase "$1" fast "picture: brightness and saturation measured" a_picture
-	tcase "$1" deep "picture: contrast, saturation, hue, change while capturing" a_picture_more
-	tcase "$1" deep "audio gain measured" a_audio
-	tcase "$1" fast "H.264 format" a_h264
-	tcase "$1" deep "close and reopen" a_reopen
-	tcase "$1" deep "signal lost and back while capturing" a_signal
-	tcase "$1" deep "USB unplugged while capturing" a_unplug
-	tcase "$1" deep "settings kept after a replug and a driver reload" a_persist
-	tcase "$1" fast "v4l2-compliance" a_compliance
+	# Once (in the last TV system's round): independent of the TV system.
+	tcase "$1" deep "bitrate: VBR, limits, per output size, change while capturing" a_bitrate_more once
+	tcase "$1" deep "picture: contrast, saturation, hue, change while capturing" a_picture_more once
+	tcase "$1" deep "audio gain measured" a_audio once
+	tcase "$1" fast "H.264 format" a_h264 once
+	tcase "$1" deep "close and reopen" a_reopen once
+	tcase "$1" deep "signal lost and back while capturing" a_signal once
+	tcase "$1" deep "USB unplugged while capturing" a_unplug once
+	tcase "$1" deep "settings kept after a replug and a driver reload" a_persist once
+	tcase "$1" fast "v4l2-compliance" a_compliance once
 }

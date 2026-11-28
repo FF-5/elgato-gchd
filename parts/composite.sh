@@ -3,5 +3,5 @@
 # Composite input (input 2): the analog cases (analog.sh).
 
 composite_setup() { AIN=2; ANAME=Composite; a_setup; }
-part composite "Composite" composite_setup
+part composite "Composite" composite_setup a_rounds a_round
 analog_cases composite

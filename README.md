@@ -29,8 +29,10 @@ never cleared.
   `ffprobe`, `ffplay`), `sudo`.
 - A source for the part: for composite a console or player with a
   composite (yellow) cable and its audio (red/white). The suite asks
-  which modes your source can output (NTSC 480i, PAL 576i, 240p, 288p);
-  cases for modes you do not have are skipped (SKIP), not failed.
+  which TV systems you have (NTSC 480i, PAL 576i; often two devices) and
+  whether they output 240p / 288p. All cases of one TV system run
+  before you are asked to connect the other source; cases for what you
+  do not have are skipped (SKIP), not failed.
 - For the deep test's audio case: a steady sound (a constant tone), for
   example a phone with a 3.5 mm to RCA cable. Without it that case is
   skipped.
