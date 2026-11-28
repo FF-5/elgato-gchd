@@ -4,21 +4,31 @@
 
 # pic_stats FILE: the picture's average over its frames after the first
 # 2.5 seconds (the device starts with dark pictures), from ffmpeg's
-# signalstats: "YAVG SATAVG HUEAVG YLOW YHIGH"
+# signalstats: "YAVG SATAVG HUE YLOW YHIGH"
 # (luma average, saturation average, hue average in degrees, luma 10th
 # and 90th percentile).
 pic_stats() {
 	# Decoded from the start (seeking into the stream loses the reference
-	# pictures), the first second dropped by the filter.
+	# pictures), the first 2.5 seconds dropped by the filter. The hue is
+	# the direction of the average colour (atan2 of the average V and U
+	# around 128): a hue rotation turns it by the rotation, also in a
+	# picture with little colour (the average of each pixel's hue does
+	# not: nearly grey pixels have random hues).
 	ffmpeg -v error -i "$1" -an -vf "trim=start=2.5,signalstats,metadata=print:file=-" \
 		-f null - 2>/dev/null |
 	awk -F= '
 		/signalstats.YAVG=/   { y += $2; n++ }
 		/signalstats.SATAVG=/ { s += $2 }
-		/signalstats.HUEAVG=/ { h += $2 }
+		/signalstats.UAVG=/   { u += $2 }
+		/signalstats.VAVG=/   { v += $2 }
 		/signalstats.YLOW=/   { lo += $2 }
 		/signalstats.YHIGH=/  { hi += $2 }
-		END { if (n) printf "%.1f %.1f %.1f %.1f %.1f\n", y / n, s / n, h / n, lo / n, hi / n }'
+		END {
+			if (!n) exit
+			h = atan2(v / n - 128, u / n - 128) * 180 / 3.14159265
+			if (h < 0) h += 360
+			printf "%.1f %.1f %.1f %.1f %.1f\n", y / n, s / n, h, lo / n, hi / n
+		}'
 }
 
 # pstat N "STATS": field N of pic_stats (1 YAVG, 2 SATAVG, 3 HUEAVG, 4 YLOW,
