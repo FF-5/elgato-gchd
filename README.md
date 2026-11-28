@@ -129,7 +129,8 @@ the colour range (Standard, Expanded). Picture settings (brightness, contrast, s
 hue) and the analog audio gain (−12 … +12 dB) are offered for every input
 (the gain for the analog audio of component, composite and S-video). The
 hue has no effect with a PAL source on composite or S-video (a limit of the
-device); the programs grey it out then. Without a desktop:
+device); the programs hide it then (it stays available on component and
+HDMI). Without a desktop:
 [`src/settings/gchd-settings`](src/settings/gchd-settings) (text menu) or
 `v4l2-ctl`.
 

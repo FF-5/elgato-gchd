@@ -104,6 +104,7 @@ struct gchd_vals {
 	int pic[5];		/* gchd_pic[] values */
 	int src_h;		/* HDMI/component source: height, 0 unknown */
 	bool src_i;		/* interlaced */
+	bool hue_off;		/* hue inactive (composite/S-video, PAL) */
 };
 
 /* The bitrate settings the driver keeps for an output size (its module
@@ -243,6 +244,7 @@ static bool gchd_vals_equal(const struct gchd_vals *a, const struct gchd_vals *b
 	       a->mode == b->mode &&
 	       a->stretch == b->stretch && a->allow == b->allow &&
 	       a->src_h == b->src_h && a->src_i == b->src_i &&
+	       a->hue_off == b->hue_off &&
 	       a->range == b->range && !memcmp(a->pic, b->pic, sizeof(a->pic)) &&
 	       (int)(a->rate * 100.0 + 0.5) == (int)(b->rate * 100.0 + 0.5);
 }
@@ -375,6 +377,14 @@ static bool gchd_read_device(const char *path, struct gchd_vals *v)
 	for (int i = 0; i < 5; i++) {
 		c.id = gchd_pic[i].id;
 		v->pic[i] = ioctl(fd, VIDIOC_G_CTRL, &c) == 0 ? c.value : 0;
+	}
+	{
+		/* The hue has no effect with a PAL source on composite/S-video:
+		 * the driver marks it inactive; the properties hide it. */
+		struct v4l2_queryctrl q = { .id = V4L2_CID_HUE };
+
+		v->hue_off = ioctl(fd, VIDIOC_QUERYCTRL, &q) == 0 &&
+			     (q.flags & V4L2_CTRL_FLAG_INACTIVE);
 	}
 	{
 		struct v4l2_dv_timings t = { 0 };
@@ -1372,21 +1382,17 @@ read_done:
 	obs_property_set_long_description(
 		obs_properties_get(props, "audio_gain"),
 		"Gain of the analog audio input (component, composite, S-video)");
-	/* Hue has no effect with a PAL source: the driver marks it inactive. */
-	if (data ? gchd_path(data, path, sizeof(path)) : gchd_find(path, sizeof(path))) {
-		int fd = open(path, O_RDWR | O_NONBLOCK);
-		struct v4l2_queryctrl q = { .id = V4L2_CID_HUE };
+	/* Hidden while the driver marks the hue inactive (PAL source on
+	 * composite/S-video); a change is pushed by the worker, which rebuilds
+	 * the properties. */
+	if (data) {
+		struct gchd_src *s = data;
+		bool off;
 
-		if (fd >= 0) {
-			if (ioctl(fd, VIDIOC_QUERYCTRL, &q) == 0 &&
-			    (q.flags & V4L2_CTRL_FLAG_INACTIVE)) {
-				obs_property_t *h = obs_properties_get(props, "hue");
-
-				obs_property_set_enabled(h, false);
-				obs_property_set_description(h, "Hue (degrees), no effect on PAL");
-			}
-			close(fd);
-		}
+		pthread_mutex_lock(&s->lock);
+		off = s->cur.hue_off;
+		pthread_mutex_unlock(&s->lock);
+		obs_property_set_visible(obs_properties_get(props, "hue"), !off);
 	}
 	gchd_profile_props(props);
 	return props;

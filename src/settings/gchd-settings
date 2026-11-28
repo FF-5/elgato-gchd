@@ -236,20 +236,21 @@ menu_profiles() {
 	esac
 }
 
-# " (no effect on PAL)" while the driver marks the hue inactive.
-hue_note() {
-	v4l2-ctl -d "$DEV" -l 2>/dev/null | grep -qE '^ *hue .*flags=[^ ]*inactive' &&
-		echo " (no effect on PAL)"
+# True while the driver marks the hue inactive (PAL source on
+# composite/S-video): the hue is left out then.
+hue_off() {
+	v4l2-ctl -d "$DEV" -l 2>/dev/null | grep -qE '^ *hue .*flags=[^ ]*inactive'
 }
 
 menu_picture() {
-	local n
+	local n items
+	items=(brightness "Brightness: $(ctrl_get brightness)"
+		contrast "Contrast: $(ctrl_get contrast)"
+		saturation "Saturation: $(ctrl_get saturation)")
+	hue_off || items+=(hue "Hue: $(ctrl_get hue) degrees")
+	items+=(reset "Reset (all 0)")
 	n=$(whiptail --title "$TITLE" --menu "Picture" 15 60 5 \
-		brightness "Brightness: $(ctrl_get brightness)" \
-		contrast "Contrast: $(ctrl_get contrast)" \
-		saturation "Saturation: $(ctrl_get saturation)" \
-		hue "Hue: $(ctrl_get hue) degrees$(hue_note)" \
-		reset "Reset (all 0)" 3>&1 1>&2 2>&3) || return
+		"${items[@]}" 3>&1 1>&2 2>&3) || return
 	case "$n" in
 	hue) value_menu hue "Hue in degrees" -180 180 ;;
 	reset) apply "The picture settings" -c "brightness=0,contrast=0,saturation=0,hue=0" ;;
@@ -278,7 +279,11 @@ while :; do
 	if [ "${i:-0}" -ge 2 ]; then
 		items+=(stretch "Stretch SD input: $( [ "$(ctrl_get stretch_sd_input)" = 1 ] && echo on || echo off )")
 	fi
-	items+=(picture "Picture: brightness $(ctrl_get brightness), contrast $(ctrl_get contrast), saturation $(ctrl_get saturation), hue $(ctrl_get hue)")
+	if hue_off; then
+		items+=(picture "Picture: brightness $(ctrl_get brightness), contrast $(ctrl_get contrast), saturation $(ctrl_get saturation)")
+	else
+		items+=(picture "Picture: brightness $(ctrl_get brightness), contrast $(ctrl_get contrast), saturation $(ctrl_get saturation), hue $(ctrl_get hue)")
+	fi
 	if [ "${i:-0}" -ge 1 ]; then
 		items+=(gain "Audio gain: $(ctrl_get analog_audio_gain_db) dB")
 	fi

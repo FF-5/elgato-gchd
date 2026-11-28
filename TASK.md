@@ -25,13 +25,15 @@ From the T-102 composite deep run (2026-11-28):
 
 1. Hue: shifts the colours with an NTSC source; with a PAL source the
    device cannot (recording R17: the Windows software writes the same
-   register without effect), so the hue control is greyed out
-   (maintainer 2026-11-28): inactive in the driver
-   (`V4L2_CTRL_FLAG_INACTIVE`), greyed out with a note in the settings
-   window, text menu and OBS plugin; its value is kept for NTSC.
+   register without effect), so the hue control is inactive in the driver
+   (`V4L2_CTRL_FLAG_INACTIVE`) and hidden in the settings window, text
+   menu and OBS plugin while a PAL source is on composite/S-video, at
+   once when it changes (maintainer 2026-11-28: greyed out with a note
+   looked bad); its value is kept for NTSC. Component and HDMI keep it.
 2. A lost signal on composite/S-video while capturing logs "input N:
    signal lost; detecting again".
 3. The T-102 suite's hue and signal-loss checks pass for both TV systems.
+4. The settings window's title is "Elgato Game Capture HD".
 
 ## Done so far
 
@@ -41,12 +43,23 @@ From the T-102 composite deep run (2026-11-28):
 - (1) `gchd_hue_active()` (core.c): the hue control inactive while
   composite/S-video has a PAL source (at load, on an input change, when
   detection notes the standard), under the control handler's lock.
-  Settings window: hue slider greyed out, "- no effect on PAL"; text
-  menu: "(no effect on PAL)"; OBS plugin: slider disabled, "no effect on
-  PAL". Docs: composite.md §12, driver README, README. Build without
+  Settings window, text menu, OBS plugin: the hue hidden while the driver
+  marks it inactive (the OBS plugin reads the flag with the device's
+  values; a change rebuilds the open properties). Window title "Elgato
+  Game Capture HD". Checked: window and text menu with a simulated device
+  (flag on/off), plugin properties in a test program. Docs: composite.md §12, driver README, README. Build without
   warnings, plugin without warnings.
 
 ## Findings
+
+- T-105 first run (22457b4): 9 PASS, 0 FAIL, 2 WARN (the runner flags
+  every "signal lost" line; here it was expected: the cable pull and the
+  source swap). Maintainer: the greyed-out hue with "no effect on PAL"
+  looks bad: hide it instead, dynamically in all programs (the OBS
+  plugin's properties follow the device every 1.5 s, so they hide it at
+  once too); the window's title still ended in "Settings". Hue on
+  component: available (the colour conversion of the front end, recorded
+  on component, works with every source).
 
 - Recording R17 (2026-11-28, `traces/composite/gchd_composite_PAL_hue_small`,
   analysis §9): PAL source (`0x88:FA` 07/17); every hue step writes
@@ -71,24 +84,10 @@ mkdir -p gchd-tests && git -C elgato-gchd archive origin/tests | tar -x -C gchd-
 bash gchd-tests/gchd-test composite deep
 ```
 
-Needs a PAL and an NTSC source on composite and OBS with the plugin. The
-first command installs this branch; the suite then tests it as installed.
+The first test installs this branch; the suite's composite deep test then
+checks goal 3 on it (hue per TV system, signal loss).
+
+Needs a PAL and an NTSC source on composite and OBS with the plugin.
 
 ## Maintainer comments
 
-Comments:
-- The note "no effect on PAL" looks bad. If you can't dynamically make the setting inactive across the board, then it might be better to just completely hide the setting whenever composite/S-Video is selected as input with a PAL source (don't know if hue is also unavailable on component).
-- The window of the settings GUI still has the word "Settings" at the end. Please remove that.
-
-=== summary (T-105, 22457b4 T-105: hue greyed out with a PAL source (device limit, recording R17): inactive control in the driver, greyed out in the settings window, text menu and OBS plugin (maintainer))
-PASS | step 2 PAL source: hue inactive | driver: hue inactive with PAL
-PASS | step 2 PAL source: hue inactive | Settings window: the Hue slider is greyed out and its label says 'no effect on PAL'?
-PASS | step 2 PAL source: hue inactive | Text menu: the Hue item says '(no effect on PAL)'? (Quit the menu.)
-PASS | step 2 PAL source: hue inactive | OBS: the Hue slider is greyed out, named 'Hue (degrees), no effect on PAL'? (Close OBS.)
-PASS | step 3 signal lost logged | signal lost logged
-WARN | step 3 signal lost logged | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
-PASS | step 4 NTSC source: hue active | driver: hue active with NTSC
-PASS | step 4 NTSC source: hue active | Settings window: the Hue slider is usable and labelled 'Hue (degrees)' without a note? (Close it.)
-WARN | step 4 NTSC source: hue active | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
-
-FAIL: 0  WARN: 2
