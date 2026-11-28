@@ -1,12 +1,12 @@
-# T-107: the device hangs at a stream stop (PAL source; three times in the
-# suite's deep runs). Each condition separately, several times, with the
-# stop checked after each: plain start/stop; a stop after the signal was
-# gone for 30 s (the encoder without pictures); a stop after the source
-# changed 576i <-> 288p; the same with NTSC for comparison. A hang is
-# recorded with its condition, then the device is replugged.
-# Needs: a PAL source (that can change to 288p) and an NTSC source on
-# composite.
-
+# T-107, second run. First run: no hang in about 80 stops (PAL and NTSC,
+# plain, after 30 s without signal, after mode changes). The hangs came
+# in the suite's deep runs, after cases that change the output size
+# (480x360: the scaled output), the bitrate mode and value, stretch and
+# picture settings, sometimes while capturing. Here: 150 automatic rounds
+# with a PAL source, each with random settings of those (some changed
+# during the capture), a capture and the stop checked; each round's
+# settings are logged, so a hang shows what came before it.
+# Needs: a PAL source (576i) on composite; no actions during the run.
 INST="$REPO/install-driver.sh"
 D=$DEV
 VSTOP=/tmp/gchd-viewer-stop
@@ -35,56 +35,37 @@ bg_stop() { kill $CAPP 2>/dev/null; wait $CAPP 2>/dev/null; }
 step "install"
 run sudo rmmod elgato_gchd
 run bash "$INST" --core --yes --in-terminal < /dev/null
-prompt "PAL source (576i) on composite. Unplug the Elgato and plug it in again; wait 5 s."
+prompt "PAL source (576i) on composite, showing a picture that stays (a menu). Unplug the Elgato and plug it in again; wait 5 s. The test then runs about 20 minutes without you."
 set_input 2
-run v4l2-ctl -d $D -v width=720,height=480,pixelformat=MPEG
 
-step "A: PAL, 30 plain captures"
-for i in $(seq 1 30); do
+step "150 rounds with random settings (PAL)"
+SIZES="720x480 640x480 480x360"
+for i in $(seq 1 150); do
+	sz=$(echo $SIZES | tr ' ' '\n' | shuf -n1)
+	w=${sz%x*}; h=${sz#*x}
+	v4l2-ctl -d $D -v width=$w,height=$h,pixelformat=MPEG >/dev/null 2>&1
+	if [ "$sz" = 480x360 ] || [ $((RANDOM % 2)) = 0 ]; then
+		mode=0; rate=$(( (8 + RANDOM % 12) * 1000000 ))
+	else
+		mode=1; rate=$(( (10 + RANDOM % 2) * 1000000 ))
+	fi
+	st=$((RANDOM % 2)); br=$(( (RANDOM % 201) - 100 )); sa=$(( (RANDOM % 201) - 100 ))
+	v4l2-ctl -d $D -c video_bitrate_mode=$mode,video_bitrate=$rate,stretch_sd_input=$st,brightness=$br,saturation=$sa >/dev/null 2>&1
+	during=$((RANDOM % 3))
+	desc="round $i: $sz mode=$mode rate=$rate stretch=$st brightness=$br saturation=$sa change-during=$during"
+	log "$desc"
 	sudo dmesg -C
-	timeout -k 3 5 head -c 30000000 < $D > /dev/null 2>&1
-	stop_ok "A PAL plain $i" >/dev/null || break
-done
-result PASS "A: done ($HANGS hangs so far)"
-
-step "B: PAL, stop after 30 s without signal (5 times)"
-for i in 1 2 3 4 5; do
-	sudo dmesg -C
-	viewer_start "Elgato composite"
-	prompt "Round $i/5: the window shows the PAL source. Pull the composite video cable, wait 30 s, put it back, wait until the picture is back, then press Enter."
-	viewer_stop
-	stop_ok "B PAL 30 s without signal, round $i"
-done
-
-step "C: PAL, stop after 576i <-> 288p changes (5 times)"
-for i in 1 2 3 4 5; do
-	sudo dmesg -C
-	viewer_start "Elgato composite"
-	prompt "Round $i/5: change the PAL source to 288p and back to 576i (e.g. start a game, return to the menu); when the 576i picture is back, press Enter."
-	viewer_stop
-	stop_ok "C PAL 576i/288p change, round $i"
-done
-
-step "D: NTSC, the same (comparison)"
-prompt "Connect the NTSC source to composite instead."
-for i in 1 2 3; do
-	sudo dmesg -C
-	viewer_start "Elgato composite"
-	prompt "Round $i/3 (NTSC): pull the composite video cable, wait 30 s, put it back, wait until the picture is back, then press Enter."
-	viewer_stop
-	stop_ok "D NTSC 30 s without signal, round $i"
-done
-for i in 1 2 3; do
-	sudo dmesg -C
-	viewer_start "Elgato composite"
-	prompt "Round $i/3 (NTSC): change the source to 240p and back to 480i; when the 480i picture is back, press Enter."
-	viewer_stop
-	stop_ok "D NTSC 480i/240p change, round $i"
-done
-for i in $(seq 1 30); do
-	sudo dmesg -C
-	timeout -k 3 5 head -c 30000000 < $D > /dev/null 2>&1
-	stop_ok "D NTSC plain $i" >/dev/null || break
+	( timeout -k 3 6 head -c 40000000 < $D > /dev/null 2>&1 ) &
+	cp=$!
+	sleep 3
+	case $during in
+	1) v4l2-ctl -d $D -c video_bitrate=$(( (10 + RANDOM % 2) * 1000000 )) >/dev/null 2>&1 ;;
+	2) v4l2-ctl -d $D -c saturation=$(( (RANDOM % 201) - 100 )) >/dev/null 2>&1 ;;
+	esac
+	wait $cp
+	stop_ok "$desc" >/dev/null || say "hang after: $desc"
 done
 log "hangs: $HANGS"
 say "Device hangs in this test: $HANGS"
+run v4l2-ctl -d $D -v width=720,height=480,pixelformat=MPEG
+run v4l2-ctl -d $D -c video_bitrate_mode=1,video_bitrate=11250000,stretch_sd_input=0,brightness=0,saturation=0
