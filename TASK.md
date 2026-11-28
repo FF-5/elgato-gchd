@@ -2,7 +2,7 @@
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** signal loss message done; hue on PAL: a device limit (R17); how to present it: maintainer
+- **Status:** implemented; hardware test next
 - **Type:** driver (stage 5)
 - **Branch:** `feat/analog-fixes` (from `dev` 0.5.17)
 - **TODO items:** T-105
@@ -23,8 +23,12 @@ From the T-102 composite deep run (2026-11-28):
 
 ## Goal (acceptance criteria)
 
-1. Hue ±180 shifts the colours with a PAL source as with NTSC (as the
-   Windows software does; recording R17).
+1. Hue: shifts the colours with an NTSC source; with a PAL source the
+   device cannot (recording R17: the Windows software writes the same
+   register without effect), so the hue control is greyed out
+   (maintainer 2026-11-28): inactive in the driver
+   (`V4L2_CTRL_FLAG_INACTIVE`), greyed out with a note in the settings
+   window, text menu and OBS plugin; its value is kept for NTSC.
 2. A lost signal on composite/S-video while capturing logs "input N:
    signal lost; detecting again".
 3. The T-102 suite's hue and signal-loss checks pass for both TV systems.
@@ -34,6 +38,13 @@ From the T-102 composite deep run (2026-11-28):
 - (2) `core.c` mode worker: "signal lost" logged when the decoder reports
   no TV system (`0x88:FA` neither 6 nor 7) in the decoder-status path.
   Build without warnings.
+- (1) `gchd_hue_active()` (core.c): the hue control inactive while
+  composite/S-video has a PAL source (at load, on an input change, when
+  detection notes the standard), under the control handler's lock.
+  Settings window: hue slider greyed out, "- no effect on PAL"; text
+  menu: "(no effect on PAL)"; OBS plugin: slider disabled, "no effect on
+  PAL". Docs: composite.md §12, driver README, README. Build without
+  warnings, plugin without warnings.
 
 ## Findings
 
@@ -48,10 +59,20 @@ From the T-102 composite deep run (2026-11-28):
 
 ## Hardware test (maintainer)
 
-First recording R17 (TODO.md): composite or S-video with a **PAL** source,
-capturing in the Windows software, hue 0 → −180 → 0 → +180 → 0, a few
-seconds each; please note whether the preview's colours change. The test
-follows once the hue is fixed.
+The programs (`tools/tests/T-105.sh`) and then the suite's composite deep
+test (hue per TV system, signal loss):
+
+```sh
+cd ~ && git -C elgato-gchd fetch origin
+git -C elgato-gchd show origin/tools:tools/gchd-test.sh > gchd-test.sh
+mkdir -p tests && git -C elgato-gchd show origin/tools:tools/tests/T-105.sh > tests/T-105.sh
+bash gchd-test.sh T-105 --branch feat/analog-fixes
+mkdir -p gchd-tests && git -C elgato-gchd archive origin/tests | tar -x -C gchd-tests
+bash gchd-tests/gchd-test composite deep
+```
+
+Needs a PAL and an NTSC source on composite and OBS with the plugin. The
+first command installs this branch; the suite then tests it as installed.
 
 ## Maintainer comments
 

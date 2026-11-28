@@ -236,13 +236,19 @@ menu_profiles() {
 	esac
 }
 
+# " (no effect on PAL)" while the driver marks the hue inactive.
+hue_note() {
+	v4l2-ctl -d "$DEV" -l 2>/dev/null | grep -qE '^ *hue .*flags=[^ ]*inactive' &&
+		echo " (no effect on PAL)"
+}
+
 menu_picture() {
 	local n
 	n=$(whiptail --title "$TITLE" --menu "Picture" 15 60 5 \
 		brightness "Brightness: $(ctrl_get brightness)" \
 		contrast "Contrast: $(ctrl_get contrast)" \
 		saturation "Saturation: $(ctrl_get saturation)" \
-		hue "Hue: $(ctrl_get hue) degrees" \
+		hue "Hue: $(ctrl_get hue) degrees$(hue_note)" \
 		reset "Reset (all 0)" 3>&1 1>&2 2>&3) || return
 	case "$n" in
 	hue) value_menu hue "Hue in degrees" -180 180 ;;

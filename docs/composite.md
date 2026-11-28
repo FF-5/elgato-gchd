@@ -305,3 +305,9 @@ every capture start after the encoder start (before `0x94:47 = F9`).
 
 The setting is −100 … +100 (hue −180° … +180°). `gchd_dec_picture()`.
 
+The hue changes the picture only with an NTSC source. With a PAL source
+the same `0x88:15` writes have no visible effect (the Windows software
+writes the same values); the driver marks the hue control inactive
+(`V4L2_CTRL_FLAG_INACTIVE`) while composite or S-video has a PAL source
+(`gchd_hue_active()`), keeping its value.
+

@@ -203,6 +203,7 @@ struct gchd {
   u8 bitrate_mode; /* V4L2_MPEG_VIDEO_BITRATE_MODE_* */
  } rates[GCHD_RATE_SLOTS];
  struct v4l2_ctrl *ctrl_bitrate, *ctrl_mode;
+ struct v4l2_ctrl *ctrl_hue; /* inactive with a PAL source on composite/S-video */
  bool ctrl_sync; /* controls set by the driver itself */
  bool mark_rx;   /* timing: mark the first stream data after START */
  bool mark_user; /* timing: mark the first buffer after START */
@@ -275,6 +276,7 @@ int gchd_v4l2_register(struct gchd *);
 void gchd_v4l2_unregister(struct gchd *);
 extern const struct v4l2_file_operations vb2_fops;
 void gchd_remember_std(struct gchd *);
+void gchd_hue_active(struct gchd *);
 __printf(2, 3) void gchd_mark(struct gchd *, const char *, ...);
 void gchd_mark_start(struct gchd *);
 

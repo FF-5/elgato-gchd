@@ -98,7 +98,9 @@ Contrast scales the luma, saturation the chroma, hue rotates the chroma
 (±61.5° at ±180 on HDMI and component), brightness moves the black level;
 on HDMI RGB sources after the RGB conversion. HDMI and component apply them
 in the colour conversion of the input front end, composite and S-video in
-the analog decoder.
+the analog decoder. The decoder's hue has no effect with a PAL source: the
+`hue` control is inactive (`V4L2_CTRL_FLAG_INACTIVE`) while composite or
+S-video has a PAL source; its value is kept for NTSC.
 
 ## Remembered settings
 

@@ -112,6 +112,10 @@ class Device:
             # The output's highest bitrate: the bitrate control's default
             # (40 Mbit/s or more: no HDMI/component source seen yet).
             "rate_top": num(r"video_bitrate\s.*?default=(\d+)", 0),
+            # Hue has no effect with a PAL source (the driver marks it
+            # inactive).
+            "hue_inactive": bool(re.search(r"^\s*hue\s.*flags=\S*inactive", out,
+                                           re.M)),
             # Output sizes the source allows (HDMI/component: source size
             # first).
             "sizes": [(int(w), int(h)) for w, h in
@@ -329,6 +333,10 @@ class Window(Gtk.Window):
             for ctrl, (lab, sc) in self.pic.items():
                 if abs(sc.get_value() - vals["picture"][ctrl]) > 0.4:
                     sc.set_value(vals["picture"][ctrl])
+            lab, sc = self.pic["hue"]
+            sc.set_sensitive(not vals["hue_inactive"])
+            lab.set_text("Hue (degrees)" + (" - no effect on PAL"
+                                             if vals["hue_inactive"] else ""))
             for w in self.pic[AUDIO[1]]:
                 w.set_visible(not hd or vals["input"] == 1)
             if self.stretch.get_active() != bool(vals["stretch"]):

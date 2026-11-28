@@ -1372,6 +1372,22 @@ read_done:
 	obs_property_set_long_description(
 		obs_properties_get(props, "audio_gain"),
 		"Gain of the analog audio input (component, composite, S-video)");
+	/* Hue has no effect with a PAL source: the driver marks it inactive. */
+	if (data ? gchd_path(data, path, sizeof(path)) : gchd_find(path, sizeof(path))) {
+		int fd = open(path, O_RDWR | O_NONBLOCK);
+		struct v4l2_queryctrl q = { .id = V4L2_CID_HUE };
+
+		if (fd >= 0) {
+			if (ioctl(fd, VIDIOC_QUERYCTRL, &q) == 0 &&
+			    (q.flags & V4L2_CTRL_FLAG_INACTIVE)) {
+				obs_property_t *h = obs_properties_get(props, "hue");
+
+				obs_property_set_enabled(h, false);
+				obs_property_set_description(h, "Hue (degrees), no effect on PAL");
+			}
+			close(fd);
+		}
+	}
 	gchd_profile_props(props);
 	return props;
 }
