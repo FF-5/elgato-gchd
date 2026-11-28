@@ -182,6 +182,14 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   60 s. New driver task T-104 (`feat/device-reset`): reset the device on
   the USB bus after a failed stop. Cause of the lockup unknown (once).
 
+- Maintainer (2026-11-28): every test must work on any machine, e.g. a
+  decimal comma. Suite 0.2.3: `LC_ALL=C` in the launcher and the runner
+  library; checked with the German locale (the second run's "Y 4,0 ->
+  120,6" failures reproduced without it, correct with it), with mawk
+  (Debian/Ubuntu) and gawk (Fedora/Arch), and with a kernel log without
+  time stamps (read by line count then). README: any distribution, any
+  language setting.
+
 ## Hardware test (maintainer)
 
 The suite runs from the `tests` branch (not `tools`):
