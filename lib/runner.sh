@@ -3,6 +3,11 @@
 # Runner of the test suite: output and log, results, questions to the
 # tester, the device, captures, the kernel log. Sourced by gchd-test.
 
+# Numbers with a decimal point (measurements, comparisons) in any locale:
+# awk and printf would otherwise write and expect "4,0" on machines that
+# use a decimal comma.
+export LC_ALL=C
+
 B=$'\e[1m'; R=$'\e[31m'; G=$'\e[32m'; Y=$'\e[33m'; C=$'\e[36m'; N=$'\e[0m'
 
 RESULTS=()	# "PASS|FAIL|WARN|SKIP | part | case | text"
@@ -187,14 +192,23 @@ driver_version() { modinfo -F version elgato_gchd 2>/dev/null || echo "not insta
 # The kernel log is read, never cleared: KMARK is the time stamp of its
 # last line when the case (or kmark) started; ksince prints the lines after
 # it (by time: the log's size stops growing once its buffer is full).
+# Without time stamps in the kernel log (printk.time=0) its line count
+# is used ("#N"), which works while its buffer is not full.
 KMARK=0
 kmark() {
-	KMARK=$(sudo dmesg | tail -1 | sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p')
-	KMARK=${KMARK:-0}
+	local l
+	l=$(sudo dmesg | tail -1)
+	case "$l" in
+	\[*\]*) KMARK=$(echo "$l" | sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p'); KMARK=${KMARK:-0} ;;
+	*) KMARK="#$(sudo dmesg | wc -l)" ;;
+	esac
 }
 ksince() {
-	sudo dmesg | awk -v t="$KMARK" 'match($0, /^\[ *[0-9.]+\]/) {
-		ts = substr($0, 2, RLENGTH - 2) + 0; if (ts > t + 0) print }'
+	case "$KMARK" in
+	\#*) sudo dmesg | tail -n +$((${KMARK#\#} + 1)) ;;
+	*) sudo dmesg | awk -v t="$KMARK" 'match($0, /^\[ *[0-9.]+\]/) {
+		ts = substr($0, 2, RLENGTH - 2) + 0; if (ts > t + 0) print }' ;;
+	esac
 }
 # kmsg: the driver's kernel messages since the mark.
 kmsg() { ksince | grep elgato_gchd | sed 's/^\[[^]]*\] //'; }

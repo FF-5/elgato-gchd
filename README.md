@@ -27,6 +27,9 @@ never cleared.
   plugged in.
 - `v4l-utils` (`v4l2-ctl`, `v4l2-compliance`), `ffmpeg` (`ffmpeg`,
   `ffprobe`, `ffplay`), `sudo`.
+- Any Linux distribution (bash 4 or later, the usual command-line tools)
+  and any language setting: the suite works with decimal points
+  internally, also where the system writes decimal commas.
 - A source for the part: for composite a console or player with a
   composite (yellow) cable and its audio (red/white). The suite asks
   which TV systems you have (NTSC 480i, PAL 576i; often two devices) and
