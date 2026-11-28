@@ -1,55 +1,75 @@
-# TASK T-104 — Recovery from a device that stops responding
+# TASK T-106 — Keep the device running between captures
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** done, merged into `dev` as 0.5.17 (2026-11-28)
+- **Status:** implemented; hardware test next (with T-105, merged in)
 - **Type:** driver (stage 5)
-- **Branch:** `feat/device-reset` (from `dev` 0.5.16)
-- **TODO items:** T-104
+- **Branch:** `feat/keep-running` (from `dev` 0.5.17, with
+  `feat/analog-fixes` (T-105) merged in so one build tests both)
+- **TODO items:** T-106, T-105, T-104 (the lockup)
 
 ## Why
 
-In the T-102 composite deep run (2026-11-28) the device stopped answering
-at the end of a capture (576i, CBR): the stop sequence failed at step
-'IDLE' (-5), the state read 0xffff. The driver kept it as initialized;
-every later open tried the stop again (60 s, -110) and every capture
-failed until the device was unplugged.
+The device locked up twice in the suite's composite deep runs
+(2026-11-28), both times at the end of a capture with a PAL source: the
+driver's shutdown sequence after the last close (processor off, SCMD IDLE)
+failed with -5 and the state read 0xffff. In the second run the T-104 USB
+reset re-registered the device, but its processor reported state 0x1f and
+could not be started again: only a replug (a power cycle) recovers it.
+
+The driver ran that full shutdown (and a firmware reload at the next
+start) after every capture. It is the driver's own sequence
+(docs/hardware.md §8 "Shutdown (Driver)"); the Windows recordings show no
+shutdown between captures, only STOP and a new start with SCMD INIT `A0`
+(no reload). The suite runs hundreds of captures, so a rare failure of the
+shutdown shows.
 
 ## Goal (acceptance criteria)
 
-1. A failed stop sequence resets the device on the USB bus (as a replug):
-   the driver is bound again, the next capture loads the firmware and
-   uses the remembered settings.
-2. At most one reset a minute (no reset loop); after that the log asks
-   the user to unplug the device.
-3. Nothing changes for a device that answers.
+1. After the last close the stream is stopped and the device stays
+   initialized (STOP, encoder loaded); the next capture starts without a
+   boot or firmware reload. Closes without a capture (v4l2-ctl, the
+   settings window's polling) send nothing to the device.
+2. The full shutdown runs only when the driver releases a device that is
+   still attached (module unload, unbind) and at system shutdown; a driver
+   reload then boots the device as before.
+3. Many captures in a row (60) work without a failure; the suite's
+   composite deep test runs through without a lockup.
+4. A start failure tells the user to unplug and plug in the device.
 
 ## Done so far
 
-- `gchd_reset_unresponsive()` (core.c): `usb_queue_reset_device()` after
-  a failed stop on the last close, rate-limited; README Troubleshooting.
+- `core.c` last close: `gchd_capture_stop()` only when a capture ran; no
+  `gchd_hw_shutdown()`; `encoder_started` kept. `gchd_disconnect()`: the
+  full shutdown when the device is still attached (not after a failed
+  stop, `unresponsive`). Start failure message. docs/hardware.md §8.
 - Build without warnings.
 
 ## Findings
 
-- T-102 composite deep run on this branch (f05e2b7, suite 0.2.5): 62 PASS,
-  7 FAIL (all of the suite; T-102 findings). No lockup in the run, no
-  regression: the reset path itself not triggered (it cannot be caused on
-  purpose); to watch in the suite's runs. Merged as 0.5.17.
+- T-105 (merged in): its program test passed (second run, hue hidden in
+  the window, text menu and OBS, also when the source changes while
+  open; title). In the suite's composite deep run its hue check failed on
+  NTSC (7 degrees measured for +-90): the suite averaged each pixel's
+  hue, which nearly grey pixels swamp; now the direction of the average
+  colour (suite 0.2.9; checked with known rotations: 30/90/-90 measured
+  30.0/90.3/90.9). Its signal-loss case was not reached (lockup).
 
 ## Hardware test (maintainer)
 
-The lockup cannot be caused on purpose; this branch runs with the suite
-(T-102), which also checks that nothing else changed:
-
 ```sh
 cd ~ && git -C elgato-gchd fetch origin
+git -C elgato-gchd show origin/tools:tools/gchd-test.sh > gchd-test.sh
+mkdir -p tests && git -C elgato-gchd show origin/tools:tools/tests/T-106.sh > tests/T-106.sh
+bash gchd-test.sh T-106 --branch feat/keep-running
 mkdir -p gchd-tests && git -C elgato-gchd archive origin/tests | tar -x -C gchd-tests
-bash gchd-tests/gchd-test --repo ~/elgato-gchd --branch feat/device-reset composite deep
+bash gchd-tests/gchd-test composite deep
 ```
 
-If the device stops responding during the run, the log shows "device not
-responding; resetting it" and the next cases go on.
+The first test installs this branch and runs 60 captures in a row with a
+PAL source; the suite's composite deep test then checks everything
+(including T-105's hue and signal loss) on it. Needs a PAL and an NTSC
+source on composite.
 
 ## Maintainer comments
 

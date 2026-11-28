@@ -471,6 +471,21 @@ static void gchd_settings_save(struct gchd *d)
 }
 
 /* Remember a newly detected composite/S-video standard (process context). */
+/*
+ * The decoder's hue has no effect with a PAL source (as in the Windows
+ * software: the same register, no change of the picture): the control is
+ * inactive while composite/S-video has a PAL source; its value is kept.
+ */
+void gchd_hue_active(struct gchd *d)
+{
+ if (!d->ctrl_hue)
+  return;
+ mutex_lock(d->ctrls.lock);
+ v4l2_ctrl_activate(d->ctrl_hue,
+                    !(d->input >= 2 && gchd_std_is_50hz(gchd_analog_std(d))));
+ mutex_unlock(d->ctrls.lock);
+}
+
 void gchd_remember_std(struct gchd *d)
 {
  if (READ_ONCE(d->disconnected))
@@ -1719,6 +1734,10 @@ static void gchd_mode_workfn(struct work_struct *work)
     gchd_dbg(&d->intf->dev,
              "decoder status changed while capturing (FA=%x CA=%02x E7=%02x); configuring again\n",
              family, lock, std);
+    /* No TV system reported: the signal is gone (main event). */
+    if (family != 6 && family != 7)
+     dev_info(&d->intf->dev, "input %u: signal lost; detecting again\n",
+              d->input);
     family_change = true;
     /*
      * The signal had dropped (reset, power cycle) or the decoder is not
@@ -2186,6 +2205,7 @@ static int gchd_set_input(struct gchd *d, unsigned int i)
  d->previous_input = d->input;
  d->input = i;
  gchd_update_tvnorms(d);
+ gchd_hue_active(d);
  gchd_set_lifecycle(d, GCHD_INPUT_SELECTION);
  mutex_lock(&gchd_last_input_lock);
  gchd_last_input = i;
@@ -3116,10 +3136,11 @@ int gchd_v4l2_register(struct gchd*d)
                     -100, 100, 1, d->contrast);
   v4l2_ctrl_new_std(&d->ctrls, &gchd_ctrl_ops, V4L2_CID_SATURATION,
                     -100, 100, 1, d->saturation);
-  v4l2_ctrl_new_std(&d->ctrls, &gchd_ctrl_ops, V4L2_CID_HUE,
-                    -180, 180, 1, d->hue);
+  d->ctrl_hue = v4l2_ctrl_new_std(&d->ctrls, &gchd_ctrl_ops, V4L2_CID_HUE,
+                                  -180, 180, 1, d->hue);
  }
  if(d->ctrls.error){r=d->ctrls.error;goto err;}
+ gchd_hue_active(d); /* the remembered standard of the input at load */
  memset(&d->vbq,0,sizeof(d->vbq));d->vbq.type=V4L2_BUF_TYPE_VIDEO_CAPTURE;d->vbq.io_modes=VB2_MMAP|VB2_READ;d->vbq.timestamp_flags=V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC;d->vbq.dev=&d->intf->dev;
  d->vbq.drv_priv=d;d->vbq.ops=&gchd_vb2_ops;d->vbq.mem_ops=&vb2_vmalloc_memops;d->vbq.lock=&d->lock;
  r=vb2_queue_init(&d->vbq);if(r)goto err;
