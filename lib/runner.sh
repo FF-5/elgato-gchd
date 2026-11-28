@@ -301,11 +301,15 @@ capture() {
 	done
 	CAP="$WORK/$(echo "$PART-$CASE" | tr -c 'A-Za-z0-9-' '_' | cut -c1-60)-$RANDOM.ts"
 	say "capturing ${secs}s"
+	local dp=
 	if [ -n "$during" ]; then
 		( sleep "${during%%:*}"; log "during capture: ${during#*:}"; eval "${during#*:}" >> "$LOG" 2>&1 ) &
+		dp=$!
 	fi
 	grab "$CAP" "$secs"
-	wait
+	# Only this capture's helper (other background jobs, e.g. the kernel
+	# log follower, run until the end).
+	[ -n "$dp" ] && wait "$dp"
 	if [ ! -s "$CAP" ]; then
 		say "  no data; once more (the source may still be starting)"
 		grab "$CAP" $((secs + 10))
