@@ -1,7 +1,8 @@
-# T-105: hue greyed out with a PAL source (driver flag, settings window,
-# text menu, OBS plugin), active with NTSC; "signal lost" logged when the
-# cable is pulled while capturing. The driver's picture and signal cases
-# run in the suite (composite deep); this file covers the programs.
+# T-105, second run: the hue hidden (not greyed out) with a PAL source in
+# the settings window, text menu and OBS plugin, also when the source
+# changes while they are open; the window's title. (Passed in the first
+# run: the driver's inactive flag with PAL / active with NTSC, the signal
+# lost message.)
 # Needs: a PAL and an NTSC source on composite, OBS with the plugin.
 
 INST="$REPO/install-driver.sh"
@@ -23,30 +24,26 @@ prompt "Unplug the Elgato and plug it in again; wait 5 s."
 set_input 2
 run v4l2-ctl -d $D -v width=720,height=480,pixelformat=MPEG
 
-step "PAL source: hue inactive"
+step "PAL source: hue hidden"
 viewer_start "Elgato composite"
 prompt "Connect the PAL source to composite; wait until its picture is in the window 'Elgato composite'."
 expect "driver: hue inactive with PAL" "flags=[^ ]*inactive" hue_flags
 viewer_stop
-prompt "Open 'Elgato Game Capture HD' (system settings menu); input Composite."
-confirm "Settings window: the Hue slider is greyed out and its label says 'no effect on PAL'?"
-prompt "Close the window. Run gchd-settings in another terminal, open Picture."
-confirm "Text menu: the Hue item says '(no effect on PAL)'? (Quit the menu.)"
-prompt "Start OBS (source 'Elgato Game Capture HD'), open its properties."
-confirm "OBS: the Hue slider is greyed out, named 'Hue (degrees), no effect on PAL'? (Close OBS.)"
+prompt "Open 'Elgato Game Capture HD' from the system settings menu (input Composite)."
+confirm "The window's title is 'Elgato Game Capture HD' (no 'Settings'), and there is no Hue row (Brightness, Contrast, Saturation, Audio gain only)?"
+prompt "Leave the window open. Start OBS (source 'Elgato Game Capture HD') and open its properties; leave them open."
+confirm "OBS: no Hue slider in the properties?"
+prompt "Close OBS's properties and OBS. Run gchd-settings in another terminal."
+confirm "Text menu: the main menu's Picture line and the Picture menu show no hue? (Quit the menu.)"
 
-step "signal lost logged"
-mark() { N0=$(sudo dmesg | wc -l); }
+step "source changed while the programs are open"
+prompt "Keep the settings window open; start OBS again and open the source's properties."
 viewer_start "Elgato composite"
-sudo dmesg -C
-prompt "Pull the composite video cable for 5 s, put it back, wait until the picture is back."
-expect "signal lost logged" "input 2: signal lost" sh -c "sudo dmesg | grep elgato_gchd"
-viewer_stop
-
-step "NTSC source: hue active"
-viewer_start "Elgato composite"
-prompt "Connect the NTSC source to composite; wait until its picture is in the window."
+prompt "Now change to the NTSC source on composite; wait until its picture is in the window 'Elgato composite', then 3 s more."
 expect "driver: hue active with NTSC" "^ *hue .*value=" sh -c "v4l2-ctl -d $D -l | grep -E '^ *hue ' | grep -v inactive"
 viewer_stop
-prompt "Open 'Elgato Game Capture HD' (input Composite)."
-confirm "Settings window: the Hue slider is usable and labelled 'Hue (degrees)' without a note? (Close it.)"
+confirm "The settings window shows the Hue row again by itself (without reopening it)?"
+confirm "OBS's properties show the Hue slider again by itself?"
+prompt "Change back to the PAL source; wait until its picture is back (about 5 s)."
+confirm "The Hue row and the OBS Hue slider disappeared again by themselves?"
+prompt "Close the settings window, OBS's properties and OBS."
