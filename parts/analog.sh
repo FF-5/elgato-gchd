@@ -323,15 +323,24 @@ a_picture_more() {
 	ctl saturation=0
 }
 
-# Hue (each TV system): +90 and -90 degrees shift the picture's colours.
+# Hue (each TV system). NTSC: +90 and -90 degrees shift the picture's
+# colours. PAL: the device's decoder has no hue (the Windows software's
+# writes have no effect either, recording R17); the driver marks the
+# control inactive (maintainer 2026-11-28: grey it out).
 a_hue() {
-	local h0 s0 h1 h2
+	local h0 h1 h2
 	needs_base || return
 	source_mode $BASE
 	size 720 480
+	if [ "$BASE" = 576i ]; then
+		capture 4 >/dev/null
+		expect "PAL: hue control inactive" "flags=[^ ]*inactive" sh -c "v4l2-ctl -d $DEV -l | grep -E '^ *hue '"
+		return
+	fi
+	expect "NTSC: hue control active" "^ *hue " sh -c "v4l2-ctl -d $DEV -l | grep -E '^ *hue ' | grep -v inactive"
 	pic_base
 	[ "$PIC_OK" = 1 ] || return
-	h0=$(pstat 3 "$P0"); s0=$S0
+	h0=$(pstat 3 "$P0")
 	pic hue=90; h1=$(pstat 3 "$PS")
 	pic hue=-90; h2=$(pstat 3 "$PS")
 	ctl hue=0
