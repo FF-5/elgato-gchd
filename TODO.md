@@ -25,7 +25,7 @@ on the `traces` branch.
 
 ## Current state
 
-- `dev` (0.5.17): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
+- `dev` (0.5.18): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
   fresh start, mode changes while capturing (NTSC ~1.5 s with encoder
   restart, PAL ~0.5 s decoder-only), 60 ↔ 50 Hz changes while capturing
   (console reset, power cycle, console swap; ~1-5 s, `docs/composite.md
@@ -96,7 +96,8 @@ input, all modes (T-051, 0.5.11), HDMI, all modes, and the bitrate as one
 slider (T-050, 0.5.12), picture settings and analog audio gain (T-080,
 0.5.13), user profiles (T-091, 0.5.14), uninstall with the firmware (T-101,
 0.5.15), release logging (T-103, 0.5.16), reset of an unresponsive device (T-104,
-0.5.17). Test results: `logs/hardware-test-log.md` on the `traces` branch.
+0.5.17), device kept running between captures and the analog fixes
+(T-106, T-105, 0.5.18). Test results: `logs/hardware-test-log.md` on the `traces` branch.
 
 ## Stage 4 — Picture and audio settings (after HDMI, before the release)
 
@@ -131,21 +132,18 @@ In this order, each its own task and branch:
       0xffff) is reset on the USB bus, as a replug, at most once a minute
       (0.5.17, 2026-11-28). The reset path not yet seen on hardware; the
       cause of the one lockup (after many captures, T-102 run) unknown.
-- [ ] **T-106 (M)** (In work on `feat/keep-running`.) Keep the device
-      initialized between captures as the Windows software does (stream
-      stopped, encoder loaded) instead of the driver's own full shutdown
-      and firmware reload after every capture, where both lockups
-      happened (2026-11-28; the T-104 USB reset cannot recover that state,
-      only a replug); full shutdown when the driver releases an attached
-      device.
-- [ ] **T-105 (S)** (In work on `feat/analog-fixes`.) Analog inputs, from
-      the T-102 composite deep run (2026-11-28): (1) hue has no effect
-      with a PAL source (suite measured, maintainer confirmed in OBS); the
-      composite hue recording (R15) was made with an NTSC source; R17
-      (PAL): Windows writes the same register and the picture does not
-      change there either: a device limit; (2) a pulled cable while capturing logged no "signal
-      lost" (it went through the decoder-status path): now logged when the
-      decoder reports no TV system.
+- [x] **T-106 (M)** The device stays initialized between captures as in
+      the Windows software (stream stopped, encoder loaded); the full
+      shutdown only when the driver releases an attached device
+      (`soft_unbind`); a device found still running is shut down before
+      the boot; 60 captures in a row and the composite deep test without a
+      lockup (0.5.18, 2026-11-28).
+- [x] **T-105 (S)** Hue on PAL: a device limit (recording R17: the Windows
+      software writes the same register, no effect); the hue control is
+      inactive with a PAL source on composite/S-video and hidden in the
+      settings window, text menu and OBS plugin; "signal lost" logged when
+      the analog signal is gone; the settings window's title "Elgato Game
+      Capture HD" (0.5.18, 2026-11-28).
 - [ ] **T-102 (L)** (Plan in `TASK.md` on `feat/test-suite`.) Test suite shipped with the driver (maintainer,
       2026-11-27), replacing the single pre-release test file. Lives on
       its own orphan branch `tests`, separate from development and releases

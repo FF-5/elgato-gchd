@@ -2,7 +2,7 @@
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** implemented; hardware test next (with T-105, merged in)
+- **Status:** done (with T-105), merged into `dev` as 0.5.18 (2026-11-28)
 - **Type:** driver (stage 5)
 - **Branch:** `feat/keep-running` (from `dev` 0.5.17, with
   `feat/analog-fixes` (T-105) merged in so one build tests both)
@@ -49,6 +49,14 @@ shutdown shows.
 - Build without warnings.
 
 ## Findings
+
+- T-106 third run (5ae95aa): 12 PASS, 0 FAIL, 3 WARN (the runner flags
+  each "signal lost" line; expected here): three cable pulls, each logged
+  "signal lost" once, the picture back by itself. Maintainer: in the deep
+  run the USB cable may have been pulled instead of the composite cable;
+  that case's kernel log shows no USB disconnect, and the mode worker's
+  gap (no reaction to "no TV system") was real either way. All goals of
+  T-105 and T-106 met; merged as 0.5.18.
 
 - T-106 second run (89dbf31): 9 PASS, 0 FAIL: two driver reloads (the
   shutdown on release without error, the boot from the boot state,
@@ -103,20 +111,3 @@ Needs a PAL source on composite.
 
 ## Maintainer comments
 
-I think this was mostly my fault. In the deep test I didn't read carefully and I unplugged the USB cable instead of the composite cable.
-
-=== summary (T-106, 5ae95aa T-105/T-106: 'signal lost' logged by the mode worker after two polls without a TV system)
-PASS | step 2 cable pulled while capturing (1) | signal lost logged once
-PASS | step 2 cable pulled while capturing (1) | source found again
-PASS | step 2 cable pulled while capturing (1) | The picture came back by itself?
-WARN | step 2 cable pulled while capturing (1) | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
-PASS | step 3 cable pulled while capturing (2) | signal lost logged once
-PASS | step 3 cable pulled while capturing (2) | source found again
-PASS | step 3 cable pulled while capturing (2) | The picture came back by itself?
-WARN | step 3 cable pulled while capturing (2) | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
-PASS | step 4 cable pulled while capturing (3) | signal lost logged once
-PASS | step 4 cable pulled while capturing (3) | source found again
-PASS | step 4 cable pulled while capturing (3) | The picture came back by itself?
-WARN | step 4 cable pulled while capturing (3) | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
-
-FAIL: 0  WARN: 3
