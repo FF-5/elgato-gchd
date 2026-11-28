@@ -124,6 +124,14 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
     reopen, signal lost, USB unplugged while capturing with the ready
     message, settings kept after replug and reload).
   - `README.md` for testers, `lib/links.conf` (issue links in one place).
+  - Maintainer (2026-11-28, first attempts): the device was not found
+    (the suite looked for the wrong device name; now `/dev/elgato-gchd` or
+    any device of the driver); a window shows the source whenever the
+    tester has to set it; the analog parts run in rounds, one per TV
+    system: every NTSC case, then every PAL case (switching between them
+    often means another device), the 60/50 Hz change while capturing
+    between the rounds, the TV-system-independent cases once at the end
+    (suite 0.2).
 - Checked offline (a recorded stream as the device, a simulated
   `v4l2-ctl`): the whole flow of the fast and deep test, the
   measurements on real captured frames; shellcheck clean.
