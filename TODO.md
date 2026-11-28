@@ -25,7 +25,7 @@ on the `traces` branch.
 
 ## Current state
 
-- `dev` (0.5.17): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
+- `dev` (0.5.18): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
   fresh start, mode changes while capturing (NTSC ~1.5 s with encoder
   restart, PAL ~0.5 s decoder-only), 60 ↔ 50 Hz changes while capturing
   (console reset, power cycle, console swap; ~1-5 s, `docs/composite.md
@@ -96,7 +96,8 @@ input, all modes (T-051, 0.5.11), HDMI, all modes, and the bitrate as one
 slider (T-050, 0.5.12), picture settings and analog audio gain (T-080,
 0.5.13), user profiles (T-091, 0.5.14), uninstall with the firmware (T-101,
 0.5.15), release logging (T-103, 0.5.16), reset of an unresponsive device (T-104,
-0.5.17). Test results: `logs/hardware-test-log.md` on the `traces` branch.
+0.5.17), device kept running between captures and the analog fixes
+(T-106, T-105, 0.5.18). Test results: `logs/hardware-test-log.md` on the `traces` branch.
 
 ## Stage 4 — Picture and audio settings (after HDMI, before the release)
 
@@ -131,6 +132,18 @@ In this order, each its own task and branch:
       0xffff) is reset on the USB bus, as a replug, at most once a minute
       (0.5.17, 2026-11-28). The reset path not yet seen on hardware; the
       cause of the one lockup (after many captures, T-102 run) unknown.
+- [x] **T-106 (M)** The device stays initialized between captures as in
+      the Windows software (stream stopped, encoder loaded); the full
+      shutdown only when the driver releases an attached device
+      (`soft_unbind`); a device found still running is shut down before
+      the boot; 60 captures in a row and the composite deep test without a
+      lockup (0.5.18, 2026-11-28).
+- [x] **T-105 (S)** Hue on PAL: a device limit (recording R17: the Windows
+      software writes the same register, no effect); the hue control is
+      inactive with a PAL source on composite/S-video and hidden in the
+      settings window, text menu and OBS plugin; "signal lost" logged when
+      the analog signal is gone; the settings window's title "Elgato Game
+      Capture HD" (0.5.18, 2026-11-28).
 - [ ] **T-102 (L)** (In work: plan in `TASK.md` on `feat/test-suite`, the suite on `tests`.) Test suite shipped with the driver (maintainer,
       2026-11-27), replacing the single pre-release test file. Lives on
       its own orphan branch `tests`, separate from development and releases
@@ -253,7 +266,9 @@ In this order, each its own task and branch:
       `feat/installer`, `feat/output-size`, `feat/ts-audio`, `feat/app-bridge`,
       `fix/stretch`,
       `fix/analog-robustness`, `fix/close-lifecycle`, `fix/v4l2-compliance`,
-      `feat/component`, `feat/hdmi`.
+      `feat/component`, `feat/hdmi`, `feat/picture-audio`, `feat/profiles`,
+      `feat/uninstall-firmware`, `feat/release-logging`, `feat/device-reset`,
+      `feat/analog-fixes`, `feat/keep-running`.
 - [ ] HDMI 1080i: not testable (the PS3 fails HDCP on the device; no
       laptop offers 1080i); detection value and encoder values from the
       component 1080i and the older code (maintainer, 2026-11-27).
@@ -286,6 +301,7 @@ a short note what was done and when (seconds) helps.
 
 | # | Recording | For | Status |
 |---|---|---|---|
+| R17 | Composite (or S-video), a **PAL** source (576i), capturing: the hue slider 0 → −180 → 0 → +180 → 0, a few seconds per position; note whether the Windows preview's colours change | the hue on PAL (R15 was NTSC) | received 2026-11-28: the same `0x88:15` writes, no effect in Windows either (device limit), analysis §9 |
 | R15 | Composite (and S-video), capturing: each picture slider 0 → −100 → 0 → +100 → 0 (hue ±180), a few seconds per position | registers of the picture settings on the analog decoder path | received 2026-11-27 (composite): `0x88:10`–`15`, analysis §8 |
 | R16 | Composite, capturing, a steady sound if possible: audio gain from 0 dB in single +1 dB steps to +12 dB, 3 s each, values noted; then down to −12 dB the same way | the positive gain codes and `0x94:41 = 57` | received 2026-11-27: the driver's codes match every step, analysis §8 |
 | R9 | One recording per picture/audio setting changed while capturing | stage 4, T-080 | recorded 2026-11-27 (brightness, contrast, saturation, hue, analog audio gain; `traces/`); positive steps confirmed by a level measurement (T-080, 2026-11-27) |

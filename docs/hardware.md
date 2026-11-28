@@ -220,6 +220,13 @@ step 24.
 
 ## 8. Shutdown (Driver)
 
+Between captures the device stays initialized in STOP with the encoder
+loaded (§7, as the recordings show between captures); the next capture
+starts with SCMD INIT mode `A0` (no firmware reload). The shutdown below
+runs only when the driver releases a device that is still attached
+(module unload, unbind) and at system shutdown, so that the next driver
+load finds the boot state.
+
 1. If the state is START or NULL: capture stop (§7).
 2. If the state is not `0x00`, `0x10` or `0x12`:
    1. `0x88:06 = 86`; read `0x88:F8`; `0x88:03 = 2F`

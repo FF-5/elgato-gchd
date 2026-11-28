@@ -471,6 +471,21 @@ static void gchd_settings_save(struct gchd *d)
 }
 
 /* Remember a newly detected composite/S-video standard (process context). */
+/*
+ * The decoder's hue has no effect with a PAL source (as in the Windows
+ * software: the same register, no change of the picture): the control is
+ * inactive while composite/S-video has a PAL source; its value is kept.
+ */
+void gchd_hue_active(struct gchd *d)
+{
+ if (!d->ctrl_hue)
+  return;
+ mutex_lock(d->ctrls.lock);
+ v4l2_ctrl_activate(d->ctrl_hue,
+                    !(d->input >= 2 && gchd_std_is_50hz(gchd_analog_std(d))));
+ mutex_unlock(d->ctrls.lock);
+}
+
 void gchd_remember_std(struct gchd *d)
 {
  if (READ_ONCE(d->disconnected))
@@ -1707,6 +1722,17 @@ static void gchd_mode_workfn(struct work_struct *work)
    bool other = (family == 6 && d->input_height == 576) ||
                 (family == 7 && d->input_height == 480);
 
+   /*
+    * No TV system on two polls in a row: the signal is gone (a main
+    * event, logged once; the capture resumes when it is back).
+    */
+   if (family != 6 && family != 7) {
+    if (d->nosignal_polls < 2 && ++d->nosignal_polls == 2)
+     dev_info(&d->intf->dev, "input %u: signal lost; detecting again\n",
+              d->input);
+   } else {
+    d->nosignal_polls = 0;
+   }
    if (other)
     ++d->family_mismatch;
    else
@@ -1719,6 +1745,11 @@ static void gchd_mode_workfn(struct work_struct *work)
     gchd_dbg(&d->intf->dev,
              "decoder status changed while capturing (FA=%x CA=%02x E7=%02x); configuring again\n",
              family, lock, std);
+    /* No TV system reported: the signal is gone (main event), unless
+     * already logged by the polls above. */
+    if (family != 6 && family != 7 && d->nosignal_polls < 2)
+     dev_info(&d->intf->dev, "input %u: signal lost; detecting again\n",
+              d->input);
     family_change = true;
     /*
      * The signal had dropped (reset, power cycle) or the decoder is not
@@ -1980,6 +2011,8 @@ static int gchd_start(struct vb2_queue *q, unsigned int count)
    d->hw_initialized = false;
    d->hw_init_failed = true;
    gchd_set_lifecycle(d, GCHD_ERROR);
+   dev_err(&d->intf->dev,
+           "the device could not be started (%d); unplug it and plug it in again\n", r);
    goto err;
   }
 
@@ -2184,6 +2217,7 @@ static int gchd_set_input(struct gchd *d, unsigned int i)
  d->previous_input = d->input;
  d->input = i;
  gchd_update_tvnorms(d);
+ gchd_hue_active(d);
  gchd_set_lifecycle(d, GCHD_INPUT_SELECTION);
  mutex_lock(&gchd_last_input_lock);
  gchd_last_input = i;
@@ -2647,6 +2681,7 @@ void gchd_reset_unresponsive(struct gchd *d)
   return;
  }
  last = now;
+ d->unresponsive = true;
  dev_warn(&d->intf->dev, "device not responding; resetting it\n");
  usb_queue_reset_device(d->intf);
 }
@@ -3000,37 +3035,27 @@ static int gchd_fop_release(struct file *file)
   cancel_delayed_work_sync(&d->mode_work);
   mutex_lock(&d->lifecycle_lock);
 
-  /* Stop the stream with the receive queue still running, then join RX. */
-  if (d->hw_initialized) {
+  /*
+   * Closing the last V4L2 handle ends the capture session: the stream is
+   * stopped (START -> NULL -> STOP, with the receive queue still running,
+   * then RX joined). The device stays initialized with the encoder
+   * loaded, as the Windows software keeps it between captures; the full
+   * shutdown (processor off, IDLE, RESET) runs only when the driver lets
+   * go of the device (gchd_disconnect()). Closes without a capture (e.g.
+   * v4l2-ctl) send nothing.
+   */
+  if (d->hw_initialized && (d->rx_thread || READ_ONCE(d->capture_active))) {
    int stop_r = gchd_capture_stop(d);
 
-   if (stop_r)
+   if (stop_r) {
     dev_warn(&d->intf->dev, "capture stop on last close failed: %d\n",
              stop_r);
+    gchd_set_lifecycle(d, GCHD_ERROR);
+    gchd_reset_unresponsive(d);
+   }
   } else if (d->rx_thread) {
    kthread_stop(d->rx_thread);
    d->rx_thread = NULL;
-  }
-
-  /*
-   * Closing the last V4L2 handle ends the capture session. Stop the hardware
-   * cleanly while USB is still present, then leave the registered device
-   * powered off until a real capture request arrives.
-   */
-  if (d->hw_initialized) {
-   int shutdown_r = gchd_hw_shutdown(d);
-
-   if (shutdown_r) {
-    dev_warn(&d->intf->dev,
-             "hardware shutdown on last close failed: %d\n", shutdown_r);
-    gchd_set_lifecycle(d, GCHD_ERROR);
-    gchd_reset_unresponsive(d);
-   } else {
-    d->hw_initialized = false;
-    d->hw_init_failed = false;
-    d->shutdown_done = jiffies | 1;
-    gchd_set_lifecycle(d, GCHD_POWER_OFF);
-   }
   }
 
   WRITE_ONCE(d->capture_active, false);
@@ -3040,7 +3065,7 @@ static int gchd_fop_release(struct file *file)
   d->hdmi_rx_ready = false;
   d->input_detect_prepared = false;
   d->input_prepared = false;
-  d->encoder_started = false;
+  /* encoder_started is kept: the encoder stays loaded (STOP). */
   d->signal_present = false;
   gchd_ring_free(&d->ring); WRITE_ONCE(d->wait_sps, true); d->ts_out_len = 0; WRITE_ONCE(d->wait_pat, true); d->ts_base_valid = false;
   d->ts_partial_len = 0;
@@ -3123,10 +3148,11 @@ int gchd_v4l2_register(struct gchd*d)
                     -100, 100, 1, d->contrast);
   v4l2_ctrl_new_std(&d->ctrls, &gchd_ctrl_ops, V4L2_CID_SATURATION,
                     -100, 100, 1, d->saturation);
-  v4l2_ctrl_new_std(&d->ctrls, &gchd_ctrl_ops, V4L2_CID_HUE,
-                    -180, 180, 1, d->hue);
+  d->ctrl_hue = v4l2_ctrl_new_std(&d->ctrls, &gchd_ctrl_ops, V4L2_CID_HUE,
+                                  -180, 180, 1, d->hue);
  }
  if(d->ctrls.error){r=d->ctrls.error;goto err;}
+ gchd_hue_active(d); /* the remembered standard of the input at load */
  memset(&d->vbq,0,sizeof(d->vbq));d->vbq.type=V4L2_BUF_TYPE_VIDEO_CAPTURE;d->vbq.io_modes=VB2_MMAP|VB2_READ;d->vbq.timestamp_flags=V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC;d->vbq.dev=&d->intf->dev;
  d->vbq.drv_priv=d;d->vbq.ops=&gchd_vb2_ops;d->vbq.mem_ops=&vb2_vmalloc_memops;d->vbq.lock=&d->lock;
  r=vb2_queue_init(&d->vbq);if(r)goto err;
@@ -3239,24 +3265,41 @@ err:
 static void gchd_disconnect(struct usb_interface *i)
 {
  struct gchd *d = usb_get_intfdata(i);
+ bool attached;
 
  if (!d)
   return;
+ /* Still attached: the driver lets go (module unload, unbind, reset);
+  * unplugged: the device is gone. */
+ attached = interface_to_usbdev(i)->state != USB_STATE_NOTATTACHED;
  usb_set_intfdata(i, NULL);
- WRITE_ONCE(d->disconnected, true);
- gchd_set_lifecycle(d, GCHD_OFFLINE);
  cancel_delayed_work_sync(&d->detect_work);
  cancel_delayed_work_sync(&d->mode_work);
  mutex_lock(&d->lifecycle_lock);
  WRITE_ONCE(d->streaming, false);
  WRITE_ONCE(d->capture_active, false);
+ if (attached && d->hw_initialized && !d->unresponsive) {
+  /*
+   * The device was kept initialized between captures: leave it in its
+   * boot state (as after a power-up) for the next load of the driver.
+   */
+  int r;
+
+  gchd_capture_stop(d);
+  r = gchd_hw_shutdown(d);
+  if (r)
+   dev_warn(&i->dev, "shutdown on driver release failed: %d\n", r);
+  d->hw_initialized = false;
+ }
+ WRITE_ONCE(d->disconnected, true);
+ gchd_set_lifecycle(d, GCHD_OFFLINE);
  if (d->rx_thread) {
   kthread_stop(d->rx_thread);
   d->rx_thread = NULL;
  }
  mutex_unlock(&d->lifecycle_lock);
 
- /* The interface may already be gone: never issue USB commands here. */
+ /* From here on the device may be gone: no USB commands. */
  gchd_v4l2_unregister(d);
  gchd_ring_free(&d->ring); WRITE_ONCE(d->wait_sps, true); d->ts_out_len = 0; WRITE_ONCE(d->wait_pat, true); d->ts_base_valid = false;
  kref_put(&d->refcount, gchd_release_ref);
@@ -3299,6 +3342,10 @@ static struct usb_driver gchd_usb = {
  .id_table = gchd_ids,
  .probe = gchd_probe,
  .disconnect = gchd_disconnect,
+ /* The device stays usable in disconnect() while still attached: the
+  * full shutdown on release needs it (the USB core otherwise cancels
+  * every transfer first). */
+ .soft_unbind = 1,
  .driver = {
   .shutdown = gchd_shutdown,
  },

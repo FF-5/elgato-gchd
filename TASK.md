@@ -232,6 +232,11 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
 - Suite 0.2.7: S-video part (the analog cases, input 3; sources asked
   again per input).
 
+- Composite deep on 0.5.18 (`feat/keep-running`, suite 0.2.9): 70 PASS,
+  1 FAIL (signal lost, a driver gap fixed in T-105/T-106), no lockup: the
+  composite part is complete. S-video added (0.2.7), not yet run on
+  hardware.
+
 ## Hardware test (maintainer)
 
 The suite runs from the `tests` branch (not `tools`):
