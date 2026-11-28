@@ -22,6 +22,8 @@
 # (ffmpeg), sudo.
 
 set -u
+# Numbers with a decimal point (measurements, comparisons) in any locale.
+export LC_ALL=C
 
 HERE=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)
 SUITE_VERSION=$(cat "$HERE/VERSION" 2>/dev/null || echo unknown)

@@ -277,7 +277,10 @@ capture() {
 		stream=codec_name,width,height,field_order,r_frame_rate,display_aspect_ratio \
 		-of default=nw=1 "$CAP" | head -6 | tr '\n' ' ')
 	errs=$(ffmpeg -v error -i "$CAP" -f null - 2>&1 | wc -l)
-	CAP_KBPS=$(( $(stat -c %s "$CAP") * 8 / 1000 / secs ))
+	# Bitrate over the stream's own duration (the capture's first second
+	# is the device starting, without data).
+	CAP_KBPS=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$CAP" |
+		awk -v b="$(stat -c %s "$CAP")" -v s="$secs" '{ d = $1 + 0 } END { if (d < 1) d = s; printf "%d", b * 8 / 1000 / d }')
 	log "capture: $(stat -c %s "$CAP") bytes, ~$CAP_KBPS kbit/s; $info; decode errors $errs"
 	say "  $info ~$CAP_KBPS kbit/s, decode errors $errs"
 	if [ $audio = 1 ]; then

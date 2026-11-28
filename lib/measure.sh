@@ -3,14 +3,15 @@
 # Measurements on captured streams. Sourced by gchd-test.
 
 # pic_stats FILE: the picture's average over its frames after the first
-# second, from ffmpeg's signalstats: "YAVG SATAVG HUEAVG YLOW YHIGH"
+# 2.5 seconds (the device starts with dark pictures), from ffmpeg's
+# signalstats: "YAVG SATAVG HUEAVG YLOW YHIGH"
 # (luma average, saturation average, hue average in degrees, luma 10th
 # and 90th percentile).
 pic_stats() {
 	# Decoded from the start (seeking into the stream loses the reference
 	# pictures), the first second dropped by the filter.
-	ffmpeg -v error -i "$1" -an -vf "trim=start=1,signalstats,metadata=print:file=-" \
-		-frames:v 50 -f null - 2>/dev/null |
+	ffmpeg -v error -i "$1" -an -vf "trim=start=2.5,signalstats,metadata=print:file=-" \
+		-f null - 2>/dev/null |
 	awk -F= '
 		/signalstats.YAVG=/   { y += $2; n++ }
 		/signalstats.SATAVG=/ { s += $2 }
@@ -35,6 +36,8 @@ level() {
 }
 
 # aspect FILE: the stream's display aspect ratio (e.g. 4:3, 16:9).
+# aspect_value RATIO: as a number (20:11 -> 1.82).
+aspect_value() { echo "$1" | awk -F: '{ if ($2 > 0) printf "%.2f", $1 / $2; else print 0 }'; }
 aspect() {
 	ffprobe -v error -select_streams v:0 -show_entries stream=display_aspect_ratio \
 		-of default=nw=1:nk=1 "$1" | head -1

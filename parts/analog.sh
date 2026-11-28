@@ -158,8 +158,8 @@ a_mode_change() {
 	wait $gp 2>/dev/null
 	check "followed $BASE -> $p and back while capturing" "$up >= 1 && $down >= 1" "to $p: $up, to $BASE: $down"
 	if [ -s "$f" ]; then
-		expect "the stream went on: $(a_expect $BASE | cut -d' ' -f1-2)" "width=720 height=${BASE%i}" \
-			ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of default=nw=1 "$f"
+		expect "the stream went on at 720x${BASE%i}" "^720,${BASE%i}" \
+			ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$f"
 	else
 		result FAIL "no data while the source changed"
 	fi
@@ -183,11 +183,12 @@ a_stretch() {
 	ctl stretch_sd_input=0
 	capture 6
 	a=$(aspect "$CAP")
-	if [ "$a" != 16:9 ]; then result PASS "stretch off: not widened ($a)"; else result FAIL "stretch off: 16:9"; fi
+	check "stretch off: 4:3 picture (display aspect about 1.33-1.37)" "$(aspect_value "$a") < 1.5" "$a"
 	ctl stretch_sd_input=1
 	# shellcheck disable=SC2046
 	capture 6 $(a_expect $BASE)
-	expect "stretch on: 16:9, same width" "^16:9$" aspect "$CAP"
+	a=$(aspect "$CAP")
+	check "stretch on: widened (display aspect about 1.78-1.82)" "$(aspect_value "$a") > 1.7" "$a"
 	ctl stretch_sd_input=0
 }
 
@@ -241,7 +242,7 @@ a_bitrate_more() {
 PS=
 pic() {
 	ctl "$1"
-	capture 5 >/dev/null
+	capture 7 >/dev/null
 	PS=$(pic_stats "$CAP")
 	log "picture $1: $PS"
 	say "  picture $1: Y $(pstat 1 "$PS"), saturation $(pstat 2 "$PS"), hue $(pstat 3 "$PS"), Y 10-90% $(pstat 4 "$PS")-$(pstat 5 "$PS")"
@@ -293,7 +294,7 @@ a_picture_more() {
 	kmark
 	capture 10 "during=4:v4l2-ctl -d $DEV -c saturation=-100"
 	expect "no encoder restart for a picture change" "^0$" kcount "encoder restart"
-	# The last 3 seconds (after the change): decoded from the start.
+	# After the change (at 4 s): decoded from the start.
 	PS=$(ffmpeg -v error -i "$CAP" -an -vf "trim=start=7,signalstats,metadata=print:file=-" -f null - 2>/dev/null |
 		awk -F= '/signalstats.SATAVG=/ { s += $2; n++ } END { if (n) printf "0 %.1f\n", s / n }')
 	check "saturation -100 applied while capturing" "$(pstat 2 "$PS") < 3 || $(pstat 2 "$PS") < 0.2 * $s0" "saturation at the end $(pstat 2 "$PS")"
