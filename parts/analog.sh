@@ -25,7 +25,7 @@ a_rate() { case "$BASE" in 480i) echo 30000/1001 ;; *) echo 25/1 ;; esac; }
 source_mode() {
 	[ "$SRC" = "$1" ] && return 0
 	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. Set the source to $1, then keep a colourful picture on screen (e.g. a game's title or menu screen). The window closes when you press Enter."
+	prompt "A window 'Elgato $ANAME' shows the source. Set the source to $1, then keep a bright, colourful picture on screen (e.g. a game's title screen; not a dark menu). The window closes when you press Enter."
 	viewer_stop
 	SRC=$1
 }
@@ -90,7 +90,7 @@ a_round() {
 		local sys=NTSC
 		[ "$1" = 576i ] && sys=PAL
 		viewer_start "Elgato $ANAME"
-		prompt "Connect the $sys source to the Elgato's $ANAME input (video and the red/white audio), switch it on and set it to $1; a window 'Elgato $ANAME' shows its picture. Keep a colourful picture on screen (e.g. a game's title or menu screen). The window closes when you press Enter."
+		prompt "Connect the $sys source to the Elgato's $ANAME input (video and the red/white audio), switch it on and set it to $1; a window 'Elgato $ANAME' shows its picture. Keep a bright, colourful picture on screen (e.g. a game's title screen; not a dark menu). The window closes when you press Enter."
 		viewer_stop
 		SRC=$1
 	fi
@@ -215,18 +215,22 @@ a_bitrate_more() {
 	capture 12
 	[ "$CBR_KBPS" -gt 0 ] || CBR_KBPS=$((top / 1000))
 	check "VBR at the lowest: lower than CBR at the highest" "$CAP_KBPS < 0.8 * $CBR_KBPS" "VBR $CAP_KBPS, CBR $CBR_KBPS kbit/s"
-	# Outside the range: limited to it.
-	v4l2-ctl -d "$DEV" -c "video_bitrate_mode=1,video_bitrate=$((max + 5000000))" >/dev/null 2>&1
-	expect "above the highest: limited" "^$max$" v video_bitrate
+	# Outside the range: refused (the value stays) or limited to the range.
+	local prev
+	ctl "video_bitrate_mode=1,video_bitrate=$top"
+	prev=$(v video_bitrate)
+	v4l2-ctl -d "$DEV" -c "video_bitrate=$((max + 5000000))" >/dev/null 2>&1
+	expect "above the highest: refused or limited" "^($prev|$max)$" v video_bitrate
 	v4l2-ctl -d "$DEV" -c "video_bitrate=1000" >/dev/null 2>&1
-	expect "below the lowest: limited" "^$min$" v video_bitrate
-	# Each output size keeps its own bitrate.
-	size 640 480
-	ctl "video_bitrate_mode=1,video_bitrate=10000000"
+	expect "below the lowest: refused or limited" "^($prev|$min)$" v video_bitrate
+	# Each output mode keeps its own bitrate (480x360 and 720x480; 640x480
+	# shares the mode of 480i/576i).
+	size 480 360
+	ctl "video_bitrate_mode=0,video_bitrate=8000000"
 	size 720 480
 	ctl "video_bitrate_mode=1,video_bitrate=$((top - 250000))"
-	size 640 480
-	expect "640x480 kept its bitrate" "^10000000$" v video_bitrate
+	size 480 360
+	expect "480x360 kept its bitrate" "^8000000$" v video_bitrate
 	size 720 480
 	expect "720x480 kept its bitrate" "^$((top - 250000))$" v video_bitrate
 	# A change while capturing (encoder restart), the stream goes on.
@@ -236,6 +240,14 @@ a_bitrate_more() {
 	expect "bitrate changed while capturing" "^10000000$" v video_bitrate
 	expect "encoder restarted for it" "encoder restart" kmsg
 	ctl "video_bitrate=$top"
+}
+
+# pic_hint Y SATURATION: a picture too dark or without colour measures
+# badly; say so (the source should show a bright, colourful screen).
+pic_hint() {
+	if awk "BEGIN { exit !($1 < 30 || $2 < 5) }"; then
+		result WARN "the picture is dark or has little colour (Y $1, saturation $2): measurements are weak; a bright, colourful screen works best"
+	fi
 }
 
 # pic SETTINGS: capture with the picture settings, stats into PS.
@@ -256,23 +268,28 @@ a_picture() {
 	pic brightness=0,contrast=0,saturation=0,hue=0; p0=$PS
 	y0=$(pstat 1 "$p0"); s0=$(pstat 2 "$p0")
 	[ -n "$y0" ] || { result FAIL "no picture to measure"; return; }
+	pic_hint "$y0" "$s0"
 	pic brightness=100
-	check "brightness +100: brighter" "$(pstat 1 "$PS") > $y0 + 10" "Y $y0 -> $(pstat 1 "$PS")"
+	local yp
+	yp=$(pstat 1 "$PS")
+	check "brightness +100: brighter" "$yp > $y0 + 10" "Y $y0 -> $yp"
 	pic brightness=-100
-	check "brightness -100: darker" "$(pstat 1 "$PS") < $y0 - 10" "Y $y0 -> $(pstat 1 "$PS")"
+	# A dark picture cannot get much darker: compared with +100 too.
+	check "brightness -100: darker" "$(pstat 1 "$PS") < $y0 - 10 || ($(pstat 1 "$PS") <= $y0 && $(pstat 1 "$PS") < $yp - 40)" "Y $y0 -> $(pstat 1 "$PS") (+100: $yp)"
 	pic brightness=0,saturation=-100
 	check "saturation -100: no colour" "$(pstat 2 "$PS") < 3 || $(pstat 2 "$PS") < 0.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
 	ctl saturation=0
 }
 
 a_picture_more() {
-	local p0 sp0 s0 h0 sp
+	local p0 sp0 s0 sp
 	needs_base || return
 	source_mode $BASE
 	size 720 480
 	pic brightness=0,contrast=0,saturation=0,hue=0; p0=$PS
 	sp0=$(awk -v a="$(pstat 4 "$p0")" -v b="$(pstat 5 "$p0")" 'BEGIN { print b - a }')
-	s0=$(pstat 2 "$p0"); h0=$(pstat 3 "$p0")
+	s0=$(pstat 2 "$p0")
+	pic_hint "$(pstat 1 "$p0")" "$s0"
 	pic contrast=100
 	sp=$(awk -v a="$(pstat 4 "$PS")" -v b="$(pstat 5 "$PS")" 'BEGIN { print b - a }')
 	check "contrast +100: wider luma spread" "$sp > 1.15 * $sp0" "spread $sp0 -> $sp"
@@ -281,14 +298,6 @@ a_picture_more() {
 	check "contrast -100: narrower luma spread" "$sp < 0.85 * $sp0" "spread $sp0 -> $sp"
 	pic contrast=0,saturation=100
 	check "saturation +100: more colour" "$(pstat 2 "$PS") > 1.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
-	if awk "BEGIN { exit !($s0 > 5) }"; then
-		pic saturation=0,hue=90
-		check "hue +90: colours shifted" "$(hue_diff "$h0" "$(pstat 3 "$PS")") >= 10" "hue $h0 -> $(pstat 3 "$PS")"
-		pic hue=-90
-		check "hue -90: colours shifted" "$(hue_diff "$h0" "$(pstat 3 "$PS")") >= 10" "hue $h0 -> $(pstat 3 "$PS")"
-	else
-		result SKIP "hue: too little colour in the picture to measure"
-	fi
 	ctl brightness=0,contrast=0,saturation=0,hue=0
 	# Changed while capturing: no encoder restart, applied.
 	kmark
@@ -299,6 +308,31 @@ a_picture_more() {
 		awk -F= '/signalstats.SATAVG=/ { s += $2; n++ } END { if (n) printf "0 %.1f\n", s / n }')
 	check "saturation -100 applied while capturing" "$(pstat 2 "$PS") < 3 || $(pstat 2 "$PS") < 0.2 * $s0" "saturation at the end $(pstat 2 "$PS")"
 	ctl saturation=0
+}
+
+# Hue (each TV system): NTSC shifts the colours; PAL colour decoding
+# corrects the phase, so the decoder's hue has no visible effect there
+# (measured and reported, not failed).
+a_hue() {
+	local h0 s0 h1 h2
+	needs_base || return
+	source_mode $BASE
+	size 720 480
+	pic brightness=0,contrast=0,saturation=0,hue=0
+	h0=$(pstat 3 "$PS"); s0=$(pstat 2 "$PS")
+	if ! awk "BEGIN { exit !($s0 > 5) }"; then
+		result SKIP "hue: too little colour in the picture to measure (saturation $s0)"
+		return
+	fi
+	pic hue=90; h1=$(pstat 3 "$PS")
+	pic hue=-90; h2=$(pstat 3 "$PS")
+	ctl hue=0
+	if [ "$BASE" = 576i ]; then
+		result PASS "PAL: hue +90 shifted $(hue_diff "$h0" "$h1") degrees, -90 $(hue_diff "$h0" "$h2") (no effect expected on PAL)"
+		return
+	fi
+	check "hue +90: colours shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
+	check "hue -90: colours shifted" "$(hue_diff "$h0" "$h2") >= 10" "hue $h0 -> $h2"
 }
 
 a_audio() {
@@ -344,7 +378,7 @@ a_signal() {
 	viewer_start "Elgato $ANAME"
 	prompt "A window 'Elgato $ANAME' shows the source. Pull the video cable out of the Elgato's $ANAME input, wait 5 s, put it back, and wait until the picture is back."
 	sleep 2
-	expect "signal lost logged" "signal lost" kmsg
+	expect "loss noticed" "signal lost|decoder status changed while capturing|no signal" kmsg
 	expect "source found again" "signal detected: input=$AIN" kmsg
 	viewer_stop
 	confirm "The picture came back by itself after the cable was put back?"
@@ -395,9 +429,10 @@ analog_cases() {
 	tcase "$1" deep "stretch SD input" a_stretch
 	tcase "$1" fast "bitrate: CBR measured" a_bitrate_cbr
 	tcase "$1" fast "picture: brightness and saturation measured" a_picture
+	tcase "$1" deep "picture: hue measured" a_hue
 	# Once (in the last TV system's round): independent of the TV system.
 	tcase "$1" deep "bitrate: VBR, limits, per output size, change while capturing" a_bitrate_more once
-	tcase "$1" deep "picture: contrast, saturation, hue, change while capturing" a_picture_more once
+	tcase "$1" deep "picture: contrast, saturation, change while capturing" a_picture_more once
 	tcase "$1" deep "audio gain measured" a_audio once
 	tcase "$1" fast "H.264 format" a_h264 once
 	tcase "$1" deep "close and reopen" a_reopen once

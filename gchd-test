@@ -129,7 +129,7 @@ need_tools() {
 # build_checkout DIR BRANCH: install the driver of a checkout (development).
 build_checkout() {
 	local dir=$1 branch=$2
-	say "== installing the driver of $dir${branch:+ ($branch)}"
+	say "== development (--repo): installing the driver of $dir${branch:+ ($branch)} before the test"
 	( cd "$dir" || exit 1
 	  git fetch -q origin || exit 1
 	  [ -z "$branch" ] || git checkout -q "$branch" || exit 1
@@ -140,8 +140,14 @@ build_checkout() {
 	[ "${PIPESTATUS[0]}" = 0 ] || { say "${R}Stopping: the checkout could not be updated.${N}"; exit 1; }
 	BUILT="$(git -C "$dir" log -1 --format='%h %s' | cut -c1-70)"
 	say "commit: $BUILT"
-	run bash "$dir/install-driver.sh" --core --yes --in-terminal < /dev/null ||
-		{ say "${R}Stopping: installing the driver failed.${N}"; exit 1; }
+	# The installer's output goes to the log only.
+	log "\$ bash $dir/install-driver.sh --core --yes --in-terminal"
+	if bash "$dir/install-driver.sh" --core --yes --in-terminal < /dev/null >> "$LOG" 2>&1; then
+		say "   installed ($(driver_version)); its output is in the log"
+	else
+		say "${R}Stopping: installing the driver failed; see the log.${N}"
+		exit 1
+	fi
 }
 
 tester_cases() {
