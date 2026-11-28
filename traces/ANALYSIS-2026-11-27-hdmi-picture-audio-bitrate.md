@@ -191,3 +191,21 @@ the driver's values. The hardware result (+6 dB measured −3.1 dB against
 0 dB, T-080 first run) is then the device's real response to Windows' own
 settings, or a measurement error from the music; to be measured with a
 steady tone in steps (T-080 second run).
+
+## 9. Hue with a PAL source (2026-11-28)
+
+Recording `traces/composite/gchd_composite_PAL_hue_small.pcapng`: composite,
+PAL source (`0x88:FA` reads `07`/`17`, low nibble 7), capturing, the hue
+slider 0 → −180 → 0 → +180 → 0. The maintainer saw no change of the picture
+in the Windows preview.
+
+Every step writes the six decoder registers `0x88:10`–`15` as with NTSC;
+only `0x88:15` changes, from `08` (−128, −180°) to `F7` (+127, +180°), the
+same values as the NTSC recording (R15) and the driver's
+`gchd_dec_picture()`. `0x88:12` stays `D0` (as in every recording: no slider
+changes it). No other device register is written for the hue.
+
+So the Windows software does exactly what the driver does, and the
+decoder's hue has no effect with a PAL source (PAL colour decoding cancels
+phase errors line by line; hue adjustment is an NTSC feature). Hue on PAL
+is a limit of the device, not a driver problem (T-105).
