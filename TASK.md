@@ -190,6 +190,15 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   time stamps (read by line count then). README: any distribution, any
   language setting.
 
+- Maintainer (2026-11-28): divert the kernel log to a file for the whole
+  test instead of reading the kernel's buffer. Suite 0.2.4: `dmesg
+  --follow` writes every message to `kernel.log` (next to the suite's log)
+  as it appears, so the buffer's size no longer matters; the marks are
+  line numbers in that file; the follower stops at the end and on Ctrl-C.
+  Fallback where `dmesg` cannot follow: the direct reading (time stamp or
+  line count). Checked with a simulated kernel log (new messages found
+  after each mark, follower stopped) and the fallback.
+
 ## Hardware test (maintainer)
 
 The suite runs from the `tests` branch (not `tools`):
