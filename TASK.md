@@ -212,16 +212,25 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   pictures; the prompts ask for a bright screen); bitrate out of range:
   the driver refuses it (the value stays), the test wanted it limited
   (now either); 640x480 shares the bitrate of 480i/576i by design (now
-  480x360 against 720x480); hue +-90 had no effect on the PAL source
-  (Y/C phase: PAL decoding corrects it; the case ran in the PAL round;
-  now per TV system, PAL reported, not failed; NTSC hue passed in T-080);
-  the pulled cable was noticed as "decoder status changed while
-  capturing" (not "signal lost"; now either).
+  480x360 against 720x480); hue +-90 had no effect on the PAL source.
+  I first changed the test to only report hue on PAL; wrong (maintainer
+  2026-11-28: hue does not work on PAL in OBS either, and a test is never
+  adapted to its result, RULES G8). It is a driver problem: T-105 (the
+  Windows recording R15 was NTSC; R17 with a PAL source needed). The hue
+  check is per TV system and fails on PAL until fixed. The pulled cable
+  was noticed only as "decoder status changed while capturing" (debug),
+  no "signal lost": a driver gap too (T-105 logs it now); the test still
+  expects "signal lost". The brightness -100 check stays strict: a
+  picture too dark or colourless to measure makes the tester show a
+  brighter screen once, else SKIP, never PASS (suite 0.2.7).
 - Maintainer: the composite test should run only composite tests, not
   install/uninstall. The installation at the start came from `--repo`
   (development: installing a branch); it now says so and keeps the
   installer's output in the log. Installer tests become their own part
   (piece c), run only when chosen.
+
+- Suite 0.2.7: S-video part (the analog cases, input 3; sources asked
+  again per input).
 
 ## Hardware test (maintainer)
 
