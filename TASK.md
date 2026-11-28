@@ -76,3 +76,19 @@ first command installs this branch; the suite then tests it as installed.
 
 ## Maintainer comments
 
+Comments:
+- The note "no effect on PAL" looks bad. If you can't dynamically make the setting inactive across the board, then it might be better to just completely hide the setting whenever composite/S-Video is selected as input with a PAL source (don't know if hue is also unavailable on component).
+- The window of the settings GUI still has the word "Settings" at the end. Please remove that.
+
+=== summary (T-105, 22457b4 T-105: hue greyed out with a PAL source (device limit, recording R17): inactive control in the driver, greyed out in the settings window, text menu and OBS plugin (maintainer))
+PASS | step 2 PAL source: hue inactive | driver: hue inactive with PAL
+PASS | step 2 PAL source: hue inactive | Settings window: the Hue slider is greyed out and its label says 'no effect on PAL'?
+PASS | step 2 PAL source: hue inactive | Text menu: the Hue item says '(no effect on PAL)'? (Quit the menu.)
+PASS | step 2 PAL source: hue inactive | OBS: the Hue slider is greyed out, named 'Hue (degrees), no effect on PAL'? (Close OBS.)
+PASS | step 3 signal lost logged | signal lost logged
+WARN | step 3 signal lost logged | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
+PASS | step 4 NTSC source: hue active | driver: hue active with NTSC
+PASS | step 4 NTSC source: hue active | Settings window: the Hue slider is usable and labelled 'Hue (degrees)' without a note? (Close it.)
+WARN | step 4 NTSC source: hue active | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
+
+FAIL: 0  WARN: 2
