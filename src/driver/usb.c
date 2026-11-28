@@ -918,6 +918,31 @@ int gchd_hw_init(struct gchd *d)
   return r;
  state &= GCHD_STATE_MASK;
 
+ /*
+  * Still running from before (the device is kept initialized between
+  * captures; a release without its shutdown, e.g. a crash): the full
+  * shutdown first, then the boot as after any shutdown (state 0x12).
+  */
+ if (state == GCHD_STATE_STOP || state == GCHD_STATE_START ||
+     state == GCHD_STATE_NULL || state == GCHD_STATE_IDLE) {
+  gchd_dbg(&d->intf->dev, "device still running (state 0x%02x); shutting it down first\n",
+           state);
+  r = gchd_hw_shutdown(d);
+  if (r)
+   return r;
+  r = gchd_reg_write16(d, GCHD_REG_BANKSEL, 0);
+  if (r)
+   return r;
+  r = gchd_reg_read16(d, GCHD_REG_ENABLE_SHADOW, &d->saved_enable_state);
+  if (r)
+   return r;
+  d->hw_enable_state = d->saved_enable_state;
+  r = gchd_req_read16(d, GCHD_BANK_SYS, GCHD_REG_SCMD_STATE, &state);
+  if (r)
+   return r;
+  state &= GCHD_STATE_MASK;
+ }
+
  if (state == 0) {
   if (d->family == GCHD_FAMILY_HDNEW) {
    u16 completion = 0;

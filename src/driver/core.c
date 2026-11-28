@@ -3330,6 +3330,10 @@ static struct usb_driver gchd_usb = {
  .id_table = gchd_ids,
  .probe = gchd_probe,
  .disconnect = gchd_disconnect,
+ /* The device stays usable in disconnect() while still attached: the
+  * full shutdown on release needs it (the USB core otherwise cancels
+  * every transfer first). */
+ .soft_unbind = 1,
  .driver = {
   .shutdown = gchd_shutdown,
  },
