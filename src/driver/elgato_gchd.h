@@ -203,6 +203,7 @@ struct gchd {
   u8 bitrate_mode; /* V4L2_MPEG_VIDEO_BITRATE_MODE_* */
  } rates[GCHD_RATE_SLOTS];
  struct v4l2_ctrl *ctrl_bitrate, *ctrl_mode;
+ bool unresponsive; /* stop failed; reset requested: no more commands */
  bool ctrl_sync; /* controls set by the driver itself */
  bool mark_rx;   /* timing: mark the first stream data after START */
  bool mark_user; /* timing: mark the first buffer after START */

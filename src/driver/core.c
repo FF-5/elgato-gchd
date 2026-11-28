@@ -1980,6 +1980,8 @@ static int gchd_start(struct vb2_queue *q, unsigned int count)
    d->hw_initialized = false;
    d->hw_init_failed = true;
    gchd_set_lifecycle(d, GCHD_ERROR);
+   dev_err(&d->intf->dev,
+           "the device could not be started (%d); unplug it and plug it in again\n", r);
    goto err;
   }
 
@@ -2647,6 +2649,7 @@ void gchd_reset_unresponsive(struct gchd *d)
   return;
  }
  last = now;
+ d->unresponsive = true;
  dev_warn(&d->intf->dev, "device not responding; resetting it\n");
  usb_queue_reset_device(d->intf);
 }
@@ -3000,37 +3003,27 @@ static int gchd_fop_release(struct file *file)
   cancel_delayed_work_sync(&d->mode_work);
   mutex_lock(&d->lifecycle_lock);
 
-  /* Stop the stream with the receive queue still running, then join RX. */
-  if (d->hw_initialized) {
+  /*
+   * Closing the last V4L2 handle ends the capture session: the stream is
+   * stopped (START -> NULL -> STOP, with the receive queue still running,
+   * then RX joined). The device stays initialized with the encoder
+   * loaded, as the Windows software keeps it between captures; the full
+   * shutdown (processor off, IDLE, RESET) runs only when the driver lets
+   * go of the device (gchd_disconnect()). Closes without a capture (e.g.
+   * v4l2-ctl) send nothing.
+   */
+  if (d->hw_initialized && (d->rx_thread || READ_ONCE(d->capture_active))) {
    int stop_r = gchd_capture_stop(d);
 
-   if (stop_r)
+   if (stop_r) {
     dev_warn(&d->intf->dev, "capture stop on last close failed: %d\n",
              stop_r);
+    gchd_set_lifecycle(d, GCHD_ERROR);
+    gchd_reset_unresponsive(d);
+   }
   } else if (d->rx_thread) {
    kthread_stop(d->rx_thread);
    d->rx_thread = NULL;
-  }
-
-  /*
-   * Closing the last V4L2 handle ends the capture session. Stop the hardware
-   * cleanly while USB is still present, then leave the registered device
-   * powered off until a real capture request arrives.
-   */
-  if (d->hw_initialized) {
-   int shutdown_r = gchd_hw_shutdown(d);
-
-   if (shutdown_r) {
-    dev_warn(&d->intf->dev,
-             "hardware shutdown on last close failed: %d\n", shutdown_r);
-    gchd_set_lifecycle(d, GCHD_ERROR);
-    gchd_reset_unresponsive(d);
-   } else {
-    d->hw_initialized = false;
-    d->hw_init_failed = false;
-    d->shutdown_done = jiffies | 1;
-    gchd_set_lifecycle(d, GCHD_POWER_OFF);
-   }
   }
 
   WRITE_ONCE(d->capture_active, false);
@@ -3040,7 +3033,7 @@ static int gchd_fop_release(struct file *file)
   d->hdmi_rx_ready = false;
   d->input_detect_prepared = false;
   d->input_prepared = false;
-  d->encoder_started = false;
+  /* encoder_started is kept: the encoder stays loaded (STOP). */
   d->signal_present = false;
   gchd_ring_free(&d->ring); WRITE_ONCE(d->wait_sps, true); d->ts_out_len = 0; WRITE_ONCE(d->wait_pat, true); d->ts_base_valid = false;
   d->ts_partial_len = 0;
@@ -3239,24 +3232,41 @@ err:
 static void gchd_disconnect(struct usb_interface *i)
 {
  struct gchd *d = usb_get_intfdata(i);
+ bool attached;
 
  if (!d)
   return;
+ /* Still attached: the driver lets go (module unload, unbind, reset);
+  * unplugged: the device is gone. */
+ attached = interface_to_usbdev(i)->state != USB_STATE_NOTATTACHED;
  usb_set_intfdata(i, NULL);
- WRITE_ONCE(d->disconnected, true);
- gchd_set_lifecycle(d, GCHD_OFFLINE);
  cancel_delayed_work_sync(&d->detect_work);
  cancel_delayed_work_sync(&d->mode_work);
  mutex_lock(&d->lifecycle_lock);
  WRITE_ONCE(d->streaming, false);
  WRITE_ONCE(d->capture_active, false);
+ if (attached && d->hw_initialized && !d->unresponsive) {
+  /*
+   * The device was kept initialized between captures: leave it in its
+   * boot state (as after a power-up) for the next load of the driver.
+   */
+  int r;
+
+  gchd_capture_stop(d);
+  r = gchd_hw_shutdown(d);
+  if (r)
+   dev_warn(&i->dev, "shutdown on driver release failed: %d\n", r);
+  d->hw_initialized = false;
+ }
+ WRITE_ONCE(d->disconnected, true);
+ gchd_set_lifecycle(d, GCHD_OFFLINE);
  if (d->rx_thread) {
   kthread_stop(d->rx_thread);
   d->rx_thread = NULL;
  }
  mutex_unlock(&d->lifecycle_lock);
 
- /* The interface may already be gone: never issue USB commands here. */
+ /* From here on the device may be gone: no USB commands. */
  gchd_v4l2_unregister(d);
  gchd_ring_free(&d->ring); WRITE_ONCE(d->wait_sps, true); d->ts_out_len = 0; WRITE_ONCE(d->wait_pat, true); d->ts_base_valid = false;
  kref_put(&d->refcount, gchd_release_ref);
