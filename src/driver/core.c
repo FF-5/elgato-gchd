@@ -1722,6 +1722,17 @@ static void gchd_mode_workfn(struct work_struct *work)
    bool other = (family == 6 && d->input_height == 576) ||
                 (family == 7 && d->input_height == 480);
 
+   /*
+    * No TV system on two polls in a row: the signal is gone (a main
+    * event, logged once; the capture resumes when it is back).
+    */
+   if (family != 6 && family != 7) {
+    if (d->nosignal_polls < 2 && ++d->nosignal_polls == 2)
+     dev_info(&d->intf->dev, "input %u: signal lost; detecting again\n",
+              d->input);
+   } else {
+    d->nosignal_polls = 0;
+   }
    if (other)
     ++d->family_mismatch;
    else
@@ -1734,8 +1745,9 @@ static void gchd_mode_workfn(struct work_struct *work)
     gchd_dbg(&d->intf->dev,
              "decoder status changed while capturing (FA=%x CA=%02x E7=%02x); configuring again\n",
              family, lock, std);
-    /* No TV system reported: the signal is gone (main event). */
-    if (family != 6 && family != 7)
+    /* No TV system reported: the signal is gone (main event), unless
+     * already logged by the polls above. */
+    if (family != 6 && family != 7 && d->nosignal_polls < 2)
      dev_info(&d->intf->dev, "input %u: signal lost; detecting again\n",
               d->input);
     family_change = true;

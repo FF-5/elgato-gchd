@@ -205,6 +205,7 @@ struct gchd {
  struct v4l2_ctrl *ctrl_bitrate, *ctrl_mode;
  struct v4l2_ctrl *ctrl_hue; /* inactive with a PAL source on composite/S-video */
  bool unresponsive; /* stop failed; reset requested: no more commands */
+ u8 nosignal_polls;  /* mode worker polls in a row without a TV system */
  bool ctrl_sync; /* controls set by the driver itself */
  bool mark_rx;   /* timing: mark the first stream data after START */
  bool mark_user; /* timing: mark the first buffer after START */
