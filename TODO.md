@@ -144,6 +144,10 @@ In this order, each its own task and branch:
       settings window, text menu and OBS plugin; "signal lost" logged when
       the analog signal is gone; the settings window's title "Elgato Game
       Capture HD" (0.5.18, 2026-11-28).
+- [ ] **T-107 (M)** (In work on `feat/stop-diag`.) The device hangs at a
+      stream stop, three times so far, always with a PAL source (state
+      0x1f afterwards; only a replug recovers it). Reproduce condition by
+      condition, then avoid or recover.
 - [ ] **T-102 (L)** (Plan in `TASK.md` on `feat/test-suite`.) Test suite shipped with the driver (maintainer,
       2026-11-27), replacing the single pre-release test file. Lives on
       its own orphan branch `tests`, separate from development and releases
