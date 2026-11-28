@@ -1719,6 +1719,10 @@ static void gchd_mode_workfn(struct work_struct *work)
     gchd_dbg(&d->intf->dev,
              "decoder status changed while capturing (FA=%x CA=%02x E7=%02x); configuring again\n",
              family, lock, std);
+    /* No TV system reported: the signal is gone (main event). */
+    if (family != 6 && family != 7)
+     dev_info(&d->intf->dev, "input %u: signal lost; detecting again\n",
+              d->input);
     family_change = true;
     /*
      * The signal had dropped (reset, power cycle) or the decoder is not

@@ -1,55 +1,48 @@
-# TASK T-104 — Recovery from a device that stops responding
+# TASK T-105 — Analog inputs: hue on PAL, signal loss message
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** done, merged into `dev` as 0.5.17 (2026-11-28)
+- **Status:** signal loss message done; hue on PAL waiting for recording R17
 - **Type:** driver (stage 5)
-- **Branch:** `feat/device-reset` (from `dev` 0.5.16)
-- **TODO items:** T-104
+- **Branch:** `feat/analog-fixes` (from `dev` 0.5.17)
+- **TODO items:** T-105
 
 ## Why
 
-In the T-102 composite deep run (2026-11-28) the device stopped answering
-at the end of a capture (576i, CBR): the stop sequence failed at step
-'IDLE' (-5), the state read 0xffff. The driver kept it as initialized;
-every later open tried the stop again (60 s, -110) and every capture
-failed until the device was unplugged.
+From the T-102 composite deep run (2026-11-28):
+
+1. The hue setting has no effect with a PAL source: the suite measured no
+   colour shift at hue ±90 on 576i; the maintainer confirmed it in OBS.
+   NTSC works (T-080). The driver writes the hue to the decoder
+   (`0x88:15`, from recording R15), but R15 was made with an NTSC source
+   (`0x88:FA` low nibble 6), so it is unknown what the Windows software
+   writes for PAL.
+2. Pulling the cable while capturing logged no "signal lost" (a main event
+   since T-103): the loss went through the decoder-status path, which
+   logged only a debug message.
 
 ## Goal (acceptance criteria)
 
-1. A failed stop sequence resets the device on the USB bus (as a replug):
-   the driver is bound again, the next capture loads the firmware and
-   uses the remembered settings.
-2. At most one reset a minute (no reset loop); after that the log asks
-   the user to unplug the device.
-3. Nothing changes for a device that answers.
+1. Hue ±180 shifts the colours with a PAL source as with NTSC (as the
+   Windows software does; recording R17).
+2. A lost signal on composite/S-video while capturing logs "input N:
+   signal lost; detecting again".
+3. The T-102 suite's hue and signal-loss checks pass for both TV systems.
 
 ## Done so far
 
-- `gchd_reset_unresponsive()` (core.c): `usb_queue_reset_device()` after
-  a failed stop on the last close, rate-limited; README Troubleshooting.
-- Build without warnings.
+- (2) `core.c` mode worker: "signal lost" logged when the decoder reports
+  no TV system (`0x88:FA` neither 6 nor 7) in the decoder-status path.
+  Build without warnings.
 
 ## Findings
 
-- T-102 composite deep run on this branch (f05e2b7, suite 0.2.5): 62 PASS,
-  7 FAIL (all of the suite; T-102 findings). No lockup in the run, no
-  regression: the reset path itself not triggered (it cannot be caused on
-  purpose); to watch in the suite's runs. Merged as 0.5.17.
-
 ## Hardware test (maintainer)
 
-The lockup cannot be caused on purpose; this branch runs with the suite
-(T-102), which also checks that nothing else changed:
-
-```sh
-cd ~ && git -C elgato-gchd fetch origin
-mkdir -p gchd-tests && git -C elgato-gchd archive origin/tests | tar -x -C gchd-tests
-bash gchd-tests/gchd-test --repo ~/elgato-gchd --branch feat/device-reset composite deep
-```
-
-If the device stops responding during the run, the log shows "device not
-responding; resetting it" and the next cases go on.
+First recording R17 (TODO.md): composite or S-video with a **PAL** source,
+capturing in the Windows software, hue 0 → −180 → 0 → +180 → 0, a few
+seconds each; please note whether the preview's colours change. The test
+follows once the hue is fixed.
 
 ## Maintainer comments
 

@@ -215,3 +215,11 @@ A task may be merged to `dev` only when all of these hold:
    steps that passed are removed from the next run (maintainer,
    2026-11-26). When the maintainer must change something on the source
    (its menus), the test shows the live picture first.
+8. A test states what the feature must do and is never adapted to make a
+   result pass (maintainer, 2026-11-28). A failing check is a finding: the
+   feature is investigated (driver, recording), not the expectation. A
+   test's expectation changes only when the expectation itself was wrong
+   (a misread specification or design, e.g. a value the specification
+   allows either way), and the commit says why. What cannot be measured
+   (an unsuitable source) is SKIP with the reason, never PASS. The tests
+   work on any machine (locale, distribution).
