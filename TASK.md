@@ -199,6 +199,30 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   line count). Checked with a simulated kernel log (new messages found
   after each mark, follower stopped) and the fallback.
 
+- Composite deep, third run (suite 0.2.5, driver feat/device-reset):
+  62 PASS, 7 FAIL, complete. PASS: everything of both TV systems (480i,
+  240p, 576i, 288p, changes both ways while capturing, the 60/50 Hz
+  change, output sizes, stretch 15:11 / 20:11, CBR 11.99 Mbit/s for
+  11.25), audio gain (-6, -12, +6, +12 dB measured exactly), contrast,
+  saturation, a change while capturing without restart, H.264, close and
+  reopen, the replug (ready message), settings after replug and reload,
+  compliance. FAIL, all of the suite (fixed in 0.2.6): brightness -100 on
+  the PS2's dark menu (Y 4.2 -> 1.6: a dark picture cannot get darker;
+  now also compared with +100, and a warning for dark or colourless
+  pictures; the prompts ask for a bright screen); bitrate out of range:
+  the driver refuses it (the value stays), the test wanted it limited
+  (now either); 640x480 shares the bitrate of 480i/576i by design (now
+  480x360 against 720x480); hue +-90 had no effect on the PAL source
+  (Y/C phase: PAL decoding corrects it; the case ran in the PAL round;
+  now per TV system, PAL reported, not failed; NTSC hue passed in T-080);
+  the pulled cable was noticed as "decoder status changed while
+  capturing" (not "signal lost"; now either).
+- Maintainer: the composite test should run only composite tests, not
+  install/uninstall. The installation at the start came from `--repo`
+  (development: installing a branch); it now says so and keeps the
+  installer's output in the log. Installer tests become their own part
+  (piece c), run only when chosen.
+
 ## Hardware test (maintainer)
 
 The suite runs from the `tests` branch (not `tools`):
@@ -206,12 +230,13 @@ The suite runs from the `tests` branch (not `tools`):
 ```sh
 cd ~ && git -C elgato-gchd fetch origin
 mkdir -p gchd-tests && git -C elgato-gchd archive origin/tests | tar -x -C gchd-tests
-bash gchd-tests/gchd-test --repo ~/elgato-gchd --branch feat/device-reset composite deep
+bash gchd-tests/gchd-test composite deep
 bash gchd-tests/gchd-test composite fast
 ```
 
-The deep test installs `dev` (0.5.16) first and takes about 15 to 20
-minutes; it asks which modes your composite source has. Have a steady
+Install `dev` (0.5.17) first (`./install-driver.sh --core --yes`, or
+the suite's `--repo ~/elgato-gchd --branch dev`). The deep test takes
+about 20 to 30 minutes; it asks which modes your composite source has. Have a steady
 sound ready for the audio case (or answer no). The fast test then runs on
 the driver as installed. Paste both summaries (and the logs of failures)
 into the comments, and anything that was unclear or awkward to do.

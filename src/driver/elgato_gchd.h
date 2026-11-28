@@ -244,6 +244,7 @@ extern bool gchd_debug;
 	do { if (READ_ONCE(gchd_debug)) dev_info_ratelimited(dev, fmt, ##__VA_ARGS__); } while (0)
 
 int gchd_dec_picture(struct gchd *);
+void gchd_reset_unresponsive(struct gchd *);
 int gchd_audio_put(struct gchd *);
 int gchd_hdmi_mode_changed(struct gchd *);
 int gchd_input_read_family(struct gchd *, u8 *);

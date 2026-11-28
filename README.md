@@ -85,7 +85,7 @@ Driver with DKMS, and the udev rule:
 
 ```sh
 sudo dkms add ./src/driver
-sudo dkms install elgato-gchd/0.5.16
+sudo dkms install elgato-gchd/0.5.17
 sudo modprobe elgato_gchd
 sudo cp udev-rules/55-elgato-gchd-device.rules udev-rules/56-elgato-gchd-settings.rules /etc/udev/rules.d/
 sudo udevadm control --reload
@@ -184,6 +184,12 @@ report):
 echo 1 | sudo tee /sys/module/elgato_gchd/parameters/debug
 echo 0 | sudo tee /sys/module/elgato_gchd/parameters/debug    # off again
 ```
+
+If the device stops responding (a capture ends with "device not
+responding; resetting it"), the driver resets it on the USB bus, as if it
+had been unplugged; the next capture starts it again with the remembered
+settings. If it stops responding again within a minute, unplug it and
+plug it in again.
 
 ## Documentation
 
