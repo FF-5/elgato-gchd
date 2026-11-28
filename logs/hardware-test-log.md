@@ -130,3 +130,4 @@ output is in the history of `TASK.md` on the feature branch named in the row.
 | 2026-11-28 | `feat/uninstall-firmware` f198ae6 (gchd-test.sh T-101) | Uninstall with the firmware, menu entry | 10 PASS, 0 FAIL. Merged as 0.5.15. |
 | 2026-11-28 | `feat/release-logging` 5a2330d (gchd-test.sh T-103) | Release logging (debug parameter) | 8 PASS, 1 FAIL (ready message "video0" without /dev/, fixed). Merged as 0.5.16. |
 | 2026-11-28 | `feat/device-reset` f05e2b7 (test suite 0.2.5, composite deep) | Composite, all cases, both TV systems | 62 PASS, 7 FAIL (all of the suite, fixed in 0.2.6). No lockup; T-104 merged as 0.5.17. |
+| 2026-11-28 | `feat/analog-fixes` 22457b4 (gchd-test.sh T-105) | Hue greyed out on PAL, signal lost message | 9 PASS, 0 FAIL, 2 WARN (expected "signal lost" lines). Maintainer: hide the hue instead of the note; window title without "Settings". |
