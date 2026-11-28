@@ -89,3 +89,15 @@ source on composite.
 
 ## Maintainer comments
 
+=== summary (T-106, 89dbf31 T-106: soft_unbind (the shutdown on release needs the device; the USB core cancelled its transfers: -2), a device found still running is shut down before the boot)
+PASS | step 1 install | stream 720x576 50/1 tt, ~5931 kbit/s
+PASS | step 2 driver reload 1: full shutdown on release, boot again | shutdown on release without error
+PASS | step 2 driver reload 1: full shutdown on release, boot again | stream 720x576 50/1 tt, ~7585 kbit/s
+PASS | step 2 driver reload 1: full shutdown on release, boot again | booted from the boot state (not still running)
+PASS | step 2 driver reload 1: full shutdown on release, boot again | stream 720x576 50/1 tt, ~9852 kbit/s
+PASS | step 3 driver reload 2: full shutdown on release, boot again | shutdown on release without error
+PASS | step 3 driver reload 2: full shutdown on release, boot again | stream 720x576 50/1 tt, ~7411 kbit/s
+PASS | step 3 driver reload 2: full shutdown on release, boot again | booted from the boot state (not still running)
+PASS | step 3 driver reload 2: full shutdown on release, boot again | stream 720x576 50/1 tt, ~9852 kbit/s
+
+FAIL: 0  WARN: 0
