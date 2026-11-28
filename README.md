@@ -18,8 +18,9 @@ Parts so far: **composite**. Still to come: S-video, component, HDMI,
 settings window, text menu, OBS plugin, installer.
 
 The deep test switches on the driver's detailed messages (its `debug`
-parameter) while it runs and off at the end. The kernel log is read,
-never cleared.
+parameter) while it runs and off at the end. While the suite runs, the
+kernel's messages are written to a file next to the log as they appear
+(`dmesg --follow`); the system's kernel log is never cleared.
 
 ## What you need
 
@@ -71,7 +72,8 @@ At the end the suite prints a summary: the device (USB ID), driver
 version, distribution, kernel, and PASS / FAIL / WARN / SKIP for each
 case. Post it in an issue (also when everything passes, for models and
 sources the developers cannot test). The full log is in
-`~/gchd-test-logs/` (attach it when something failed).
+`~/gchd-test-logs/`, the kernel messages of the whole test in the same
+folder (`kernel.log`); attach both when something failed.
 
 The menu item "Cases that need other testers" lists what the developers
 cannot test themselves, with the issue for each.

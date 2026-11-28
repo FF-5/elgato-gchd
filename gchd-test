@@ -228,6 +228,7 @@ WORK=$HOME/gchd-test-logs/suite-$STAMP
 mkdir -p "$WORK"
 LOG=$WORK.log
 sudo -v || exit 1
+trap klog_stop EXIT
 # Ctrl-C: the case's kernel messages and the summary are kept.
 interrupted() {
 	trap - INT
@@ -249,6 +250,7 @@ fi
 WORK_NEW=$HOME/gchd-test-logs/suite-$RUN_NAME-$MODE-$STAMP
 mv "$WORK" "$WORK_NEW" && mv "$LOG" "$WORK_NEW.log" 2>/dev/null
 WORK=$WORK_NEW; LOG=$WORK.log; touch "$LOG"
+klog_start
 log "gchd-test $RUN_NAME $MODE $STAMP; suite $SUITE_VERSION; device $DEV USB 0fd9:$(usb_id); driver $(driver_version); kernel $(uname -r)"
 
 if [ "$RUN_NAME" = all ]; then

@@ -189,14 +189,40 @@ usb_id() {
 
 driver_version() { modinfo -F version elgato_gchd 2>/dev/null || echo "not installed"; }
 
-# The kernel log is read, never cleared: KMARK is the time stamp of its
-# last line when the case (or kmark) started; ksince prints the lines after
-# it (by time: the log's size stops growing once its buffer is full).
-# Without time stamps in the kernel log (printk.time=0) its line count
-# is used ("#N"), which works while its buffer is not full.
+# The kernel log: while the suite runs, "dmesg --follow" writes every new
+# kernel message to $WORK/kernel.log as it appears (the kernel's buffer
+# only has to hold them for a moment, whatever its size); KMARK is a line
+# number in that file ("@N"), ksince prints what came after it. The file
+# is kept next to the log. Where dmesg cannot follow (very old or minimal
+# systems) the kernel log is read directly: by time stamp, or by line
+# count ("#N") when it has none (both lose messages once its buffer is
+# full). The log is never cleared.
+KLOG=
+KLOG_PID=
+klog_start() {
+	local f=$WORK/kernel.log p=$WORK/kernel.pid
+	sudo sh -c 'echo $$ > "$1"; exec stdbuf -oL dmesg --follow' sh "$p" > "$f" 2>/dev/null &
+	sleep 1
+	if [ -s "$f" ] && [ -s "$p" ]; then
+		KLOG=$f
+		KLOG_PID=$(cat "$p")
+	else
+		KLOG=
+		log "dmesg --follow not available: the kernel log is read directly"
+	fi
+}
+klog_stop() {
+	[ -n "$KLOG_PID" ] && sudo kill "$KLOG_PID" 2>/dev/null
+	KLOG_PID=
+}
 KMARK=0
 kmark() {
 	local l
+	if [ -n "$KLOG" ]; then
+		sleep 0.3
+		KMARK="@$(wc -l < "$KLOG")"
+		return
+	fi
 	l=$(sudo dmesg | tail -1)
 	case "$l" in
 	\[*\]*) KMARK=$(echo "$l" | sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p'); KMARK=${KMARK:-0} ;;
@@ -205,10 +231,16 @@ kmark() {
 }
 ksince() {
 	case "$KMARK" in
+	@*) sleep 0.3; tail -n +$((${KMARK#@} + 1)) "$KLOG" ;;
 	\#*) sudo dmesg | tail -n +$((${KMARK#\#} + 1)) ;;
 	*) sudo dmesg | awk -v t="$KMARK" 'match($0, /^\[ *[0-9.]+\]/) {
 		ts = substr($0, 2, RLENGTH - 2) + 0; if (ts > t + 0) print }' ;;
 	esac
+}
+# klast N: the driver's last N kernel messages.
+klast() {
+	if [ -n "$KLOG" ]; then cat "$KLOG"; else sudo dmesg; fi |
+		grep elgato_gchd | grep -v "bulk-IN stats" | tail -"$1"
 }
 # kmsg: the driver's kernel messages since the mark.
 kmsg() { ksince | grep elgato_gchd | sed 's/^\[[^]]*\] //'; }
@@ -284,7 +316,7 @@ capture() {
 		# What the driver says (also when the test is stopped later).
 		log "--- no data: device state and the driver's last messages"
 		v4l2-ctl -d "$DEV" -I -V -C video_bitrate,video_bitrate_mode,stretch_sd_input >> "$LOG" 2>&1
-		sudo dmesg | grep elgato_gchd | grep -v "bulk-IN stats" | tail -40 >> "$LOG"
+		klast 40 >> "$LOG"
 		return 1
 	fi
 	info=$(ffprobe -v error -select_streams v:0 -show_entries \
@@ -362,4 +394,6 @@ summary() {
 	} | tee -a "$LOG"
 	echo
 	echo "Log: $LOG"
+	[ -n "$KLOG" ] && echo "Kernel messages of the whole test: $KLOG"
+	return 0
 }
