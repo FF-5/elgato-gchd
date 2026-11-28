@@ -40,6 +40,9 @@ a_defaults() {
 }
 
 a_setup() {
+	# The sources and modes are asked again for each analog input.
+	local k
+	for k in ntsc pal p240 sw240 p288 sw288; do unset "HAVE[$k]"; done
 	input $AIN
 	have ntsc "Do you have an NTSC (60 Hz, 480i) source for $ANAME?"
 	have pal "Do you have a PAL (50 Hz, 576i) source for $ANAME (another device or a setting of the same one)?"
@@ -90,7 +93,7 @@ a_round() {
 		local sys=NTSC
 		[ "$1" = 576i ] && sys=PAL
 		viewer_start "Elgato $ANAME"
-		prompt "Connect the $sys source to the Elgato's $ANAME input (video and the red/white audio), switch it on and set it to $1; a window 'Elgato $ANAME' shows its picture. Keep a bright, colourful picture on screen (e.g. a game's title screen; not a dark menu). The window closes when you press Enter."
+		prompt "Connect the $sys source to the Elgato's $ANAME input (video, and the red/white audio), switch it on and set it to $1; a window 'Elgato $ANAME' shows its picture. Keep a bright, colourful picture on screen (e.g. a game's title screen; not a dark menu). The window closes when you press Enter."
 		viewer_stop
 		SRC=$1
 	fi
@@ -242,12 +245,25 @@ a_bitrate_more() {
 	ctl "video_bitrate=$top"
 }
 
-# pic_hint Y SATURATION: a picture too dark or without colour measures
-# badly; say so (the source should show a bright, colourful screen).
-pic_hint() {
-	if awk "BEGIN { exit !($1 < 30 || $2 < 5) }"; then
-		result WARN "the picture is dark or has little colour (Y $1, saturation $2): measurements are weak; a bright, colourful screen works best"
+# pic_base: the picture at the neutral settings into P0 (Y0, S0). A
+# picture too dark or without colour cannot show the settings' effects:
+# the tester is asked once for a brighter, more colourful screen; if it
+# stays so, PIC_OK=0 and the checks that need it are SKIP (never PASS).
+P0=; Y0=; S0=; PIC_OK=0
+pic_base() {
+	pic brightness=0,contrast=0,saturation=0,hue=0; P0=$PS
+	Y0=$(pstat 1 "$P0"); S0=$(pstat 2 "$P0")
+	if [ -n "$Y0" ] && awk "BEGIN { exit !($Y0 < 30 || $S0 < 5) }"; then
+		viewer_start "Elgato $ANAME"
+		prompt "The picture is too dark or has too little colour to measure (Y $Y0, saturation $S0). Show a bright, colourful screen (the window shows it); the window closes when you press Enter."
+		viewer_stop
+		pic brightness=0,contrast=0,saturation=0,hue=0; P0=$PS
+		Y0=$(pstat 1 "$P0"); S0=$(pstat 2 "$P0")
 	fi
+	PIC_OK=0
+	[ -n "$Y0" ] && awk "BEGIN { exit !($Y0 >= 30 && $S0 >= 5) }" && PIC_OK=1
+	[ -n "$Y0" ] || result FAIL "no picture to measure"
+	[ "$PIC_OK" = 1 ] || [ -z "$Y0" ] || result SKIP "picture too dark or colourless to measure (Y $Y0, saturation $S0)"
 }
 
 # pic SETTINGS: capture with the picture settings, stats into PS.
@@ -261,21 +277,17 @@ pic() {
 }
 
 a_picture() {
-	local p0 y0 s0
+	local y0 s0
 	needs_base || return
 	source_mode $BASE
 	size 720 480
-	pic brightness=0,contrast=0,saturation=0,hue=0; p0=$PS
-	y0=$(pstat 1 "$p0"); s0=$(pstat 2 "$p0")
-	[ -n "$y0" ] || { result FAIL "no picture to measure"; return; }
-	pic_hint "$y0" "$s0"
+	pic_base
+	[ "$PIC_OK" = 1 ] || return
+	y0=$Y0; s0=$S0
 	pic brightness=100
-	local yp
-	yp=$(pstat 1 "$PS")
-	check "brightness +100: brighter" "$yp > $y0 + 10" "Y $y0 -> $yp"
+	check "brightness +100: brighter" "$(pstat 1 "$PS") > $y0 + 10" "Y $y0 -> $(pstat 1 "$PS")"
 	pic brightness=-100
-	# A dark picture cannot get much darker: compared with +100 too.
-	check "brightness -100: darker" "$(pstat 1 "$PS") < $y0 - 10 || ($(pstat 1 "$PS") <= $y0 && $(pstat 1 "$PS") < $yp - 40)" "Y $y0 -> $(pstat 1 "$PS") (+100: $yp)"
+	check "brightness -100: darker" "$(pstat 1 "$PS") < $y0 - 10" "Y $y0 -> $(pstat 1 "$PS")"
 	pic brightness=0,saturation=-100
 	check "saturation -100: no colour" "$(pstat 2 "$PS") < 3 || $(pstat 2 "$PS") < 0.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
 	ctl saturation=0
@@ -286,10 +298,11 @@ a_picture_more() {
 	needs_base || return
 	source_mode $BASE
 	size 720 480
-	pic brightness=0,contrast=0,saturation=0,hue=0; p0=$PS
+	pic_base
+	[ "$PIC_OK" = 1 ] || return
+	p0=$P0
 	sp0=$(awk -v a="$(pstat 4 "$p0")" -v b="$(pstat 5 "$p0")" 'BEGIN { print b - a }')
-	s0=$(pstat 2 "$p0")
-	pic_hint "$(pstat 1 "$p0")" "$s0"
+	s0=$S0
 	pic contrast=100
 	sp=$(awk -v a="$(pstat 4 "$PS")" -v b="$(pstat 5 "$PS")" 'BEGIN { print b - a }')
 	check "contrast +100: wider luma spread" "$sp > 1.15 * $sp0" "spread $sp0 -> $sp"
@@ -310,27 +323,18 @@ a_picture_more() {
 	ctl saturation=0
 }
 
-# Hue (each TV system): NTSC shifts the colours; PAL colour decoding
-# corrects the phase, so the decoder's hue has no visible effect there
-# (measured and reported, not failed).
+# Hue (each TV system): +90 and -90 degrees shift the picture's colours.
 a_hue() {
 	local h0 s0 h1 h2
 	needs_base || return
 	source_mode $BASE
 	size 720 480
-	pic brightness=0,contrast=0,saturation=0,hue=0
-	h0=$(pstat 3 "$PS"); s0=$(pstat 2 "$PS")
-	if ! awk "BEGIN { exit !($s0 > 5) }"; then
-		result SKIP "hue: too little colour in the picture to measure (saturation $s0)"
-		return
-	fi
+	pic_base
+	[ "$PIC_OK" = 1 ] || return
+	h0=$(pstat 3 "$P0"); s0=$S0
 	pic hue=90; h1=$(pstat 3 "$PS")
 	pic hue=-90; h2=$(pstat 3 "$PS")
 	ctl hue=0
-	if [ "$BASE" = 576i ]; then
-		result PASS "PAL: hue +90 shifted $(hue_diff "$h0" "$h1") degrees, -90 $(hue_diff "$h0" "$h2") (no effect expected on PAL)"
-		return
-	fi
 	check "hue +90: colours shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
 	check "hue -90: colours shifted" "$(hue_diff "$h0" "$h2") >= 10" "hue $h0 -> $h2"
 }
@@ -378,7 +382,7 @@ a_signal() {
 	viewer_start "Elgato $ANAME"
 	prompt "A window 'Elgato $ANAME' shows the source. Pull the video cable out of the Elgato's $ANAME input, wait 5 s, put it back, and wait until the picture is back."
 	sleep 2
-	expect "loss noticed" "signal lost|decoder status changed while capturing|no signal" kmsg
+	expect "signal lost logged" "signal lost" kmsg
 	expect "source found again" "signal detected: input=$AIN" kmsg
 	viewer_stop
 	confirm "The picture came back by itself after the cable was put back?"

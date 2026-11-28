@@ -57,8 +57,10 @@ tcase() { CASES+=("$1|$2|$3|$4|${5:-round}"); }
 . "$HERE/parts/analog.sh"
 # shellcheck source=parts/composite.sh
 . "$HERE/parts/composite.sh"
+# shellcheck source=parts/svideo.sh
+. "$HERE/parts/svideo.sh"
 # Parts still to come (shown in the menu).
-LATER="S-video, component, HDMI, settings window, text menu, OBS plugin, installer"
+LATER="component, HDMI, settings window, text menu, OBS plugin, installer"
 
 # ------------------------------------------------------------ running
 
