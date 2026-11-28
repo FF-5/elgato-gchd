@@ -2655,3 +2655,567 @@ Format Video Capture:
 [10911.235377] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41737 comm=v4l2-ctl
 $ v4l2-ctl -d /dev/elgato-gchd -v width=480,height=360,pixelformat=MPEG
 capturing 8s
+  no data; once more (the source may still be starting)
+[FAIL] capture: no data
+--- no data: device state and the driver's last messages
+stretch_sd_input: 0
+video_bitrate: 8000000
+video_bitrate_mode: 0 (Variable Bitrate)
+Video input : 3 (S-Video: no signal)
+Format Video Capture:
+	Width/Height      : 480/360
+	Pixel Format      : 'MPEG' (MPEG-1/2/4)
+	Field             : None
+	Bytes per Line    : 0
+	Size Image        : 65424
+	Colorspace        : Rec. 709
+	Transfer Function : Default (maps to Rec. 709)
+	YCbCr/HSV Encoding: Default (maps to Rec. 709)
+	Quantization      : Default (maps to Full Range)
+	Flags             : 
+[10818.205107] elgato_gchd 1-2:1.0: bulk-IN first reads: read=3 ep=0x81 actual=65536 total_bytes=196608
+[10818.248945] elgato_gchd 1-2:1.0: bulk-IN first reads: read=4 ep=0x81 actual=65536 total_bytes=262144
+[10818.294915] elgato_gchd 1-2:1.0: bulk-IN first reads: read=5 ep=0x81 actual=65536 total_bytes=327680
+[10851.987105] elgato_gchd 1-2:1.0: SCMD write succeeded: req=0xb8 value=0x0000 index=0x0000 payload=05 00 00 04
+[10851.987588] elgato_gchd 1-2:1.0: SCMD interrupt completed: command=0x05
+[10882.161635] elgato_gchd 1-2:1.0: capture stop on last close failed: -110
+[10882.161643] elgato_gchd 1-2:1.0: device not responding; resetting it
+[10882.915540] elgato_gchd 1-2:1.0: GCHD lifecycle: USB probe; registering V4L2 only
+[10882.917153] elgato_gchd 1-2:1.0: Elgato Game Capture HD ready as /dev/video0
+[10882.918760] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41713 comm=v4l_id
+[10882.920177] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1376 comm=wireplumber
+[10882.920364] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1376 comm=wireplumber
+[10882.920862] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.920872] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921351] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921380] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921391] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921401] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921705] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921730] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10885.186331] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41715 comm=v4l2-ctl
+[10885.198354] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41726 comm=bash
+[10885.198842] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10885.823000] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10885.823037] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10893.216593] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41734 comm=bash
+[10893.217838] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10893.893565] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10893.893574] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10911.235377] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41737 comm=v4l2-ctl
+[10911.243042] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41743 comm=v4l2-ctl
+[10911.248758] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41753 comm=bash
+[10911.249243] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10911.821431] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10911.821441] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10919.269408] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41768 comm=bash
+[10919.271517] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10919.944564] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10919.944573] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10937.278538] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41772 comm=v4l2-ctl
+$ v4l2-ctl -d /dev/elgato-gchd -v width=720,height=480,pixelformat=MPEG
+--- kernel messages
+[10771.166127] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41679 comm=read_thread
+[10771.195656] elgato_gchd 1-2:1.0: back-end status 0xe2 while polling; retrigger
+[10771.301160] elgato_gchd 1-2:1.0: back-end status 0xf2 while polling; retrigger
+[10771.363374] elgato_gchd 1-2:1.0: gchd-diag detect s-video: pre-config raw_status=0x07 mode=0x7
+[10771.372512] elgato_gchd 1-2:1.0: gchd-diag detect s-video: raw_status=0x07 masked_mode=0x7
+[10771.374739] elgato_gchd 1-2:1.0: analog format initial status=0x66; configuring 288p
+[10771.374741] elgato_gchd 1-2:1.0: gchd-diag detected input=3 mode=720x576 fps=50/1 interlaced=0 signal_present=1
+[10771.374744] elgato_gchd 1-2:1.0: signal detected: input=3 mode=720x576 fps=50/1 interlaced=0
+[10771.374745] elgato_gchd 1-2:1.0: capture setup: input=3 mode=720x576 fps=50/1 interlaced=0
+[10772.054250] elgato_gchd 1-2:1.0: capture setup: input configuration completed
+[10772.071216] elgato_gchd 1-2:1.0: capture setup: encoder programming completed
+[10772.071437] elgato_gchd 1-2:1.0: capture setup: state after final SCMD_INIT=0x0001
+[10772.077523] elgato_gchd 1-2:1.0: async bulk-IN starting: ep=0x81 URBs=32 maxpacket=512; ep=0x84 URBs=8 maxpacket=512 speed=3 alt=0
+[10772.078546] elgato_gchd 1-2:1.0: gchd-diag issuing START: input=3 mode=720x576 fps=50/1 interlaced=0
+[10772.079655] elgato_gchd 1-2:1.0: START before SCMD: state=0x0001 enable_state=0x031e (r=0) enable=0x030e (r=0) completion=0x011e (r=0) saved=0x031e hw_state=0x031e hw_enable=0x030e
+[10772.081128] elgato_gchd 1-2:1.0: START poll=0 state=0x0001 completion(0900:0074)=0x011e clear_index(0900:01b0)=0x03d2 ack=1
+[10772.082091] elgato_gchd 1-2:1.0: START poll=0 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.082475] elgato_gchd 1-2:1.0: START poll=1 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.082847] elgato_gchd 1-2:1.0: START poll=2 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.083744] elgato_gchd 1-2:1.0: START poll=3 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.084142] elgato_gchd 1-2:1.0: START poll=4 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.084531] elgato_gchd 1-2:1.0: START poll=5 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.084844] elgato_gchd 1-2:1.0: START poll=6 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.085294] elgato_gchd 1-2:1.0: START poll=7 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.085594] elgato_gchd 1-2:1.0: START poll=8 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.085884] elgato_gchd 1-2:1.0: START poll=9 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.086265] elgato_gchd 1-2:1.0: START poll=10 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.086576] elgato_gchd 1-2:1.0: START poll=11 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.086872] elgato_gchd 1-2:1.0: START poll=12 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.087299] elgato_gchd 1-2:1.0: START poll=13 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.087600] elgato_gchd 1-2:1.0: START poll=14 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.087892] elgato_gchd 1-2:1.0: START poll=15 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.116179] elgato_gchd 1-2:1.0: START poll=100 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.150889] elgato_gchd 1-2:1.0: START poll=200 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.188138] elgato_gchd 1-2:1.0: START poll=300 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10772.196692] elgato_gchd 1-2:1.0: START poll=328 state=0x0002 completion(0900:0074)=0x011e clear_index(0900:01b0)=0x03d2 ack=1
+[10772.197126] elgato_gchd 1-2:1.0: gchd-diag START transition completed
+[10772.595819] elgato_gchd 1-2:1.0: bulk-IN first reads: read=1 ep=0x81 actual=65536 total_bytes=65536
+[10772.640583] elgato_gchd 1-2:1.0: bulk-IN first reads: read=2 ep=0x81 actual=65536 total_bytes=131072
+[10772.686316] elgato_gchd 1-2:1.0: bulk-IN first reads: read=3 ep=0x81 actual=65536 total_bytes=196608
+[10772.730883] elgato_gchd 1-2:1.0: bulk-IN first reads: read=4 ep=0x81 actual=65536 total_bytes=262144
+[10772.776609] elgato_gchd 1-2:1.0: bulk-IN first reads: read=5 ep=0x81 actual=65536 total_bytes=327680
+[10785.727430] elgato_gchd 1-2:1.0: input 3: signal lost; detecting again
+[10815.869819] elgato_gchd 1-2:1.0: decoder status changed while capturing (FA=7 CA=fe E7=f9); configuring again
+[10817.570139] elgato_gchd 1-2:1.0: capture setup: encoder programming completed
+[10817.570447] elgato_gchd 1-2:1.0: capture setup: state after final SCMD_INIT=0x0001
+[10817.577399] elgato_gchd 1-2:1.0: async bulk-IN starting: ep=0x81 URBs=32 maxpacket=512; ep=0x84 URBs=8 maxpacket=512 speed=3 alt=0
+[10817.578111] elgato_gchd 1-2:1.0: gchd-diag issuing START: input=3 mode=720x576 fps=50/1 interlaced=1
+[10817.578542] elgato_gchd 1-2:1.0: START before SCMD: state=0x0001 enable_state=0x031e (r=0) enable=0x030e (r=0) completion=0x011e (r=0) saved=0x031e hw_state=0x031e hw_enable=0x030e
+[10817.579329] elgato_gchd 1-2:1.0: START poll=0 state=0x0001 completion(0900:0074)=0x011e clear_index(0900:01b0)=0x03d2 ack=1
+[10817.580100] elgato_gchd 1-2:1.0: START poll=0 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.580385] elgato_gchd 1-2:1.0: START poll=1 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.580674] elgato_gchd 1-2:1.0: START poll=2 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.580968] elgato_gchd 1-2:1.0: START poll=3 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.581509] elgato_gchd 1-2:1.0: START poll=4 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.581870] elgato_gchd 1-2:1.0: START poll=5 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.582327] elgato_gchd 1-2:1.0: START poll=6 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.582695] elgato_gchd 1-2:1.0: START poll=7 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.583146] elgato_gchd 1-2:1.0: START poll=8 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.583447] elgato_gchd 1-2:1.0: START poll=9 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.583771] elgato_gchd 1-2:1.0: START poll=10 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.584087] elgato_gchd 1-2:1.0: START poll=11 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.584458] elgato_gchd 1-2:1.0: START poll=12 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.584768] elgato_gchd 1-2:1.0: START poll=13 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.585068] elgato_gchd 1-2:1.0: START poll=14 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.585420] elgato_gchd 1-2:1.0: START poll=15 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.613028] elgato_gchd 1-2:1.0: START poll=100 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.642235] elgato_gchd 1-2:1.0: START poll=200 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.670939] elgato_gchd 1-2:1.0: START poll=300 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.708188] elgato_gchd 1-2:1.0: START poll=400 state=0x0001 completion(0900:0074)=0x011a clear_index(0900:01b0)=0x03d2 ack=0
+[10817.715788] elgato_gchd 1-2:1.0: START poll=425 state=0x0002 completion(0900:0074)=0x011e clear_index(0900:01b0)=0x03d2 ack=1
+[10817.716242] elgato_gchd 1-2:1.0: gchd-diag START transition completed
+[10817.716249] elgato_gchd 1-2:1.0: analog mode now 576i, output 0
+[10818.114346] elgato_gchd 1-2:1.0: bulk-IN first reads: read=1 ep=0x81 actual=65536 total_bytes=65536
+[10818.160171] elgato_gchd 1-2:1.0: bulk-IN first reads: read=2 ep=0x81 actual=65536 total_bytes=131072
+[10818.205107] elgato_gchd 1-2:1.0: bulk-IN first reads: read=3 ep=0x81 actual=65536 total_bytes=196608
+[10818.248945] elgato_gchd 1-2:1.0: bulk-IN first reads: read=4 ep=0x81 actual=65536 total_bytes=262144
+[10818.294915] elgato_gchd 1-2:1.0: bulk-IN first reads: read=5 ep=0x81 actual=65536 total_bytes=327680
+[10882.161635] elgato_gchd 1-2:1.0: capture stop on last close failed: -110
+[10882.161643] elgato_gchd 1-2:1.0: device not responding; resetting it
+[10882.527838] usb 1-2: reset high-speed USB device number 20 using xhci_hcd
+[10882.915540] elgato_gchd 1-2:1.0: GCHD lifecycle: USB probe; registering V4L2 only
+[10882.917153] elgato_gchd 1-2:1.0: Elgato Game Capture HD ready as /dev/video0
+[10882.918760] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41713 comm=v4l_id
+[10882.920177] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1376 comm=wireplumber
+[10882.920364] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1376 comm=wireplumber
+[10882.920862] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.920872] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921351] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921380] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921391] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921401] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921705] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921730] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10885.186331] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41715 comm=v4l2-ctl
+[10885.198354] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41726 comm=bash
+[10885.198842] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10885.823000] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10885.823037] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10893.216593] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41734 comm=bash
+[10893.217838] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10893.893565] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10893.893574] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10911.235377] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41737 comm=v4l2-ctl
+[10911.243042] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41743 comm=v4l2-ctl
+[10911.248758] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41753 comm=bash
+[10911.249243] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10911.821431] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10911.821441] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10919.269408] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41768 comm=bash
+[10919.271517] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10919.944564] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10919.944573] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10937.278538] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41772 comm=v4l2-ctl
+[10937.290756] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41778 comm=v4l2-ctl
+[WARN] kernel log: elgato_gchd 1-2:1.0: capture stop on last close failed: -110
+
+=== svideo: stretch SD input (576i)
+$ v4l2-ctl -d /dev/elgato-gchd -c stretch_sd_input=0
+capturing 6s
+  no data; once more (the source may still be starting)
+[FAIL] capture: no data
+--- no data: device state and the driver's last messages
+stretch_sd_input: 0
+video_bitrate: 11250000
+video_bitrate_mode: 1 (Constant Bitrate)
+Video input : 3 (S-Video: no signal)
+Format Video Capture:
+	Width/Height      : 720/576
+	Pixel Format      : 'MPEG' (MPEG-1/2/4)
+	Field             : Interlaced Top-Bottom
+	Bytes per Line    : 0
+	Size Image        : 65424
+	Colorspace        : Rec. 709
+	Transfer Function : Default (maps to Rec. 709)
+	YCbCr/HSV Encoding: Default (maps to Rec. 709)
+	Quantization      : Default (maps to Full Range)
+	Flags             : 
+[10882.920364] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1376 comm=wireplumber
+[10882.920862] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.920872] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921351] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921380] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921391] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921401] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921705] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10882.921730] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=1374 comm=pipewire
+[10885.186331] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41715 comm=v4l2-ctl
+[10885.198354] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41726 comm=bash
+[10885.198842] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10885.823000] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10885.823037] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10893.216593] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41734 comm=bash
+[10893.217838] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10893.893565] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10893.893574] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10911.235377] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41737 comm=v4l2-ctl
+[10911.243042] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41743 comm=v4l2-ctl
+[10911.248758] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41753 comm=bash
+[10911.249243] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10911.821431] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10911.821441] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10919.269408] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41768 comm=bash
+[10919.271517] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10919.944564] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10919.944573] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10937.278538] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41772 comm=v4l2-ctl
+[10937.290756] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41778 comm=v4l2-ctl
+[10937.925502] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41797 comm=v4l2-ctl
+[10937.934220] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41806 comm=bash
+[10937.934955] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10938.728449] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10938.728461] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10943.949579] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41811 comm=bash
+[10943.951210] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10944.816405] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10944.816415] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10959.956790] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41813 comm=v4l2-ctl
+[PASS] stretch off: 4:3 picture (display aspect about 1.33-1.37)
+$ v4l2-ctl -d /dev/elgato-gchd -c stretch_sd_input=1
+capturing 6s
+  no data; once more (the source may still be starting)
+[FAIL] capture: no data
+--- no data: device state and the driver's last messages
+stretch_sd_input: 1
+video_bitrate: 11250000
+video_bitrate_mode: 1 (Constant Bitrate)
+Video input : 3 (S-Video: no signal)
+Format Video Capture:
+	Width/Height      : 720/576
+	Pixel Format      : 'MPEG' (MPEG-1/2/4)
+	Field             : Interlaced Top-Bottom
+	Bytes per Line    : 0
+	Size Image        : 65424
+	Colorspace        : Rec. 709
+	Transfer Function : Default (maps to Rec. 709)
+	YCbCr/HSV Encoding: Default (maps to Rec. 709)
+	Quantization      : Default (maps to Full Range)
+	Flags             : 
+[10885.198354] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41726 comm=bash
+[10885.198842] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10885.823000] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10885.823037] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10893.216593] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41734 comm=bash
+[10893.217838] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10893.893565] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10893.893574] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10911.235377] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41737 comm=v4l2-ctl
+[10911.243042] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41743 comm=v4l2-ctl
+[10911.248758] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41753 comm=bash
+[10911.249243] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10911.821431] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10911.821441] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10919.269408] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41768 comm=bash
+[10919.271517] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10919.944564] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10919.944573] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10937.278538] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41772 comm=v4l2-ctl
+[10937.290756] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41778 comm=v4l2-ctl
+[10937.925502] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41797 comm=v4l2-ctl
+[10937.934220] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41806 comm=bash
+[10937.934955] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10938.728449] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10938.728461] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10943.949579] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41811 comm=bash
+[10943.951210] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10944.816405] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10944.816415] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10959.956790] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41813 comm=v4l2-ctl
+[10960.002999] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41827 comm=v4l2-ctl
+[10960.010195] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41837 comm=bash
+[10960.010641] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10960.720252] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10960.720262] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10966.040311] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41844 comm=bash
+[10966.040914] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10966.725322] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10966.725332] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10982.052945] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41846 comm=v4l2-ctl
+[FAIL] stretch on: widened (display aspect about 1.78-1.82)
+$ v4l2-ctl -d /dev/elgato-gchd -c stretch_sd_input=0
+--- kernel messages
+[10937.925502] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41797 comm=v4l2-ctl
+[10937.934220] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41806 comm=bash
+[10937.934955] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10938.728449] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10938.728461] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10943.949579] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41811 comm=bash
+[10943.951210] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10944.816405] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10944.816415] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10959.956790] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41813 comm=v4l2-ctl
+[10960.002999] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41827 comm=v4l2-ctl
+[10960.010195] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41837 comm=bash
+[10960.010641] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10960.720252] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10960.720262] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10966.040311] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41844 comm=bash
+[10966.040914] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10966.725322] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10966.725332] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10982.052945] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41846 comm=v4l2-ctl
+[10982.098560] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41860 comm=v4l2-ctl
+[WARN] kernel log: elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+
+=== svideo: bitrate: CBR measured (576i)
+$ v4l2-ctl -d /dev/elgato-gchd -v width=720,height=480,pixelformat=MPEG
+$ v4l2-ctl -d /dev/elgato-gchd -c video_bitrate_mode=1,video_bitrate=11250000
+capturing 12s
+  no data; once more (the source may still be starting)
+[FAIL] capture: no data
+--- no data: device state and the driver's last messages
+stretch_sd_input: 0
+video_bitrate: 11250000
+video_bitrate_mode: 1 (Constant Bitrate)
+Video input : 3 (S-Video: no signal)
+Format Video Capture:
+	Width/Height      : 720/576
+	Pixel Format      : 'MPEG' (MPEG-1/2/4)
+	Field             : Interlaced Top-Bottom
+	Bytes per Line    : 0
+	Size Image        : 65424
+	Colorspace        : Rec. 709
+	Transfer Function : Default (maps to Rec. 709)
+	YCbCr/HSV Encoding: Default (maps to Rec. 709)
+	Quantization      : Default (maps to Full Range)
+	Flags             : 
+[10911.821441] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10919.269408] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41768 comm=bash
+[10919.271517] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10919.944564] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10919.944573] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10937.278538] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41772 comm=v4l2-ctl
+[10937.290756] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41778 comm=v4l2-ctl
+[10937.925502] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41797 comm=v4l2-ctl
+[10937.934220] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41806 comm=bash
+[10937.934955] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10938.728449] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10938.728461] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10943.949579] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41811 comm=bash
+[10943.951210] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10944.816405] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10944.816415] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10959.956790] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41813 comm=v4l2-ctl
+[10960.002999] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41827 comm=v4l2-ctl
+[10960.010195] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41837 comm=bash
+[10960.010641] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10960.720252] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10960.720262] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10966.040311] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41844 comm=bash
+[10966.040914] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10966.725322] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10966.725332] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10982.052945] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41846 comm=v4l2-ctl
+[10982.098560] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41860 comm=v4l2-ctl
+[10982.742978] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41879 comm=v4l2-ctl
+[10982.749647] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41886 comm=v4l2-ctl
+[10982.752676] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41888 comm=v4l2-ctl
+[10982.758861] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41898 comm=bash
+[10982.759407] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10983.323500] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10983.323512] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10994.835363] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41903 comm=bash
+[10994.836041] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10995.567620] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10995.567651] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11016.879196] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41905 comm=v4l2-ctl
+[FAIL] CBR 11250 kbit/s measured (0 kbit/s)
+--- kernel messages
+[10982.742978] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41879 comm=v4l2-ctl
+[10982.749647] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41886 comm=v4l2-ctl
+[10982.752676] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41888 comm=v4l2-ctl
+[10982.758861] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41898 comm=bash
+[10982.759407] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10983.323500] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10983.323512] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10994.835363] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41903 comm=bash
+[10994.836041] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10995.567620] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10995.567651] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11016.879196] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41905 comm=v4l2-ctl
+[WARN] kernel log: elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+
+=== svideo: picture: brightness and saturation measured (576i)
+$ v4l2-ctl -d /dev/elgato-gchd -v width=720,height=480,pixelformat=MPEG
+$ v4l2-ctl -d /dev/elgato-gchd -c brightness=0,contrast=0,saturation=0,hue=0
+capturing 7s
+  no data; once more (the source may still be starting)
+[FAIL] capture: no data
+--- no data: device state and the driver's last messages
+stretch_sd_input: 0
+video_bitrate: 11250000
+video_bitrate_mode: 1 (Constant Bitrate)
+Video input : 3 (S-Video: no signal)
+Format Video Capture:
+	Width/Height      : 720/576
+	Pixel Format      : 'MPEG' (MPEG-1/2/4)
+	Field             : Interlaced Top-Bottom
+	Bytes per Line    : 0
+	Size Image        : 65424
+	Colorspace        : Rec. 709
+	Transfer Function : Default (maps to Rec. 709)
+	YCbCr/HSV Encoding: Default (maps to Rec. 709)
+	Quantization      : Default (maps to Full Range)
+	Flags             : 
+[10938.728461] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10943.949579] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41811 comm=bash
+[10943.951210] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10944.816405] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10944.816415] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10959.956790] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41813 comm=v4l2-ctl
+[10960.002999] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41827 comm=v4l2-ctl
+[10960.010195] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41837 comm=bash
+[10960.010641] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10960.720252] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10960.720262] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10966.040311] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41844 comm=bash
+[10966.040914] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10966.725322] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10966.725332] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10982.052945] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41846 comm=v4l2-ctl
+[10982.098560] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41860 comm=v4l2-ctl
+[10982.742978] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41879 comm=v4l2-ctl
+[10982.749647] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41886 comm=v4l2-ctl
+[10982.752676] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41888 comm=v4l2-ctl
+[10982.758861] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41898 comm=bash
+[10982.759407] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10983.323500] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10983.323512] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10994.835363] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41903 comm=bash
+[10994.836041] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10995.567620] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10995.567651] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11016.879196] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41905 comm=v4l2-ctl
+[11017.542917] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41927 comm=v4l2-ctl
+[11017.546045] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41930 comm=v4l2-ctl
+[11017.551981] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41939 comm=bash
+[11017.552540] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11018.375919] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11018.375930] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11024.566049] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41945 comm=bash
+[11024.567369] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11025.246281] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11025.246290] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11041.611887] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41947 comm=v4l2-ctl
+picture brightness=0,contrast=0,saturation=0,hue=0: 
+  picture brightness=0,contrast=0,saturation=0,hue=0: Y , saturation , hue , Y 10-90% -
+[FAIL] no picture to measure
+--- kernel messages
+[11017.542917] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41927 comm=v4l2-ctl
+[11017.546045] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41930 comm=v4l2-ctl
+[11017.551981] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41939 comm=bash
+[11017.552540] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11018.375919] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11018.375930] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11024.566049] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41945 comm=bash
+[11024.567369] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11025.246281] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11025.246290] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11041.611887] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41947 comm=v4l2-ctl
+[WARN] kernel log: elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+
+=== svideo: picture: hue measured (576i)
+$ v4l2-ctl -d /dev/elgato-gchd -v width=720,height=480,pixelformat=MPEG
+capturing 4s
+  no data; once more (the source may still be starting)
+[FAIL] capture: no data
+--- no data: device state and the driver's last messages
+stretch_sd_input: 0
+video_bitrate: 11250000
+video_bitrate_mode: 1 (Constant Bitrate)
+Video input : 3 (S-Video: no signal)
+Format Video Capture:
+	Width/Height      : 720/576
+	Pixel Format      : 'MPEG' (MPEG-1/2/4)
+	Field             : Interlaced Top-Bottom
+	Bytes per Line    : 0
+	Size Image        : 65424
+	Colorspace        : Rec. 709
+	Transfer Function : Default (maps to Rec. 709)
+	YCbCr/HSV Encoding: Default (maps to Rec. 709)
+	Quantization      : Default (maps to Full Range)
+	Flags             : 
+[10960.720262] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10966.040311] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41844 comm=bash
+[10966.040914] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10966.725322] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10966.725332] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10982.052945] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41846 comm=v4l2-ctl
+[10982.098560] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41860 comm=v4l2-ctl
+[10982.742978] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41879 comm=v4l2-ctl
+[10982.749647] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41886 comm=v4l2-ctl
+[10982.752676] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41888 comm=v4l2-ctl
+[10982.758861] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41898 comm=bash
+[10982.759407] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10983.323500] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10983.323512] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[10994.835363] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41903 comm=bash
+[10994.836041] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[10995.567620] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[10995.567651] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11016.879196] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41905 comm=v4l2-ctl
+[11017.542917] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41927 comm=v4l2-ctl
+[11017.546045] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41930 comm=v4l2-ctl
+[11017.551981] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41939 comm=bash
+[11017.552540] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11018.375919] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11018.375930] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11024.566049] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41945 comm=bash
+[11024.567369] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11025.246281] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11025.246290] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11041.611887] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41947 comm=v4l2-ctl
+[11042.328528] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41991 comm=v4l2-ctl
+[11042.337083] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=42000 comm=bash
+[11042.337515] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11042.999989] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11042.999999] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11046.343554] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=42006 comm=bash
+[11046.344283] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11047.000160] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11047.000169] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11060.364531] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=42008 comm=v4l2-ctl
+$ sh -c v4l2-ctl -d /dev/elgato-gchd -l | grep -E '^ *hue '
+                            hue 0x00980903 (int)    : min=-180 max=180 step=1 default=0 value=0 flags=inactive, slider
+[PASS] PAL: hue control inactive
+--- kernel messages
+[11042.328528] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=41991 comm=v4l2-ctl
+[11042.337083] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=42000 comm=bash
+[11042.337515] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11042.999989] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11042.999999] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11046.343554] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=42006 comm=bash
+[11046.344283] elgato_gchd 1-2:1.0: GCHD lifecycle: starting hardware boot/init from V4L2 STREAMON
+[11047.000160] elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+[11047.000169] elgato_gchd 1-2:1.0: the device could not be started (-110); unplug it and plug it in again
+[11060.364531] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=42008 comm=v4l2-ctl
+[11060.375317] elgato_gchd 1-2:1.0: GCHD lifecycle: V4L2 open requested by pid=42017 comm=v4l2-ctl
+[WARN] kernel log: elgato_gchd 1-2:1.0: state-change timeout: current=0x1f expected=0x10 state=0x001f completion=0x011a
+
+=== svideo: bitrate: VBR, limits, per output size, change while capturing
+$ v4l2-ctl -d /dev/elgato-gchd -v width=720,height=480,pixelformat=MPEG
+$ v4l2-ctl -d /dev/elgato-gchd -c video_bitrate_mode=0,video_bitrate=6000000
+capturing 12s
