@@ -103,3 +103,20 @@ Needs a PAL source on composite.
 
 ## Maintainer comments
 
+I think this was mostly my fault. In the deep test I didn't read carefully and I unplugged the USB cable instead of the composite cable.
+
+=== summary (T-106, 5ae95aa T-105/T-106: 'signal lost' logged by the mode worker after two polls without a TV system)
+PASS | step 2 cable pulled while capturing (1) | signal lost logged once
+PASS | step 2 cable pulled while capturing (1) | source found again
+PASS | step 2 cable pulled while capturing (1) | The picture came back by itself?
+WARN | step 2 cable pulled while capturing (1) | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
+PASS | step 3 cable pulled while capturing (2) | signal lost logged once
+PASS | step 3 cable pulled while capturing (2) | source found again
+PASS | step 3 cable pulled while capturing (2) | The picture came back by itself?
+WARN | step 3 cable pulled while capturing (2) | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
+PASS | step 4 cable pulled while capturing (3) | signal lost logged once
+PASS | step 4 cable pulled while capturing (3) | source found again
+PASS | step 4 cable pulled while capturing (3) | The picture came back by itself?
+WARN | step 4 cable pulled while capturing (3) | dmesg: elgato_gchd 1-2:1.0: input 2: signal lost; detecting again
+
+FAIL: 0  WARN: 3
