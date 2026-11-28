@@ -85,7 +85,7 @@ Driver with DKMS, and the udev rule:
 
 ```sh
 sudo dkms add ./src/driver
-sudo dkms install elgato-gchd/0.5.17
+sudo dkms install elgato-gchd/0.5.18
 sudo modprobe elgato_gchd
 sudo cp udev-rules/55-elgato-gchd-device.rules udev-rules/56-elgato-gchd-settings.rules /etc/udev/rules.d/
 sudo udevadm control --reload
@@ -127,7 +127,10 @@ apply to the selected input are hidden. For HDMI and component the window
 offers the output sizes the source allows and "Allow 50/60 fps", for HDMI
 the colour range (Standard, Expanded). Picture settings (brightness, contrast, saturation,
 hue) and the analog audio gain (−12 … +12 dB) are offered for every input
-(the gain for the analog audio of component, composite and S-video). Without a desktop:
+(the gain for the analog audio of component, composite and S-video). The
+hue has no effect with a PAL source on composite or S-video (a limit of the
+device); the programs hide it then (it stays available on component and
+HDMI). Without a desktop:
 [`src/settings/gchd-settings`](src/settings/gchd-settings) (text menu) or
 `v4l2-ctl`.
 
