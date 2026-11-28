@@ -135,3 +135,4 @@ output is in the history of `TASK.md` on the feature branch named in the row.
 | 2026-11-28 | `feat/keep-running` 3ca67f8 (gchd-test.sh T-106) | Device kept running between captures | 8 PASS, 2 FAIL: 60 captures in a row PASS; driver reload FAIL (shutdown on release -2 without soft_unbind; no data after booting a device left in STOP). |
 | 2026-11-28 | `feat/keep-running` 89dbf31 (T-106 second run; suite 0.2.9 composite deep) | Driver reloads; composite deep with T-105/T-106 | T-106: 9 PASS. Deep: 70 PASS, 1 FAIL (signal lost not logged), no lockup. |
 | 2026-11-28 | `feat/keep-running` 5ae95aa (gchd-test.sh T-106, third run) | Signal lost on cable pulls | 12 PASS, 0 FAIL. T-105 and T-106 merged as 0.5.18. |
+| 2026-11-28 | `dev` 0.5.18 (suite 0.2.9, svideo deep) | S-video deep | All 480i/240p and early 576i/288p cases PASS; device hung at the stream stop (NULL not completed) after a 288p->576i change with 30 s without lock: T-107. |
