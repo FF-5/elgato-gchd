@@ -134,9 +134,9 @@ In this order, each its own task and branch:
 - [ ] **T-105 (S)** (In work on `feat/analog-fixes`.) Analog inputs, from
       the T-102 composite deep run (2026-11-28): (1) hue has no effect
       with a PAL source (suite measured, maintainer confirmed in OBS); the
-      composite hue recording (R15) was made with an NTSC source, so what
-      the Windows software does for PAL is unknown: **recording R17
-      needed**; (2) a pulled cable while capturing logged no "signal
+      composite hue recording (R15) was made with an NTSC source; R17
+      (PAL): Windows writes the same register and the picture does not
+      change there either: a device limit; (2) a pulled cable while capturing logged no "signal
       lost" (it went through the decoder-status path): now logged when the
       decoder reports no TV system.
 - [ ] **T-102 (L)** (Plan in `TASK.md` on `feat/test-suite`.) Test suite shipped with the driver (maintainer,
@@ -294,7 +294,7 @@ a short note what was done and when (seconds) helps.
 
 | # | Recording | For | Status |
 |---|---|---|---|
-| R17 | Composite (or S-video), a **PAL** source (576i), capturing: the hue slider 0 → −180 → 0 → +180 → 0, a few seconds per position; note whether the Windows preview's colours change | the hue on PAL (R15 was NTSC) | **needed** for T-105 (2026-11-28) |
+| R17 | Composite (or S-video), a **PAL** source (576i), capturing: the hue slider 0 → −180 → 0 → +180 → 0, a few seconds per position; note whether the Windows preview's colours change | the hue on PAL (R15 was NTSC) | received 2026-11-28: the same `0x88:15` writes, no effect in Windows either (device limit), analysis §9 |
 | R15 | Composite (and S-video), capturing: each picture slider 0 → −100 → 0 → +100 → 0 (hue ±180), a few seconds per position | registers of the picture settings on the analog decoder path | received 2026-11-27 (composite): `0x88:10`–`15`, analysis §8 |
 | R16 | Composite, capturing, a steady sound if possible: audio gain from 0 dB in single +1 dB steps to +12 dB, 3 s each, values noted; then down to −12 dB the same way | the positive gain codes and `0x94:41 = 57` | received 2026-11-27: the driver's codes match every step, analysis §8 |
 | R9 | One recording per picture/audio setting changed while capturing | stage 4, T-080 | recorded 2026-11-27 (brightness, contrast, saturation, hue, analog audio gain; `traces/`); positive steps confirmed by a level measurement (T-080, 2026-11-27) |

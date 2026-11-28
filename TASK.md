@@ -2,7 +2,7 @@
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** signal loss message done; hue on PAL waiting for recording R17
+- **Status:** signal loss message done; hue on PAL: a device limit (R17); how to present it: maintainer
 - **Type:** driver (stage 5)
 - **Branch:** `feat/analog-fixes` (from `dev` 0.5.17)
 - **TODO items:** T-105
@@ -36,6 +36,15 @@ From the T-102 composite deep run (2026-11-28):
   Build without warnings.
 
 ## Findings
+
+- Recording R17 (2026-11-28, `traces/composite/gchd_composite_PAL_hue_small`,
+  analysis §9): PAL source (`0x88:FA` 07/17); every hue step writes
+  `0x88:10`-`15` with only `0x88:15` changing, `08` ... `F7`, exactly the
+  NTSC values and the driver's; `0x88:12` stays `D0` (no slider ever
+  changes it, so it is not a PAL hue). The maintainer saw no change in the
+  Windows preview. The decoder's hue has no effect with PAL (PAL decoding
+  cancels phase errors; hue is an NTSC adjustment): a device limit, not a
+  driver problem. Goal 1 as written cannot be met.
 
 ## Hardware test (maintainer)
 
