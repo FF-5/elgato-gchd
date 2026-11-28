@@ -184,11 +184,18 @@ usb_id() {
 
 driver_version() { modinfo -F version elgato_gchd 2>/dev/null || echo "not installed"; }
 
-# The kernel log is read, never cleared: KMARK is its length when the case
-# (or kmark) started; ksince prints what came after.
+# The kernel log is read, never cleared: KMARK is the time stamp of its
+# last line when the case (or kmark) started; ksince prints the lines after
+# it (by time: the log's size stops growing once its buffer is full).
 KMARK=0
-kmark() { KMARK=$(sudo dmesg | wc -l); }
-ksince() { sudo dmesg | tail -n +$((KMARK + 1)); }
+kmark() {
+	KMARK=$(sudo dmesg | tail -1 | sed -n 's/^\[ *\([0-9.]*\)\].*/\1/p')
+	KMARK=${KMARK:-0}
+}
+ksince() {
+	sudo dmesg | awk -v t="$KMARK" 'match($0, /^\[ *[0-9.]+\]/) {
+		ts = substr($0, 2, RLENGTH - 2) + 0; if (ts > t + 0) print }'
+}
 # kmsg: the driver's kernel messages since the mark.
 kmsg() { ksince | grep elgato_gchd | sed 's/^\[[^]]*\] //'; }
 # kcount REGEX: how many of them match.
@@ -260,6 +267,10 @@ capture() {
 	if [ ! -s "$CAP" ]; then
 		result FAIL "capture: no data"
 		CAP_KBPS=0
+		# What the driver says (also when the test is stopped later).
+		log "--- no data: device state and the driver's last messages"
+		v4l2-ctl -d "$DEV" -I -V -C video_bitrate,video_bitrate_mode,stretch_sd_input >> "$LOG" 2>&1
+		sudo dmesg | grep elgato_gchd | grep -v "bulk-IN stats" | tail -40 >> "$LOG"
 		return 1
 	fi
 	info=$(ffprobe -v error -select_streams v:0 -show_entries \

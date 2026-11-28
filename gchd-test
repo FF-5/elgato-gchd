@@ -226,7 +226,17 @@ WORK=$HOME/gchd-test-logs/suite-$STAMP
 mkdir -p "$WORK"
 LOG=$WORK.log
 sudo -v || exit 1
-trap 'viewer_stop; debug_off; echo; echo "interrupted; log: $LOG"; exit 130' INT
+# Ctrl-C: the case's kernel messages and the summary are kept.
+interrupted() {
+	trap - INT
+	viewer_stop
+	[ -n "${CASE_KMARK:-}" ] && case_end
+	debug_off
+	result WARN "test stopped by the tester"
+	summary
+	exit 130
+}
+trap interrupted INT
 
 [ -n "$REPO_DIR" ] && build_checkout "$REPO_DIR" "$REPO_BRANCH"
 if ! wait_dev 3; then

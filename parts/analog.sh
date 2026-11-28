@@ -45,7 +45,9 @@ a_setup() {
 	have pal "Do you have a PAL (50 Hz, 576i) source for $ANAME (another device or a setting of the same one)?"
 	if [ "$MODE" = deep ]; then
 		[ "${HAVE[ntsc]}" = 1 ] && have p240 "Can the NTSC source output 240p (e.g. older consoles in games)?"
+		[ "${HAVE[p240]:-0}" = 1 ] && have sw240 "Does it change between 480i and 240p by itself or while you use it (e.g. a game's menu in one, the game in the other)?"
 		[ "${HAVE[pal]}" = 1 ] && have p288 "Can the PAL source output 288p?"
+		[ "${HAVE[p288]:-0}" = 1 ] && have sw288 "Does it change between 576i and 288p by itself or while you use it?"
 		have tone "Can you play a steady sound (a constant tone, e.g. from a phone with a 3.5 mm to RCA cable) into the red/white audio input for the audio level test?"
 	fi
 	BASE=
@@ -128,22 +130,40 @@ a_modes() {
 	[ $n -gt 0 ] || result SKIP "no source mode"
 }
 
+# Mode changes while capturing: the source changes between the
+# interlaced and the progressive mode as it does in use; the test watches
+# the driver follow it (no window, nothing to set).
 a_mode_change() {
-	local p
-	case $BASE in 480i) p=240p; needs ntsc p240 || return ;; 576i) p=288p; needs pal p288 || return ;; *) needs_base; return ;; esac
-	source_mode $BASE
-	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. Now switch the source to $p (e.g. start a game that uses it) and wait until the picture is back."
-	SRC=$p
-	sleep 3
-	expect "change to $p followed" "analog mode now $p" kmsg
+	local p k up=0 down=0 f gp _
+	case $BASE in
+	480i) p=240p; k=sw240 ;;
+	576i) p=288p; k=sw288 ;;
+	*) needs_base; return ;;
+	esac
+	needs $k || return
+	prompt "Get the source ready to change between $BASE and $p (e.g. a game's start screen). After Enter the test captures for up to 90 s: let the source change both ways in that time (e.g. start the game, go back to the menu)."
 	kmark
-	prompt "Switch the source back to $BASE and wait until the picture is back."
-	SRC=$BASE
+	f="$WORK/$PART-mode-change-$BASE.ts"
+	timeout 95 head -c 400000000 < "$DEV" > "$f" 2>/dev/null &
+	gp=$!
+	say "watching for changes between $BASE and $p (up to 90 s) ..."
+	for _ in $(seq 1 45); do
+		sleep 2
+		up=$(kcount "analog mode now $p")
+		down=$(kcount "analog mode now $BASE")
+		[ "$up" -ge 1 ] && [ "$down" -ge 1 ] && break
+	done
 	sleep 3
-	expect "change back to $BASE followed" "analog mode now $BASE" kmsg
-	viewer_stop
-	confirm "The window showed the picture again after each change (perhaps reopened), in the right shape?"
+	kill $gp 2>/dev/null
+	wait $gp 2>/dev/null
+	check "followed $BASE -> $p and back while capturing" "$up >= 1 && $down >= 1" "to $p: $up, to $BASE: $down"
+	if [ -s "$f" ]; then
+		expect "the stream went on: $(a_expect $BASE | cut -d' ' -f1-2)" "width=720 height=${BASE%i}" \
+			ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of default=nw=1 "$f"
+	else
+		result FAIL "no data while the source changed"
+	fi
+	SRC=	# the source's mode is unknown now
 }
 
 a_sizes() {
