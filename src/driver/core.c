@@ -2627,6 +2627,30 @@ static void gchd_set_out(struct gchd *d, u8 out)
  mutex_unlock(d->ctrls.lock);
 }
 
+/*
+ * A device that no longer answers (its stop sequence failed, e.g. the
+ * state reads 0xffff) is reset on the USB bus: as after unplugging it, the
+ * driver is bound again and loads the firmware at the next capture; the
+ * remembered settings stay. At most one reset a minute, so a device that
+ * fails again right away is not reset in a loop.
+ */
+void gchd_reset_unresponsive(struct gchd *d)
+{
+ static unsigned long last;
+ unsigned long now = jiffies;
+
+ if (d->disconnected)
+  return;
+ if (last && time_before(now, last + 60 * HZ)) {
+  dev_err(&d->intf->dev,
+          "device not responding again; unplug it and plug it in again\n");
+  return;
+ }
+ last = now;
+ dev_warn(&d->intf->dev, "device not responding; resetting it\n");
+ usb_queue_reset_device(d->intf);
+}
+
 static int gchd_sfmt(struct file*f,void*p,struct v4l2_format*x)
 {
  struct gchd*d=video_drvdata(f);
@@ -2998,9 +3022,9 @@ static int gchd_fop_release(struct file *file)
 
    if (shutdown_r) {
     dev_warn(&d->intf->dev,
-             "hardware shutdown on last close failed: %d; keeping initialized state\n",
-             shutdown_r);
+             "hardware shutdown on last close failed: %d\n", shutdown_r);
     gchd_set_lifecycle(d, GCHD_ERROR);
+    gchd_reset_unresponsive(d);
    } else {
     d->hw_initialized = false;
     d->hw_init_failed = false;

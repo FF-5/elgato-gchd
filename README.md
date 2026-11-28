@@ -185,6 +185,12 @@ echo 1 | sudo tee /sys/module/elgato_gchd/parameters/debug
 echo 0 | sudo tee /sys/module/elgato_gchd/parameters/debug    # off again
 ```
 
+If the device stops responding (a capture ends with "device not
+responding; resetting it"), the driver resets it on the USB bus, as if it
+had been unplugged; the next capture starts it again with the remembered
+settings. If it stops responding again within a minute, unplug it and
+plug it in again.
+
 ## Documentation
 
 - [`src/driver/README.md`](src/driver/README.md): build, module parameters, remembered

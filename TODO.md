@@ -126,6 +126,13 @@ In this order, each its own task and branch:
       the detailed messages behind the `debug` parameter (off by default,
       switchable while loaded); the test runner switches it on (0.5.16,
       2026-11-28).
+- [ ] **T-104 (S)** (In work on `feat/device-reset`.) Recovery from a
+      device that stops responding (T-102 composite deep run, 2026-11-28:
+      after a 576i CBR capture the stop sequence failed, state 0xffff; the
+      driver kept the device as initialized and every later open hung
+      60 s and failed until a replug): reset it on the USB bus (as a
+      replug), at most once a minute. Cause of the lockup itself unknown
+      (once, after many captures); watch for it in the suite's runs.
 - [ ] **T-102 (L)** (Plan in `TASK.md` on `feat/test-suite`.) Test suite shipped with the driver (maintainer,
       2026-11-27), replacing the single pre-release test file. Lives on
       its own orphan branch `tests`, separate from development and releases
