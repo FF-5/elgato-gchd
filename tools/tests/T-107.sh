@@ -1,10 +1,11 @@
-# T-107, third run (soak). First two runs: no hang in about 230 stops
-# (plain, without signal, mode changes, random sizes/bitrates/stretch/
-# picture settings). The three hangs came late in long deep runs (40-60
-# minutes, always in the PAL half, which comes second). Here: rounds as in
-# the second run for 90 minutes, every 10th round a 3-minute capture; each
-# round logs the minutes since the start.
-# Needs: a PAL source (576i) on composite; no actions during the run.
+# T-107, fourth run. Runs 1-3: no hang in about 430 stops (plain,
+# without signal, mode changes, random settings, a 90-minute soak). Not yet
+# tested alone: the TV system change while capturing that starts the PAL
+# half of every deep run (all three hangs came in that half, though one
+# deep run with it passed). Here, three times: NTSC capture, change to the
+# PAL source while capturing, 40 automatic PAL rounds, back to NTSC while
+# capturing.
+# Needs: an NTSC and a PAL source for composite.
 INST="$REPO/install-driver.sh"
 D=$DEV
 VSTOP=/tmp/gchd-viewer-stop
@@ -30,17 +31,11 @@ stop_ok() {
 bg_capture() { timeout 300 head -c 2000000000 < $D > /dev/null 2>&1 & CAPP=$!; sleep 4; }
 bg_stop() { kill $CAPP 2>/dev/null; wait $CAPP 2>/dev/null; }
 
-step "install"
-run sudo rmmod elgato_gchd
-run bash "$INST" --core --yes --in-terminal < /dev/null
-prompt "PAL source (576i) on composite, showing a picture that stays (a menu). Unplug the Elgato and plug it in again; wait 5 s. The test then runs 90 minutes without you."
-set_input 2
-
-step "90 minutes of rounds with random settings (PAL)"
 SIZES="720x480 640x480 480x360"
 T0=$(date +%s)
 i=0
-while [ $(( $(date +%s) - T0 )) -lt 5400 ]; do
+# one_round: a capture with random settings, the stop checked.
+one_round() {
 	i=$((i + 1))
 	min=$(( ($(date +%s) - T0) / 60 ))
 	sz=$(echo $SIZES | tr ' ' '\n' | shuf -n1)
@@ -58,7 +53,7 @@ while [ $(( $(date +%s) - T0 )) -lt 5400 ]; do
 	desc="minute $min, round $i (long=$long): $sz mode=$mode rate=$rate stretch=$st brightness=$br saturation=$sa change-during=$during"
 	log "$desc"
 	sudo dmesg -C
-	if [ $long = 1 ]; then secs=180; else secs=6; fi
+	if [ $long = 1 ]; then secs=60; else secs=6; fi
 	( timeout -k 3 $secs head -c 2000000000 < $D > /dev/null 2>&1 ) &
 	cp=$!
 	sleep 3
@@ -68,6 +63,30 @@ while [ $(( $(date +%s) - T0 )) -lt 5400 ]; do
 	esac
 	wait $cp
 	stop_ok "$desc" >/dev/null || say "hang after: $desc"
+}
+
+step "install"
+run sudo rmmod elgato_gchd
+run bash "$INST" --core --yes --in-terminal < /dev/null
+prompt "NTSC source on composite. Unplug the Elgato and plug it in again; wait 5 s."
+set_input 2
+
+for c in 1 2 3; do
+	step "cycle $c: NTSC -> PAL while capturing, 40 PAL rounds"
+	v4l2-ctl -d $D -v width=720,height=480,pixelformat=MPEG >/dev/null 2>&1
+	v4l2-ctl -d $D -c video_bitrate_mode=1,video_bitrate=11250000,stretch_sd_input=0,brightness=0,saturation=0 >/dev/null 2>&1
+	sudo dmesg -C
+	viewer_start "Elgato composite"
+	prompt "Cycle $c: the window shows the NTSC source. Now change to the PAL source (connect it to composite) and wait until its picture is in the window."
+	viewer_stop
+	stop_ok "cycle $c: stop after the NTSC -> PAL change"
+	for r in $(seq 1 40); do one_round; done
+	v4l2-ctl -d $D -v width=720,height=480,pixelformat=MPEG >/dev/null 2>&1
+	sudo dmesg -C
+	viewer_start "Elgato composite"
+	prompt "Cycle $c: the window shows the PAL source. Now change back to the NTSC source and wait until its picture is in the window."
+	viewer_stop
+	stop_ok "cycle $c: stop after the PAL -> NTSC change"
 done
 log "hangs: $HANGS"
 say "Device hangs in this test: $HANGS"
