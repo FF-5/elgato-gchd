@@ -301,33 +301,30 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
     range): `VIDIOC_S_DV_TIMINGS` set a new source mode without updating
     the bitrate control's range. Fixed in 0.5.20.
 
+- T-108 done (`fix/component-signal`, merged into `dev` as 0.5.24,
+  2026-11-29; its TASK.md on `dev`): compliance fixed; signal lost while
+  capturing from the signal flags `0x9C:2B/2A` (R18), stop, the input
+  reporting no signal (OBS shows black), start when the source is back.
+  Run 4: 15 PASS, 0 FAIL. Suite 0.4.3: the signal-loss case asks for the
+  pull and the return separately and checks the no-signal status; the
+  black-window question is gone (the test's window is a plain viewer,
+  which keeps its last picture while no data comes); the black picture
+  is an OBS case for piece (c).
+
 ## Hardware test (maintainer)
 
-First T-108 (driver 0.5.20, branch `fix/component-signal`): component
-compliance and the cables pulled while capturing, with the 60 Hz and
-the 50 Hz source:
+Component deep again (driver 0.5.24 on `dev`, suite 0.4.3: the 60 Hz
+source first, then the 50 Hz one), then HDMI deep (the laptop; RGB):
 
 ```sh
 cd ~ && git -C elgato-gchd fetch origin
-git -C elgato-gchd show origin/tools:tools/gchd-test.sh > gchd-test.sh
-mkdir -p tests && git -C elgato-gchd show origin/tools:tools/tests/T-108.sh > tests/T-108.sh
-bash gchd-test.sh T-108 --branch fix/component-signal
-```
-
-If you can, R18 in TODO "Evidence wanted" (Windows: the green cable
-pulled while capturing, and what its preview shows).
-
-Then component deep again with the same driver, and HDMI deep (suite
-0.4.2):
-
-```sh
 rm -rf gchd-tests && mkdir -p gchd-tests && git -C elgato-gchd archive origin/tests | tar -x -C gchd-tests
-bash gchd-tests/gchd-test --repo ~/elgato-gchd --branch fix/component-signal component deep
+bash gchd-tests/gchd-test --repo ~/elgato-gchd --branch dev component deep
 bash gchd-tests/gchd-test hdmi deep
 ```
 
-Paste the summaries (and the T-108 log); the logs and `kernel.log` are
-in `~/gchd-test-logs/`.
+Paste the summaries (and anything awkward); the logs and `kernel.log`
+are in `~/gchd-test-logs/`.
 
 ## Maintainer comments
 
