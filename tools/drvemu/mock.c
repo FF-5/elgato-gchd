@@ -45,6 +45,8 @@ int gchd_state_cmd(struct gchd *d, u8 c, u8 m, u16 v, ...){ printf("STATE  %d mo
 int gchd_return_to_stop(struct gchd *d){ printf("RETURN_TO_STOP\n"); return 0; }
 void gchd_remember_std(struct gchd *d){}
 void gchd_bitrate_range(struct gchd *d){}
+_Bool gchd_debug;
+void gchd_hue_active(struct gchd *d){}
 int ___ratelimit(void *a, const char *f){ return 0; }
 void __dynamic_dev_dbg(void *a, ...){}
 unsigned long __msecs_to_jiffies(unsigned int m){ return m; }
@@ -54,7 +56,7 @@ void _dev_warn(void *d, const char *f, ...){}
 void msleep(unsigned int m){ jiffies += m; }
 void usleep_range_state(unsigned long a, unsigned long b, unsigned int s){ jiffies += 1; }
 struct gchd *emu_dev(void);
-int emu_component(struct gchd *d, int prog);
+int emu_component(struct gchd *d, int prog, int allow);
 int emu_hdmi(struct gchd *d, int prog, int range, int rx, int allow);
 int main(int argc, char **argv)
 {
@@ -72,6 +74,6 @@ int main(int argc, char **argv)
 		printf("# result %d\n", emu_hdmi(emu_dev(), 1, argc > 4 ? atoi(argv[4]) : 0,
 		       argc > 5 ? atoi(argv[5]) : 0, argc > 6 ? atoi(argv[6]) : 1));
 	else
-		printf("# result %d\n", emu_component(emu_dev(), argc > 2));
+		printf("# result %d\n", emu_component(emu_dev(), argc > 2, argc > 6 ? atoi(argv[6]) : 1));
 	return 0;
 }

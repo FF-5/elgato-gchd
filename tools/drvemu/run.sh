@@ -3,7 +3,7 @@
 # transcoder.c of a checkout) in userspace and compare its register
 # writes with a decoded recording.
 #
-#   tools/drvemu/run.sh REPO RECORDING.ops.txt FROM_S TO_S [hdmi RANGE RX ALLOW]
+#   tools/drvemu/run.sh REPO RECORDING.ops.txt FROM_S TO_S [hdmi|comp RANGE RX ALLOW]
 #
 # The C files are preprocessed by kbuild (kernel headers needed), compiled as
 # userspace objects and linked with mock.c, which logs every mailbox write
