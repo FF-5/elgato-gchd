@@ -144,7 +144,7 @@ struct gchd {
  u8 out_active; /* output programmed in the encoder (GCHD_OUT_*) */
  bool stretch; /* composite/S-video: v_in_source_type 2 */
  u8 hd_out; /* component: requested output size (GCHD_OUT_*) */
- bool allow_5060; /* component: 50/60 frames per second for 576p and 720p */
+ bool level31;   /* HDMI/component: H.264 level 3.1 encoding (480p/576p/720p) */
  u8 comp_mode_mismatch; /* component: polls showing another source mode */
  int bitrate_mode; /* V4L2_MPEG_VIDEO_BITRATE_MODE_* */
  bool enc_dirty; /* encoder settings changed while capturing */
@@ -204,6 +204,7 @@ struct gchd {
  } rates[GCHD_RATE_SLOTS];
  struct v4l2_ctrl *ctrl_bitrate, *ctrl_mode;
  struct v4l2_ctrl *ctrl_hue; /* inactive with a PAL source on composite/S-video */
+ struct v4l2_ctrl *ctrl_level31; /* inactive where it has no effect */
  bool unresponsive; /* stop failed; reset requested: no more commands */
  u8 nosignal_polls;  /* mode worker polls in a row without a TV system */
  u32 poll_last[3];  /* HDMI/component: values of the poll last logged (debug) */
@@ -354,7 +355,7 @@ static inline u32 gchd_hd_bitrate_max(const struct gchd *d)
 	if (h == 1080)
 		return 30000;
 	if (h == 720)
-		return d->allow_5060 ? 26250 : 15000;
+		return d->level31 ? 15000 : 26250;
 	return gchd_hd_src_interlaced(d) ? 11250 : 15000;
 }
 

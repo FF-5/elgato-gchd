@@ -33,7 +33,7 @@ DKMS:
 
 ```sh
 sudo dkms add ./src/driver
-sudo dkms install elgato-gchd/0.5.25
+sudo dkms install elgato-gchd/0.6.0
 ```
 
 ## Module parameters
@@ -54,7 +54,7 @@ sudo dkms install elgato-gchd/0.5.25
 | `out_bitrate_cbr` | `0,0,0,0,0,0` | Last CBR bitrate per output mode (same order) in kbit/s, 0 automatic. |
 | `out_bitrate_vbr` | `0,0,0,0,0,0` | Last VBR bitrate per output mode (same order) in kbit/s (the control value, twice the average), 0 automatic. |
 | `hd_output` | 0 | HDMI/component output size: 0 source size, 1 640 × 480, 2 480 × 360, 3 1280 × 720 (1080 sources only; other sources give the source size). |
-| `allow_5060` | 1 | HDMI/component: 1 encodes 720p at 50/60 and 576p/480p at 50/60 frames per second with the short GOP; 0 encodes 720p at 25/30 frames per second and 576p/480p with the long GOP. |
+| `level31` | 0 | HDMI/component: 1 encodes 480p/576p/720p sources within H.264 level 3.1 (for older players): 720p up to 15 Mbit/s with GOP 8, 480p/576p with the long GOP; the frame rate stays the source's. 0 the higher levels (720p 4.0, 480p/576p 3.0). Settings files of 0.5 give `allow_5060` instead, the inverse. |
 | `hdmi_range` | 0 | HDMI colour range of RGB sources: 0 standard, 1 expanded (the RGB values scaled by 255/219). |
 | `picture` | `0,0,0,0` | Brightness, contrast, saturation (−100 … 100) and hue (−180 … 180 degrees). |
 | `audio_gain` | 0 | Analog audio gain in dB (−12 … 12; component, composite, S-video). |
@@ -80,15 +80,16 @@ Each output mode (the picture encoded) keeps its own bitrate settings, the
 same for every input: the bitrate mode last used there and the bitrate last
 set in each mode. The output modes, with the highest bitrate: 480 × 360
 (15000 kbit/s, VBR only); 640 × 480 and 720 × 480i/576i (11250);
-720 × 480p/576p (15000); 1280 × 720 at 50/60 frames per second (26250);
-1280 × 720 at 25/30 and scaled from 1080 (15000); 1920 × 1080 (30000).
+720 × 480p/576p (15000); 1280 × 720 (26250); 1280 × 720 at level 3.1
+and scaled from 1080 (15000); 1920 × 1080 (30000).
 The output mode follows the input, the output size, the source mode and
-"Allow 50/60 fps" (720p); on a change the controls show that mode's
+"H.264 Level 3.1" (720p); on a change the controls show that mode's
 settings.
 
 The stream is H.264 High profile at the level of each output (no
 controls). Stretch applies to composite and
-S-video; "Allow 50/60 fps" to HDMI and component; "HDMI Color Range" to
+S-video; "H.264 Level 3.1" to HDMI and component with a 480p, 576p or
+720p source (inactive otherwise); "HDMI Color Range" to
 HDMI (changed while capturing without an encoder restart).
 
 Picture settings (`brightness`, `contrast`, `saturation`, `hue`; every

@@ -19,10 +19,12 @@ properties.
   size (composite and S-video: 720x480 NTSC / 720x576 PAL, 640 × 480,
   480 × 360; HDMI and component: the sizes the source allows, as the
   driver lists them, source size first), bitrate, stretch of SD input
-  (composite and S-video), "Allow 50/60 fps" (HDMI and component), HDMI
+  (composite and S-video), "H.264 Level 3.1" (HDMI and component, with a
+  480p, 576p or 720p source), HDMI
   color range (Standard, Expanded), brightness, contrast, saturation, hue,
-  audio gain (analog inputs, −12 … +12 dB). The H.264 profile and level are automatic (the
-  driver's default). They are the driver's settings, shared with the
+  audio gain (analog inputs, −12 … +12 dB); each with a short help (the
+  icon next to its name). The H.264 profile and level are otherwise
+  automatic (the driver's default). They are the driver's settings, shared with the
   settings window and other programs: the properties show the device's
   values when they open and follow changes made elsewhere (checked every
   1.5 s). A change in the dialog is applied to the device 0.5 s after the
@@ -33,7 +35,7 @@ properties.
   differ from the device are sent, so values the dialog still shows from
   before never overwrite a change made elsewhere. A change of input
   shows the output size the driver keeps for it; a change of output size,
-  input, source mode or "Allow 50/60 fps" shows the bitrate the driver
+  input, source mode or "H.264 Level 3.1" shows the bitrate the driver
   keeps for that output mode (the picture encoded; read from its module
   parameters, the source mode from `VIDIOC_G_DV_TIMINGS`); it is not sent:
   the driver loads it itself.

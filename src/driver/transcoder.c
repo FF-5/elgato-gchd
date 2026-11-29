@@ -447,7 +447,7 @@ static int gchd_transcoder_program(struct gchd *d, bool start)
  /*
   * Component, per source mode and output size (docs/component.md §4).
   * Source size: 11250 kbit/s (480i/576i), 15000 (480p/576p), 26250 (720p
-  * at 60 frames per second), 15000 (720p at 30, "Allow 50/60 fps" off),
+  * at 60 frames per second), 15000 (720p with "H.264 Level 3.1"),
   * 30000 (1080i/1080p); 1280 x 720 15000, 640 x 480 11250, 480 x 360
   * 15000. Maximum 90 %, average 50 %, minimum 0 up to 4000, 10 % below
   * 10000, 25 % above, 35 % from 26250. 60 Hz progressive sources encoded
@@ -458,7 +458,7 @@ static int gchd_transcoder_program(struct gchd *d, bool start)
  bool hdmi = d->input == 0;
  bool comp_sd = comp && src_height <= 576;
  bool comp_sd_p = comp_sd && !d->input_interlaced;
- bool comp_half = false;	/* 60 Hz progressive source at 30 frames/s */
+ bool comp_half = false;	/* half-rate timing (1080p: 25/30 frames/s; 720p level 3.1: signalled only) */
  bool comp_fast = false;	/* progressive output at 50/60 frames/s */
  u32 comp_system_rate = 0;
  u8 comp_level = 0;
@@ -469,23 +469,23 @@ static int gchd_transcoder_program(struct gchd *d, bool start)
     * as a source of that rate. */
    comp_half = (src_height == 1080 && !d->input_interlaced &&
                 (!hdmi || fps >= 50)) ||
-               (src_height == 720 && !d->allow_5060);
+               (src_height == 720 && d->level31);
    comp_fast = comp_sd_p || (src_height == 720 && !comp_half);
    if (comp_sd_p)
-    /* "Allow 50/60 fps" off: GOP 12 (level 31); the stream stays at
+    /* "H.264 Level 3.1": GOP 12/14 (level 31); the stream stays at
      * 50/60 frames per second. */
-    gop = d->allow_5060 ? (hz50 ? 6 : 8) : (hz50 ? 12 : 14);
+    gop = !d->level31 ? (hz50 ? 6 : 8) : (hz50 ? 12 : 14);
    else if (comp_half || (src_height == 1080 && !d->input_interlaced))
     gop = hz50 ? 6 : 8;
    comp_level = src_height > 576 ? (comp_half && src_height == 720 ? 31 : 40) :
-                comp_sd_p && d->allow_5060 ? 30 : 31;
+                comp_sd_p && !d->level31 ? 30 : 31;
   } else {
    /*
     * Scaled outputs: 60 Hz progressive sources (480p, 720p, 1080p30)
-    * at 30 frames per second; for 480p/576p "Allow 50/60 fps" off
+    * at 30 frames per second; for 480p/576p "H.264 Level 3.1"
     * gives the long GOP (and level 31 at 640 x 480).
     */
-   bool slow = comp_sd_p && !d->allow_5060;
+   bool slow = comp_sd_p && d->level31;
 
    comp_half = !d->input_interlaced && (hdmi ? fps >= 50 : fps != 50);
    gop = comp_sd ? (hz50 ? (slow ? 12 : 6) : (slow ? 14 : 8)) : hz50 ? 6 : 8;

@@ -12,8 +12,8 @@ Elgato.
 |---|---|
 | Composite | Supported: NTSC 480i/240p, PAL 576i/288p, mode changes while capturing, output sizes, bitrate |
 | S-video | Supported, as composite |
-| Component | Supported: 480i, 480p, 576i, 576p, 720p, 1080i, 1080p30, mode changes while capturing, output sizes, "Allow 50/60 fps", bitrate |
-| HDMI | Supported: 480p, 576p, 720p50/60, 1080p25/30/50/60 (1080p50/60 encoded at 25/30 frames per second), mode changes while capturing, output sizes, "Allow 50/60 fps", colour range, bitrate |
+| Component | Supported: 480i, 480p, 576i, 576p, 720p, 1080i, 1080p30, mode changes while capturing, output sizes, "H.264 Level 3.1", bitrate |
+| HDMI | Supported: 480p, 576p, 720p50/60, 1080p25/30/50/60 (1080p50/60 encoded at 25/30 frames per second), mode changes while capturing, output sizes, "H.264 Level 3.1", colour range, bitrate |
 
 Supported device: Elgato Game Capture HD (USB `0fd9:005d`). The older
 revisions `0fd9:0044`, `0fd9:004e` and `0fd9:0051` are recognized but not
@@ -85,7 +85,7 @@ Driver with DKMS, and the udev rule:
 
 ```sh
 sudo dkms add ./src/driver
-sudo dkms install elgato-gchd/0.5.25
+sudo dkms install elgato-gchd/0.6.0
 sudo modprobe elgato_gchd
 sudo cp udev-rules/55-elgato-gchd-device.rules udev-rules/56-elgato-gchd-settings.rules /etc/udev/rules.d/
 sudo udevadm control --reload
@@ -121,10 +121,13 @@ also to a running capture, and the window shows changes made by other
 programs. The bitrate is one slider: below 10.00 Mbit/s variable (VBR,
 shown as the average), from 10.00 constant (CBR), up to the highest
 bitrate of the output; 480 × 360 is VBR only. Each output mode (480 × 360,
-640 × 480 and 480i/576i, 480p/576p, 720p at 60, 720p at 30 and 1280 × 720,
-1080) keeps its bitrate, the same for every input. Settings that do not
-apply to the selected input are hidden. For HDMI and component the window
-offers the output sizes the source allows and "Allow 50/60 fps", for HDMI
+640 × 480 and 480i/576i, 480p/576p, 720p, 720p at level 3.1 and
+1280 × 720, 1080) keeps its bitrate, the same for every input. Settings
+that do not apply to the selected input or source are hidden; each has a
+short help (the icon next to its name). For HDMI and component the window
+offers the output sizes the source allows and, for 480p, 576p and 720p
+sources, "H.264 Level 3.1" (a stream that older players, phones and TVs
+can play: 720p up to 15 Mbit/s; the frame rate stays), for HDMI
 the colour range (Standard, Expanded). Picture settings (brightness, contrast, saturation,
 hue) and the analog audio gain (−12 … +12 dB) are offered for every input
 (the gain for the analog audio of component, composite and S-video). The
@@ -137,7 +140,7 @@ HDMI). Without a desktop:
 ### Profiles
 
 A profile is a named set of all settings (input, output size, bitrate,
-stretch, "Allow 50/60 fps", HDMI colour range, picture settings, audio
+stretch, "H.264 Level 3.1", HDMI colour range, picture settings, audio
 gain), for example one per console; the name is free (include the input
 in it if you like, "PS3 component"). The settings window, the text menu
 and the OBS plugin save, load and delete them; all use the same

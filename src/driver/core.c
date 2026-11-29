@@ -16,7 +16,8 @@ MODULE_VERSION(GCHD_VERSION);
 
 /* Private V4L2 control "Stretch SD Input". */
 #define V4L2_CID_GCHD_STRETCH (V4L2_CID_USER_BASE + 0x10f1)
-#define V4L2_CID_GCHD_ALLOW_5060 (V4L2_CID_USER_BASE + 0x10f2)
+/* 0x10f2: "Allow 50/60 fps" until 0.5.25 (the inverse of 0x10f5). */
+#define V4L2_CID_GCHD_LEVEL31 (V4L2_CID_USER_BASE + 0x10f5)
 #define V4L2_CID_GCHD_HDMI_RANGE (V4L2_CID_USER_BASE + 0x10f3)
 #define V4L2_CID_GCHD_AUDIO_GAIN (V4L2_CID_USER_BASE + 0x10f4)
 
@@ -143,8 +144,10 @@ static u8 gchd_hd_out_for(u32 width, u32 height)
 
 /*
  * HDMI/component: encoded frame rate of an output: the source rate;
- * progressive 1080 at 50/60 and 720p with "Allow 50/60 fps" off at half of
- * it; scaled outputs 30 (25 from 50 Hz sources).
+ * progressive 1080 at 50/60 at half of it; scaled outputs 30 (25 from
+ * 50 Hz sources). 720p with "H.264 Level 3.1" keeps the source rate (its
+ * stream signals 60000/1001 per two ticks but carries every picture: a
+ * recording of the Windows software is 59.94 frames per second too).
  */
 static void gchd_hd_fps(const struct gchd *d, u8 out, u32 *num, u32 *den)
 {
@@ -155,8 +158,7 @@ static void gchd_hd_fps(const struct gchd *d, u8 out, u32 *num, u32 *den)
  *den = 1;
  if (out == GCHD_OUT_STANDARD) {
   *num = sf;
-  if (!gchd_hd_src_interlaced(d) && sf >= 50 &&
-      (h == 1080 || (h == 720 && !d->allow_5060)))
+  if (!gchd_hd_src_interlaced(d) && sf >= 50 && h == 1080)
    *num = sf / 2;
  } else {
   *num = sf == 50 || sf == 25 ? 25 : 30;
@@ -227,9 +229,13 @@ MODULE_PARM_DESC(stretch, "Stretch SD input (composite/S-video): 0 off, 1 on");
 static unsigned int gchd_set_hd_output;
 module_param_named(hd_output, gchd_set_hd_output, uint, 0644);
 MODULE_PARM_DESC(hd_output, "Component output size: 0 source size, 1 640x480, 2 480x360, 3 1280x720");
+/* 2: not given (older settings files: allow_5060, its inverse). */
+static unsigned int gchd_set_level31 = 2;
+module_param_named(level31, gchd_set_level31, uint, 0644);
+MODULE_PARM_DESC(level31, "HDMI/component: H.264 level 3.1 encoding for 480p/576p/720p (0 off, 1 on)");
 static unsigned int gchd_set_allow_5060 = 1;
-module_param_named(allow_5060, gchd_set_allow_5060, uint, 0644);
-MODULE_PARM_DESC(allow_5060, "HDMI/component: 50/60 frames per second for 576p/480p and 720p (0 off, 1 on)");
+module_param_named(allow_5060, gchd_set_allow_5060, uint, 0444);
+MODULE_PARM_DESC(allow_5060, "Older settings files: 'Allow 50/60 fps', the inverse of level31");
 static unsigned int gchd_set_hdmi_range;
 module_param_named(hdmi_range, gchd_set_hdmi_range, uint, 0644);
 MODULE_PARM_DESC(hdmi_range, "HDMI colour range of RGB sources: 0 standard, 1 expanded");
@@ -373,7 +379,7 @@ static unsigned int gchd_rate_slot(const struct gchd *d)
  if (!h || h == 1080)
   return GCHD_RATE_1080;
  if (h == 720)
-  return !d->allow_5060 ? GCHD_RATE_720 : GCHD_RATE_720_60;
+  return d->level31 ? GCHD_RATE_720 : GCHD_RATE_720_60;
  return il ? GCHD_RATE_SD : GCHD_RATE_SDP;
 }
 
@@ -430,7 +436,7 @@ static void gchd_settings_save(struct gchd *d)
  }
  gchd_set_stretch = d->stretch;
  gchd_set_hd_output = d->hd_out;
- gchd_set_allow_5060 = d->allow_5060;
+ gchd_set_level31 = d->level31;
  gchd_set_hdmi_range = d->hdmi_range;
  gchd_set_picture[0] = d->brightness;
  gchd_set_picture[1] = d->contrast;
@@ -458,7 +464,7 @@ static void gchd_settings_save(struct gchd *d)
  snprintf(e[7], sizeof(e[7]), "GCHD_STD_COMPOSITE=%u", gchd_set_std[0]);
  snprintf(e[8], sizeof(e[8]), "GCHD_STD_SVIDEO=%u", gchd_set_std[1]);
  snprintf(e[9], sizeof(e[9]), "GCHD_HD_OUTPUT=%u", gchd_set_hd_output);
- snprintf(e[10], sizeof(e[10]), "GCHD_ALLOW_5060=%u", gchd_set_allow_5060);
+ snprintf(e[10], sizeof(e[10]), "GCHD_LEVEL31=%u", gchd_set_level31);
  snprintf(e[11], sizeof(e[11]), "GCHD_HDMI_RANGE=%u", gchd_set_hdmi_range);
  snprintf(e[12], sizeof(e[12]), "GCHD_PICTURE=%d,%d,%d,%d", gchd_set_picture[0],
           gchd_set_picture[1], gchd_set_picture[2], gchd_set_picture[3]);
@@ -537,7 +543,7 @@ static void gchd_settings_load(struct gchd *d)
  d->stretch = !!gchd_set_stretch;
  d->hd_out = gchd_set_hd_output <= GCHD_OUT_1280X720 ? gchd_set_hd_output :
                                                        GCHD_OUT_STANDARD;
- d->allow_5060 = !!gchd_set_allow_5060;
+ d->level31 = gchd_set_level31 <= 1 ? gchd_set_level31 : !gchd_set_allow_5060;
  d->hdmi_range = !!gchd_set_hdmi_range;
  d->brightness = clamp(gchd_set_picture[0], -100, 100);
  d->contrast = clamp(gchd_set_picture[1], -100, 100);
@@ -2837,6 +2843,22 @@ static s32 gchd_ctrl_bitrate_value(const struct gchd *d)
 }
 
 /*
+ * "H.264 Level 3.1" changes only progressive 480p/576p/720p sources of
+ * HDMI/component; active there, and while no source is known there.
+ */
+static void gchd_level31_active(struct gchd *d)
+{
+ u32 h;
+
+ if (!d->ctrl_level31)
+  return;
+ h = gchd_hd(d) ? gchd_hd_src_height(d) : 0;
+ v4l2_ctrl_activate(d->ctrl_level31,
+                    gchd_hd(d) && (!h || ((h == 480 || h == 576 || h == 720) &&
+                                          !gchd_hd_src_interlaced(d))));
+}
+
+/*
  * Bitrate settings of the output mode in effect, and the range of the
  * bitrate control: both parts of the slider (VBR and CBR, see
  * gchd_bitrate_eff()); the default is the output's highest bitrate. Before
@@ -2859,6 +2881,7 @@ static void gchd_bitrate_range_locked(struct gchd *d)
    WRITE_ONCE(d->ctrl_sync, false);
   }
  }
+ gchd_level31_active(d);
  if (gchd_bitrate_top(d)) {
   lo = (s64)min(gchd_bitrate_lo(d, true), gchd_bitrate_lo(d, false)) * 1000;
   hi = (s64)max(gchd_bitrate_hi(d, true), gchd_bitrate_hi(d, false)) * 1000;
@@ -2919,8 +2942,8 @@ static int gchd_ctrl(struct v4l2_ctrl *c)
  case V4L2_CID_GCHD_STRETCH:
   d->stretch = c->val;
   break;
- case V4L2_CID_GCHD_ALLOW_5060:
-  d->allow_5060 = c->val;
+ case V4L2_CID_GCHD_LEVEL31:
+  d->level31 = c->val;
   gchd_bitrate_range_locked(d);
   break;
  case V4L2_CID_GCHD_HDMI_RANGE:
@@ -3123,10 +3146,10 @@ int gchd_v4l2_register(struct gchd*d)
    .type = V4L2_CTRL_TYPE_BOOLEAN,
    .min = 0, .max = 1, .step = 1,
   };
-  static const struct v4l2_ctrl_config allow_cfg = {
+  static const struct v4l2_ctrl_config level31_cfg = {
    .ops = &gchd_ctrl_ops,
-   .id = V4L2_CID_GCHD_ALLOW_5060,
-   .name = "Allow 50/60 fps",
+   .id = V4L2_CID_GCHD_LEVEL31,
+   .name = "H.264 Level 3.1",
    .type = V4L2_CTRL_TYPE_BOOLEAN,
    .min = 0, .max = 1, .step = 1,
   };
@@ -3143,9 +3166,9 @@ int gchd_v4l2_register(struct gchd*d)
 
   cfg.def = d->stretch;
   v4l2_ctrl_new_custom(&d->ctrls, &cfg, NULL);
-  cfg = allow_cfg;
-  cfg.def = d->allow_5060;
-  v4l2_ctrl_new_custom(&d->ctrls, &cfg, NULL);
+  cfg = level31_cfg;
+  cfg.def = d->level31;
+  d->ctrl_level31 = v4l2_ctrl_new_custom(&d->ctrls, &cfg, NULL);
   static const struct v4l2_ctrl_config gain_cfg = {
    .ops = &gchd_ctrl_ops,
    .id = V4L2_CID_GCHD_AUDIO_GAIN,
@@ -3171,6 +3194,7 @@ int gchd_v4l2_register(struct gchd*d)
  }
  if(d->ctrls.error){r=d->ctrls.error;goto err;}
  gchd_hue_active(d); /* the remembered standard of the input at load */
+ gchd_level31_active(d);
  memset(&d->vbq,0,sizeof(d->vbq));d->vbq.type=V4L2_BUF_TYPE_VIDEO_CAPTURE;d->vbq.io_modes=VB2_MMAP|VB2_READ;d->vbq.timestamp_flags=V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC;d->vbq.dev=&d->intf->dev;
  d->vbq.drv_priv=d;d->vbq.ops=&gchd_vb2_ops;d->vbq.mem_ops=&vb2_vmalloc_memops;d->vbq.lock=&d->lock;
  r=vb2_queue_init(&d->vbq);if(r)goto err;
