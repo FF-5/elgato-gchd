@@ -132,6 +132,13 @@ In this order, each its own task and branch:
       0xffff) is reset on the USB bus, as a replug, at most once a minute
       (0.5.17, 2026-11-28). The reset path not yet seen on hardware; the
       cause of the one lockup (after many captures, T-102 run) unknown.
+- [ ] **T-108 (S)** Component fixes from the T-102 component deep run
+      (branch `fix/component-signal`, 0.5.20): the bitrate control's
+      range after `VIDIOC_S_DV_TIMINGS` (v4l2-compliance), "signal lost"
+      logged by the HDMI/component poll. Open: the green cable pulled at
+      576p was not detected (the stream went on, last picture frozen;
+      maintainer: it should be black); the polled values are logged
+      (debug) to find out what the front end reports (`tools/tests/T-108.sh`).
 - [x] **T-106 (M)** The device stays initialized between captures as in
       the Windows software (stream stopped, encoder loaded); the full
       shutdown only when the driver releases an attached device
@@ -313,6 +320,7 @@ a short note what was done and when (seconds) helps.
 
 | # | Recording | For | Status |
 |---|---|---|---|
+| R18 | Component, capturing a 576p (or 720p) source: pull the green (Y) cable for 5 s and put it back, twice; then all three video cables for 5 s; note what the Windows preview shows while the cable is out (black, a "no signal" screen, or the last picture frozen) | what Windows reads and does when the component signal is lost (T-108) | wanted |
 | R17 | Composite (or S-video), a **PAL** source (576i), capturing: the hue slider 0 → −180 → 0 → +180 → 0, a few seconds per position; note whether the Windows preview's colours change | the hue on PAL (R15 was NTSC) | received 2026-11-28: the same `0x88:15` writes, no effect in Windows either (device limit), analysis §9 |
 | R15 | Composite (and S-video), capturing: each picture slider 0 → −100 → 0 → +100 → 0 (hue ±180), a few seconds per position | registers of the picture settings on the analog decoder path | received 2026-11-27 (composite): `0x88:10`–`15`, analysis §8 |
 | R16 | Composite, capturing, a steady sound if possible: audio gain from 0 dB in single +1 dB steps to +12 dB, 3 s each, values noted; then down to −12 dB the same way | the positive gain codes and `0x94:41 = 57` | received 2026-11-27: the driver's codes match every step, analysis §8 |
