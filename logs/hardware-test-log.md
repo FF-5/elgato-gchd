@@ -142,3 +142,4 @@ output is in the history of `TASK.md` on the feature branch named in the row.
 | 2026-11-29 | `dev` 9851436 0.5.19 (suite 0.4, composite deep) | Composite deep | 71 PASS, 0 FAIL (NTSC 480i/240p, PAL 576i/288p, TV system change while capturing). |
 | 2026-11-29 | `dev` 9851436 0.5.19 (suite 0.4, svideo deep) | S-video deep | 71 PASS, 0 FAIL. |
 | 2026-11-29 | `dev` 9851436 0.5.19 (suite 0.4, component deep) | Component deep | Stopped by the maintainer after 480i (7 PASS, 1 SKIP): the suite alternated NTSC and PAL modes; reordered in suite 0.4.1. |
+| 2026-11-29 | `dev` 9851436 0.5.19 (suite 0.4.1, component deep) | Component deep | 92 PASS, 3 FAIL, 4 SKIP: Allow 50/60 fps off read the signalled rate (test error); green cable pulled at 576p not detected, picture frozen (T-108); compliance G/S_CTRL bitrate range after S_DV_TIMINGS (fixed in 0.5.20). |
