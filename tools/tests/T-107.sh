@@ -1,11 +1,9 @@
-# T-107, second run. First run: no hang in about 80 stops (PAL and NTSC,
-# plain, after 30 s without signal, after mode changes). The hangs came
-# in the suite's deep runs, after cases that change the output size
-# (480x360: the scaled output), the bitrate mode and value, stretch and
-# picture settings, sometimes while capturing. Here: 150 automatic rounds
-# with a PAL source, each with random settings of those (some changed
-# during the capture), a capture and the stop checked; each round's
-# settings are logged, so a hang shows what came before it.
+# T-107, third run (soak). First two runs: no hang in about 230 stops
+# (plain, without signal, mode changes, random sizes/bitrates/stretch/
+# picture settings). The three hangs came late in long deep runs (40-60
+# minutes, always in the PAL half, which comes second). Here: rounds as in
+# the second run for 90 minutes, every 10th round a 3-minute capture; each
+# round logs the minutes since the start.
 # Needs: a PAL source (576i) on composite; no actions during the run.
 INST="$REPO/install-driver.sh"
 D=$DEV
@@ -35,12 +33,16 @@ bg_stop() { kill $CAPP 2>/dev/null; wait $CAPP 2>/dev/null; }
 step "install"
 run sudo rmmod elgato_gchd
 run bash "$INST" --core --yes --in-terminal < /dev/null
-prompt "PAL source (576i) on composite, showing a picture that stays (a menu). Unplug the Elgato and plug it in again; wait 5 s. The test then runs about 20 minutes without you."
+prompt "PAL source (576i) on composite, showing a picture that stays (a menu). Unplug the Elgato and plug it in again; wait 5 s. The test then runs 90 minutes without you."
 set_input 2
 
-step "150 rounds with random settings (PAL)"
+step "90 minutes of rounds with random settings (PAL)"
 SIZES="720x480 640x480 480x360"
-for i in $(seq 1 150); do
+T0=$(date +%s)
+i=0
+while [ $(( $(date +%s) - T0 )) -lt 5400 ]; do
+	i=$((i + 1))
+	min=$(( ($(date +%s) - T0) / 60 ))
 	sz=$(echo $SIZES | tr ' ' '\n' | shuf -n1)
 	w=${sz%x*}; h=${sz#*x}
 	v4l2-ctl -d $D -v width=$w,height=$h,pixelformat=MPEG >/dev/null 2>&1
@@ -52,10 +54,12 @@ for i in $(seq 1 150); do
 	st=$((RANDOM % 2)); br=$(( (RANDOM % 201) - 100 )); sa=$(( (RANDOM % 201) - 100 ))
 	v4l2-ctl -d $D -c video_bitrate_mode=$mode,video_bitrate=$rate,stretch_sd_input=$st,brightness=$br,saturation=$sa >/dev/null 2>&1
 	during=$((RANDOM % 3))
-	desc="round $i: $sz mode=$mode rate=$rate stretch=$st brightness=$br saturation=$sa change-during=$during"
+	long=0; [ $((i % 10)) = 0 ] && long=1
+	desc="minute $min, round $i (long=$long): $sz mode=$mode rate=$rate stretch=$st brightness=$br saturation=$sa change-during=$during"
 	log "$desc"
 	sudo dmesg -C
-	( timeout -k 3 6 head -c 40000000 < $D > /dev/null 2>&1 ) &
+	if [ $long = 1 ]; then secs=180; else secs=6; fi
+	( timeout -k 3 $secs head -c 2000000000 < $D > /dev/null 2>&1 ) &
 	cp=$!
 	sleep 3
 	case $during in
