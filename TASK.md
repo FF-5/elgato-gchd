@@ -2,7 +2,7 @@
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** in progress, branch `fix/component-signal` (0.5.24)
+- **Status:** done (2026-11-29), merged into `dev` as 0.5.24
 - **From:** T-102 component deep run (suite 0.4.1, 2026-11-29): 92 PASS,
   3 FAIL (Allow 50/60 fps: a test error, fixed in suite 0.4.2; the two
   below). T-102 continues on `feat/test-suite` once this is merged.
@@ -91,40 +91,17 @@
   WARN lines) and the next one, with the cable back, worked. So the
   device was never "without signal" for the input status or OBS.
 
+- T-108 run 4 (0.5.24, 2026-11-29): 15 PASS, 0 FAIL, 0 WARN.
+  Compliance 0 failures; green cable at 720p60, all three cables at
+  720p60, green cable at 576p: "signal lost" logged, the input reports
+  no signal while the cable is out, "signal detected" and the picture
+  back by itself; in OBS (576p) a black picture while the cable was out
+  and the picture back by itself. Acceptance criteria met.
+
 ## Hardware test (maintainer)
 
-T-108, fourth run (0.5.24, the same steps): each pull in two prompts (out, back), the
-input's no-signal status checked while out; at the end one pull with OBS
-(its Elgato source on component, 576p) to look at the black picture:
-
-```sh
-cd ~ && git -C elgato-gchd fetch origin
-git -C elgato-gchd show origin/tools:tools/gchd-test.sh > gchd-test.sh
-mkdir -p tests && git -C elgato-gchd show origin/tools:tools/tests/T-108.sh > tests/T-108.sh
-bash gchd-test.sh T-108 --branch fix/component-signal
-```
-
-The test's own window keeps its last picture while the cable is out
-(no data comes; a plain viewer cannot show anything else). Paste the
-summary (and the log if something fails).
+Done (run 4). The component and HDMI deep tests continue in T-102
+(`feat/test-suite`).
 
 ## Maintainer comments
 
-=== summary (T-108, fec3bb4 TASK: T-108 run 3 to Findings (the detection took the held timing for a source); fourth run; comments emptied)
-PASS | step 2 v4l2-compliance on component | v4l2-compliance: 0 failures
-PASS | step 3 green cable pulled while capturing (60 Hz) | signal lost logged
-PASS | step 3 green cable pulled while capturing (60 Hz) | input reports no signal
-PASS | step 3 green cable pulled while capturing (60 Hz) | source found again after the loss
-PASS | step 3 green cable pulled while capturing (60 Hz) | The picture came back by itself after the cable was put back?
-PASS | step 4 all three video cables pulled while capturing (60 Hz) | signal lost logged
-PASS | step 4 all three video cables pulled while capturing (60 Hz) | input reports no signal
-PASS | step 4 all three video cables pulled while capturing (60 Hz) | source found again after the loss
-PASS | step 4 all three video cables pulled while capturing (60 Hz) | The picture came back by itself after the cable was put back?
-PASS | step 5 green cable pulled while capturing (50 Hz) | signal lost logged
-PASS | step 5 green cable pulled while capturing (50 Hz) | input reports no signal
-PASS | step 5 green cable pulled while capturing (50 Hz) | source found again after the loss
-PASS | step 5 green cable pulled while capturing (50 Hz) | The picture came back by itself after the cable was put back?
-PASS | step 6 green cable pulled while capturing in OBS (50 Hz) | While the cable was out, OBS showed a black picture (not the last picture frozen)?
-PASS | step 6 green cable pulled while capturing in OBS (50 Hz) | The picture came back by itself in OBS?
-
-FAIL: 0  WARN: 0
