@@ -2,7 +2,7 @@
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** in progress, branch `fix/component-signal` (0.5.22); waiting for R18
+- **Status:** in progress, branch `fix/component-signal` (0.5.23)
 - **From:** T-102 component deep run (suite 0.4.1, 2026-11-29): 92 PASS,
   3 FAIL (Allow 50/60 fps: a test error, fixed in suite 0.4.2; the two
   below). T-102 continues on `feat/test-suite` once this is merged.
@@ -20,9 +20,10 @@
 ## Goal
 
 1. v4l2-compliance on component: 0 failures.
-2. A cable pulled while capturing (component; HDMI the same where the
-   stream goes on): "input N: signal lost" logged, a black picture while
-   it is out, the picture back by itself ("signal detected") when it is
+2. A cable pulled while capturing (component): "input N: signal lost"
+   logged, the input reporting no signal while it is out, a black
+   picture in OBS (a plain viewer keeps its last picture: no data
+   comes), the picture back by itself ("signal detected") when it is
    put back, at 60 and 50 Hz.
 
 ## Done so far
@@ -35,6 +36,10 @@
   on; the picture settings back with the same mode.
 - 0.5.22: the black colour conversion removed (no effect, see run 2);
   detection, log lines and `V4L2_CID_DV_RX_POWER_PRESENT` 0 kept.
+- 0.5.23 (from R18): no signal from the signal flags `0x9C:2B/2A` (not
+  F8/FA) as the Windows software; then stop and detect again (start when
+  the source is back), the input reporting no signal meanwhile, so the
+  OBS source shows its black picture.
 
 ## Findings
 
@@ -63,20 +68,31 @@
   The dmesg WARN lines were the runner flagging "signal lost" (expected
   here; fixed in the test file).
 
+- R18 (maintainer, 2026-11-29, 720p60, green cable pulled three times):
+  the Windows preview shows the software's own "no signal" screen, never
+  the last picture. Windows polls `0x9C:2B/2A` (F8/FA with a source,
+  B2/B2 from the pull; F8/FA in every mode of every other component
+  recording), at the first B2 writes the back-end neutral block, stops
+  (STOP, NULL), and at F8/FA configures and starts again (about 1.6 s
+  later). `66/65` and `68/67` do not change in its poll. Analysis on
+  `traces` (component analysis, signal lost while capturing).
+
 ## Hardware test (maintainer)
 
-Needed first: Windows recording **R18**. Component, capturing a 720p60 (or
-576p) source in the Windows software: pull the green (Y) cable for 5 s and
-put it back, twice; then all three video cables for 5 s. Note what the
-Windows preview shows while the cable is out (black, a "no signal"
-screen, or the last picture frozen) and the seconds of each pull. Record
-with USBPcap, reduce, upload to the top of the `traces` branch:
+T-108, third run (0.5.23): each pull in two prompts (out, back), the
+input's no-signal status checked while out; at the end one pull with OBS
+(its Elgato source on component, 576p) to look at the black picture:
 
-`tshark -r big.pcapng -Y "usb.transfer_type != 0x03 || usb.endpoint_address.direction == 0" -w small.pcapng`
+```sh
+cd ~ && git -C elgato-gchd fetch origin
+git -C elgato-gchd show origin/tools:tools/gchd-test.sh > gchd-test.sh
+mkdir -p tests && git -C elgato-gchd show origin/tools:tools/tests/T-108.sh > tests/T-108.sh
+bash gchd-test.sh T-108 --branch fix/component-signal
+```
 
-If Windows also keeps the last picture, there is nothing to copy and the
-black picture is a question for you (the driver could stop the capture
-instead, but a viewer then keeps the last picture as well).
+The test's own window keeps its last picture while the cable is out
+(no data comes; a plain viewer cannot show anything else). Paste the
+summary (and the log if something fails).
 
 ## Maintainer comments
 
