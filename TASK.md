@@ -2,7 +2,7 @@
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** investigation: diagnostics added, reproduction test next
+- **Status:** parked (maintainer 2026-11-29); diagnostics merged into `dev` as 0.5.19
 - **Type:** driver (stage 5)
 - **Branch:** `feat/stop-diag` (from `dev` 0.5.18)
 - **TODO items:** T-107
@@ -39,6 +39,15 @@ it. The maintainer has not used the device much with PAL under Windows
   Build without warnings.
 
 ## Findings
+
+- Parked (maintainer, 2026-11-29): not reproducible in about 430 stops
+  over three targeted runs (plain, without signal, mode changes, random
+  settings, a 90-minute soak); the fourth run (TV system change while
+  capturing) not run. To be looked at again if it recurs, after the work
+  before the master merge. The diagnostics (the state a stream state
+  change stopped at) are merged; the suite's `kernel.log` keeps the whole
+  kernel log of a run. If it recurs: that file and the suite's log, and
+  the minutes since the start of the run.
 
 - T-107 third run (bd08914): no hang in a 90-minute soak, 200 rounds with
   random settings, 20 of them 3-minute captures. Session length is not
