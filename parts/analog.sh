@@ -392,8 +392,9 @@ a_signal() {
 	prompt "A window 'Elgato $ANAME' shows the source. Pull the video cable out of the Elgato's $ANAME input, wait 5 s, put it back, and wait until the picture is back."
 	sleep 2
 	expect "signal lost logged" "signal lost" kmsg
-	expect "source found again" "signal detected: input=$AIN" kmsg
+	expect "source found again after the loss" "signal lost.*signal detected: input=$AIN" kmsg_line
 	viewer_stop
+	confirm "While the cable was out, the window showed a black picture (not the last picture frozen)?"
 	confirm "The picture came back by itself after the cable was put back?"
 }
 

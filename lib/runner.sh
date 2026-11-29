@@ -246,6 +246,8 @@ klast() {
 kmsg() { ksince | grep elgato_gchd | sed 's/^\[[^]]*\] //'; }
 # kcount REGEX: how many of them match.
 kcount() { kmsg | grep -cE "$1"; }
+# kmsg_line: the same on one line (a pattern over several messages, in order).
+kmsg_line() { kmsg | tr '\n' ' '; }
 
 DMESG_BAD='START failed|state-change timeout|SCMD timeout|failed:|failed at step|ring_dropped=[1-9]|urb_errors=[1-9]|BUG|Oops|WARNING|Call Trace'
 

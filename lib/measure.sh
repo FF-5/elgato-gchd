@@ -52,3 +52,13 @@ aspect() {
 	ffprobe -v error -select_streams v:0 -show_entries stream=display_aspect_ratio \
 		-of default=nw=1:nk=1 "$1" | head -1
 }
+
+# frame_rate FILE: the video frames per second in the stream, counted
+# from the frames' time stamps (not the rate the stream signals: 720p
+# with "Allow 50/60 fps" off carries 30 frames per second and signals
+# 60000/1001).
+frame_rate() {
+	ffprobe -v error -select_streams v:0 -show_entries packet=pts_time -of csv=p=0 "$1" |
+	awk -F, '$1 != "" && $1 != "N/A" { t = $1 + 0; if (!n || t < lo) lo = t; if (!n || t > hi) hi = t; n++ }
+		END { if (n > 1 && hi > lo) printf "%.1f\n", (n - 1) / (hi - lo) }'
+}

@@ -154,16 +154,22 @@ c_sizes() {
 	size 1920 1080
 }
 
-# Allow 50/60 fps: 720p at 60 (50) on, at 30 (25) off; 480p/576p keep
-# their rate (a longer GOP off).
+# Allow 50/60 fps: 720p at 60 (50) frames per second on, at 30 (25) off
+# (counted in the stream: it signals the source rate either way); 480p/576p
+# keep their rate (a longer GOP off).
 c_allow() {
+	local f full half
 	needs_cmode || return
 	case $CMODE in 720p*|480p|576p) ;; *) result SKIP "Allow 50/60 fps: not for $CMODE"; return ;; esac
 	c_mode $CMODE
 	size 1920 1080
+	full=60; [ "$(c_sys $CMODE)" = 50 ] && full=50
+	half=$((full / 2))
 	ctl allow_50_60_fps=0
 	if [ "${CMODE#720p}" != "$CMODE" ]; then
-		capture 8 1280 720 "$(c_scaled_rate $CMODE)" progressive
+		capture 8 1280 720 "[0-9/]+" progressive
+		f=$(frame_rate "$CAP")
+		check "off: $half frames per second counted" "${f:-0} >= $half - 2 && ${f:-0} <= $half + 2" "${f:-none} frames/s"
 	else
 		# shellcheck disable=SC2046
 		capture 8 $(c_expect $CMODE)
@@ -171,6 +177,8 @@ c_allow() {
 	ctl allow_50_60_fps=1
 	# shellcheck disable=SC2046
 	capture 8 $(c_expect $CMODE)
+	f=$(frame_rate "$CAP")
+	check "on: $full frames per second counted" "${f:-0} >= $full - 3 && ${f:-0} <= $full + 2" "${f:-none} frames/s"
 }
 
 c_bitrate_cbr() {
@@ -326,8 +334,9 @@ c_signal() {
 	prompt "A window 'Elgato $ANAME' shows the source. Pull $CCABLE, wait 5 s, put it back, and wait until the picture is back."
 	sleep 3
 	expect "signal lost logged" "signal lost" kmsg
-	expect "source found again" "signal detected: input=$AIN|source mode changed" kmsg
+	expect "source found again after the loss" "signal lost.*signal detected: input=$AIN" kmsg_line
 	viewer_stop
+	confirm "While the cable was out, the window showed a black picture (not the last picture frozen)?"
 	confirm "The picture came back by itself after the cable was put back?"
 }
 
