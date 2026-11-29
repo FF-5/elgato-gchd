@@ -38,7 +38,7 @@ h_range() {
 part hdmi "HDMI" hdmi_setup c_rounds c_round "source mode"
 tcase hdmi fast "capture at the source size, DV timings" c_capture
 tcase hdmi fast "output sizes" c_sizes
-tcase hdmi deep "Allow 50/60 fps" c_allow
+tcase hdmi deep "H.264 Level 3.1" c_level31
 tcase hdmi fast "bitrate: CBR measured" c_bitrate_cbr
 tcase hdmi deep "colour range (RGB source) measured" h_range once
 tcase hdmi fast "picture settings measured" c_picture once

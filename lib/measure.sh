@@ -55,8 +55,8 @@ aspect() {
 
 # frame_rate FILE: the video frames per second in the stream, counted
 # from the frames' time stamps (not the rate the stream signals: 720p
-# with "Allow 50/60 fps" off carries 30 frames per second and signals
-# 60000/1001).
+# with "H.264 Level 3.1" signals 60000/1001, by H.264 30 frames per
+# second, and carries 60).
 frame_rate() {
 	ffprobe -v error -select_streams v:0 -show_entries packet=pts_time -of csv=p=0 "$1" |
 	awk -F, '$1 != "" && $1 != "N/A" { t = $1 + 0; if (!n || t < lo) lo = t; if (!n || t > hi) hi = t; n++ }

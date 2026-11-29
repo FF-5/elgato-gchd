@@ -70,7 +70,7 @@ c_mode() {
 
 c_defaults() {
 	local top
-	ctl brightness=0,contrast=0,saturation=0,hue=0,analog_audio_gain_db=0,allow_50_60_fps=1
+	ctl brightness=0,contrast=0,saturation=0,hue=0,analog_audio_gain_db=0,h_264_level_3_1=0
 	size 1920 1080
 	top=$(ctl_range video_bitrate | awk '{ print $3 }')
 	[ -n "$top" ] && ctl "video_bitrate_mode=1,video_bitrate=$top"
@@ -157,39 +157,45 @@ c_sizes() {
 	size 1920 1080
 }
 
-# Allow 50/60 fps: the encoding of progressive 480p/576p/720p sources
-# (the Windows software's settings; its own recordings have the source's
-# frame rate either way). On: 720p up to 26.25 Mbit/s, H.264 level 4.0,
-# 480p/576p level 3.0; off: 720p up to 15 Mbit/s, level 3.1 for all
-# three; the frame rate stays the source's (60 or 50 pictures per
-# second, counted in the stream).
+# H.264 Level 3.1 (driver 0.6; "Allow 50/60 fps" in the Windows software,
+# the inverse): the encoding of progressive 480p/576p/720p sources. Off:
+# 720p up to 26.25 Mbit/s, H.264 level 4.0, 480p/576p level 3.0; on:
+# 720p up to 15 Mbit/s, level 3.1 for all three; the frame rate stays the
+# source's either way (the Windows software's recordings: 59.94). For
+# other sources the control is inactive.
 c_level() { ffprobe -v error -select_streams v:0 -show_entries stream=level -of csv=p=0 "$CAP" | head -1; }
-c_allow_one() {	# c_allow_one 0|1 TOP_KBIT LEVEL FULL
+c_l31_inactive() { v4l2-ctl -d "$DEV" -l | grep -E '^ *h_264_level_3_1 ' | grep -q 'flags=[^ ]*inactive' && echo inactive || echo active; }
+c_l31_one() {	# c_l31_one 0|1 TOP_KBIT LEVEL FULL
 	local f p top
-	ctl allow_50_60_fps=$1
+	ctl h_264_level_3_1=$1
 	top=$(ctl_range video_bitrate | awk '{ print $3 }')
-	check "option $1: highest bitrate $2 kbit/s" "${top:-0} == $2 * 1000" "$((${top:-0} / 1000)) kbit/s"
+	check "level 3.1 $1: highest bitrate $2 kbit/s" "${top:-0} == $2 * 1000" "$((${top:-0} / 1000)) kbit/s"
 	ctl "video_bitrate_mode=1,video_bitrate=${top:-$(( $2 * 1000 ))}"
 	# shellcheck disable=SC2046
 	capture 10 $(c_expect $CMODE)
-	expect "option $1: H.264 level $3" "^$3\$" c_level
-	check "option $1: CBR $2 kbit/s measured" "$CAP_KBPS >= 0.75 * $2 && $CAP_KBPS <= 1.3 * $2" "$CAP_KBPS kbit/s"
+	expect "level 3.1 $1: H.264 level $3" "^$3\$" c_level
+	check "level 3.1 $1: CBR $2 kbit/s measured" "$CAP_KBPS >= 0.75 * $2 && $CAP_KBPS <= 1.3 * $2" "$CAP_KBPS kbit/s"
 	read -r f p <<< "$(picture_rate "$CAP")"
 	log "frames/s ${f:-none}, pictures/s (not repeats) ${p:-none}"
-	check "option $1: $4 pictures per second (the source's rate)" "${p:-0} >= $4 - 3 && ${p:-0} <= $4 + 2" "${f:-none} frames/s, ${p:-none} pictures/s"
+	check "level 3.1 $1: $4 pictures per second (the source's rate)" "${p:-0} >= $4 - 3 && ${p:-0} <= $4 + 2" "${f:-none} frames/s, ${p:-none} pictures/s"
 }
-c_allow() {
+c_level31() {
 	local full
 	needs_cmode || return
-	case $CMODE in 720p*|480p|576p) ;; *) result SKIP "Allow 50/60 fps: not for $CMODE"; return ;; esac
 	c_mode $CMODE
 	size 1920 1080
+	case $CMODE in
+	720p*|480p|576p) ;;
+	*)	expect "inactive for $CMODE (no effect)" "^inactive$" c_l31_inactive
+		return ;;
+	esac
+	expect "active for $CMODE" "^active$" c_l31_inactive
 	full=60; [ "$(c_sys $CMODE)" = 50 ] && full=50
 	case $CMODE in
-	720p*)	c_allow_one 0 15000 31 $full
-		c_allow_one 1 26250 40 $full ;;
-	*)	c_allow_one 0 15000 31 $full
-		c_allow_one 1 15000 30 $full ;;
+	720p*)	c_l31_one 1 15000 31 $full
+		c_l31_one 0 26250 40 $full ;;
+	*)	c_l31_one 1 15000 31 $full
+		c_l31_one 0 15000 30 $full ;;
 	esac
 }
 
@@ -365,18 +371,18 @@ c_unplug() {
 	capture 6 >/dev/null && result PASS "capture after the replug"
 }
 
-c_state() { echo "input=$(cur_input) allow=$(v allow_50_60_fps) $(v brightness) $(v saturation) $(v analog_audio_gain_db)"; }
+c_state() { echo "input=$(cur_input) level31=$(v h_264_level_3_1) $(v brightness) $(v saturation) $(v analog_audio_gain_db)"; }
 c_persist() {
 	needs_cmode || return
 	# The analog audio gain is kept too (also while HDMI is selected).
 	GAIN_KEPT=-3
-	ctl allow_50_60_fps=0,brightness=20,saturation=-30,analog_audio_gain_db=-3
+	ctl h_264_level_3_1=1,brightness=20,saturation=-30,analog_audio_gain_db=-3
 	prompt "Unplug the Elgato's USB cable, wait 3 s, plug it in again."
 	wait_dev 20 || { result FAIL "device not back"; return; }
-	expect "kept after a replug" "input=$AIN allow=0 20 -30 $GAIN_KEPT" c_state
+	expect "kept after a replug" "input=$AIN level31=1 20 -30 $GAIN_KEPT" c_state
 	if sudo modprobe -r elgato_gchd 2>>"$LOG" && sudo modprobe elgato_gchd && wait_dev 20; then
 		sleep 2
-		expect "kept after the driver was loaded again" "input=$AIN allow=0 20 -30 $GAIN_KEPT" c_state
+		expect "kept after the driver was loaded again" "input=$AIN level31=1 20 -30 $GAIN_KEPT" c_state
 	else
 		result FAIL "the driver could not be loaded again (in use?)"
 	fi
@@ -386,7 +392,7 @@ c_persist() {
 part component "Component" component_setup c_rounds c_round "source mode"
 tcase component fast "capture at the source size, DV timings" c_capture
 tcase component fast "output sizes" c_sizes
-tcase component deep "Allow 50/60 fps" c_allow
+tcase component deep "H.264 Level 3.1" c_level31
 tcase component fast "bitrate: CBR measured" c_bitrate_cbr
 tcase component fast "picture settings measured" c_picture once
 tcase component deep "bitrate: VBR, limits, per output size, change while capturing" c_bitrate_more once
