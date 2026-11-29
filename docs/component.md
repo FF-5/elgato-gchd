@@ -40,8 +40,10 @@ The driver configuration is implemented in `gchd_configure_component_exact()`
 
 1. `0x94:41 = 37`, `0x94:4A = AF`, `0x94:4B = AF`; front-end setup;
    `0x9C:51 = ED`.
-2. Mode detection: the 16-bit value of `0x9C:68/67` is averaged over repeated
-   samples; `0x9C:66/65 ≈ AD4D` indicates no signal. Modes (±10):
+2. Mode detection: the signal flags `0x9C:2B/2A` must read `F8/FA` (`B2/B2`
+   without a source: `68/67` then keeps the last mode's value) and
+   `0x9C:66/65` a field rate (`BA95` 60 Hz, `BB75` 50 Hz; `AD4D` no
+   signal); the 16-bit value of `0x9C:68/67` gives the mode. Modes (±10):
 
    | `0x9C:68/67` | Mode | `v_format` |
    |---|---|---|

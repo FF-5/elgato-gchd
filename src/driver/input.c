@@ -846,8 +846,14 @@ int gchd_probe_video_source(struct gchd *d)
   if (!gchd_hdmi_mode(d, value6463, value6665))
    return -ENOLINK;
  } else if (d->input == 1) {
-  u8 hi, lo;
+  u8 hi, lo, s2b, s2a;
   u32 value6867;
+  /*
+   * The signal flags first (as the Windows software's idle poll): the
+   * timing measurement keeps the last mode's value with the cable out.
+   */
+  GCHD_FE_R(d, 0x2b, s2b);
+  GCHD_FE_R(d, 0x2a, s2a);
   GCHD_FE_R(d, 0x66, hi);
   sum6665=(u32)hi<<8;
   GCHD_FE_R(d, 0x65, lo);
@@ -857,10 +863,10 @@ int gchd_probe_video_source(struct gchd *d)
   GCHD_FE_R(d, 0x67, lo);
   value6867|=lo;
   gchd_dbg(&d->intf->dev,
-           "gchd-diag detect component: raw6665=0x%04x raw6867=0x%04x\n",
-           (u16)sum6665, (u16)value6867);
-  if (!gchd_component_timing_valid(value6867) ||
-      abs((int)sum6665-0xad4d)<10)
+           "gchd-diag detect component: 2B=%02x 2A=%02x raw6665=0x%04x raw6867=0x%04x\n",
+           s2b, s2a, (u16)sum6665, (u16)value6867);
+  if (s2b != 0xf8 || s2a != 0xfa || !gchd_component_rate_valid(sum6665) ||
+      !gchd_component_timing_valid(value6867))
    return -ENOLINK;
   if (abs((int)value6867-0xbbf4)<10) {
    d->input_width=1920; d->input_height=1080; d->input_interlaced=false; d->input_fps_num=30;

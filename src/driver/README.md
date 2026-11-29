@@ -33,7 +33,7 @@ DKMS:
 
 ```sh
 sudo dkms add ./src/driver
-sudo dkms install elgato-gchd/0.5.23
+sudo dkms install elgato-gchd/0.5.24
 ```
 
 ## Module parameters
