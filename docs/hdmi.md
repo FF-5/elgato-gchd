@@ -77,9 +77,10 @@ back end (device `0x98`). `gchd_configure_hdmi_exact()` (`src/driver/input.c`):
 7. Encoder setup and capture start ([hardware.md §6](hardware.md#6-capture-start-observed)).
 
 While capturing, the mode worker reads `0x9C:64/63` and `66/65` every
-0.75 s; another mode (or no signal) on two reads in a row stops the
-capture and the configuration (steps 2–7) runs again. No signal is
-logged as "input 0: signal lost; detecting again".
+0.75 s; another mode on two reads in a row stops the capture and the
+configuration (steps 2–7) runs again. No signal on two reads: as on
+component ([component.md](component.md), signal lost while capturing),
+a black picture until the source is back.
 
 ## 4. Capture with a 1080p60 source; output size changes (Observed)
 

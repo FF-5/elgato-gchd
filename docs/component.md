@@ -148,10 +148,20 @@ Source mode change while capturing: the Windows software reads the
 timing measurement (`0x9C:68/67`, `66/65`) about every 0.75 s; after a new
 value it stops (NULL, STOP, 4.3 s after the first new value in one
 recording) and configures the new mode. The driver reads the same
-registers every 0.75 s while capturing; another mode (or no signal) on two
-reads in a row stops the capture, and the detection configures the new
-mode (steps 2–7) and starts again. No signal is logged as "input 1:
-signal lost; detecting again". A loss of the stream for 0.5 s does the
+registers every 0.75 s while capturing; another mode on two reads in a
+row stops the capture, and the detection configures the new mode (steps
+2–7) and starts again.
+
+Signal lost while capturing (Observed, driver): with a cable out the
+front end keeps sending the last picture; `0x9C:68/67` keeps the last
+mode's value and `0x9C:66/65`, the field rate (`BA95` at 60 Hz, `BB75`
+at 50 Hz in every mode), reads about `B4xx` (`AD4D` during the
+detection). No field rate on two reads in a row: the driver logs "input
+1: signal lost; black picture until it is back", sets the colour
+conversion to a black picture (matrix 0, Y at the black level) and goes
+on capturing; `V4L2_CID_DV_RX_POWER_PRESENT` reads 0. The same mode back:
+"signal detected: …" and the picture settings again; another mode: as
+above. A loss of the stream for 0.5 s does the
 same.
 
 Not done by the driver: at a source mode change while capturing, the

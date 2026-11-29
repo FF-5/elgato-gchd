@@ -28,6 +28,13 @@ static bool gchd_hdmi_timing_valid(u32 value)
         (value >= 0xb0b5 && value <= 0xb0cd);
 }
 
+/* 0x9C:66/65, the field rate: 60, 50, 30 or 25 Hz. */
+static bool gchd_component_rate_valid(u32 value)
+{
+ return abs((int)value - 0xba95) < 10 || abs((int)value - 0xbb75) < 10 ||
+        abs((int)value - 0xa2f9) < 10 || abs((int)value - 0xa13c) < 10;
+}
+
 static bool gchd_component_timing_valid(u32 value)
 {
  return abs((int)value - 0xbbf4) < 10 ||
@@ -787,12 +794,19 @@ int gchd_component_mode_changed(struct gchd *d)
  GCHD_FE_R(d, 0x68, hi);
  GCHD_FE_R(d, 0x67, lo);
  v6867 = (u32)hi << 8 | lo;
- if (v6665 != d->poll_last[0] || v6867 != d->poll_last[1])
+ if (abs((int)v6665 - (int)d->poll_last[0]) >= 10 ||
+     abs((int)v6867 - (int)d->poll_last[1]) >= 10) {
   gchd_dbg(&d->intf->dev, "component poll: raw6665=0x%04x raw6867=0x%04x\n",
            v6665, v6867);
- d->poll_last[0] = v6665;
- d->poll_last[1] = v6867;
- if (!gchd_component_timing_valid(v6867) || abs((int)v6665 - 0xad4d) < 10)
+  d->poll_last[0] = v6665;
+  d->poll_last[1] = v6867;
+ }
+ /*
+  * 0x9C:66/65 is the field rate (BA95 60 Hz, BB75 50 Hz, as on HDMI);
+  * with the cable out while capturing it reads about B4xx (AD4D during
+  * the detection) while 68/67 keeps the last mode.
+  */
+ if (!gchd_component_rate_valid(v6665) || !gchd_component_timing_valid(v6867))
   return 2;
  for (i = 0; i < ARRAY_SIZE(modes); ++i)
   if (abs((int)v6867 - modes[i].value) < 10)
@@ -1129,6 +1143,21 @@ int gchd_csc_update(struct gchd *d)
 }
 
 /*
+ * While capturing, the source gone: a black picture (no colour
+ * conversion: Y at the black level, Cb/Cr neutral) instead of the last
+ * picture, which the front end keeps sending.
+ */
+int gchd_csc_black(struct gchd *d)
+{
+ struct gchd_csc c = { .header = gchd_csc_of(d)->header };
+ u8 v;
+
+ GCHD_FE_R(d, 0x3f, v);
+ GCHD_FE_W(d, GCHD_FE_REG_BANK, 0xcc);
+ return gchd_csc_put(d, &c, (16 << 6) | 1);
+}
+
+/*
  * HDMI mode from the receiver's measurements: 0x9C:64/63 (lines) and
  * 0x9C:66/65 (field rate: about BA95 60 Hz, BB75 50 Hz, A2F9 30 Hz, A13C
  * 25 Hz; AD4D no signal). False if no mode is recognized.
@@ -1188,11 +1217,13 @@ int gchd_hdmi_mode_changed(struct gchd *d)
  GCHD_FE_R(d, 0x66, hi);
  GCHD_FE_R(d, 0x65, lo);
  rate = (u32)hi << 8 | lo;
- if (lines != d->poll_last[0] || rate != d->poll_last[1])
+ if (abs((int)lines - (int)d->poll_last[0]) >= 10 ||
+     abs((int)rate - (int)d->poll_last[1]) >= 10) {
   gchd_dbg(&d->intf->dev, "HDMI poll: lines6463=0x%04x rate6665=0x%04x\n",
            lines, rate);
- d->poll_last[0] = lines;
- d->poll_last[1] = rate;
+  d->poll_last[0] = lines;
+  d->poll_last[1] = rate;
+ }
  if (!gchd_hdmi_classify(lines, rate, &m))
   return 2;
  return m.height != d->input_height || m.interlaced != d->input_interlaced ||
