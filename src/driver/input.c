@@ -1143,21 +1143,6 @@ int gchd_csc_update(struct gchd *d)
 }
 
 /*
- * While capturing, the source gone: a black picture (no colour
- * conversion: Y at the black level, Cb/Cr neutral) instead of the last
- * picture, which the front end keeps sending.
- */
-int gchd_csc_black(struct gchd *d)
-{
- struct gchd_csc c = { .header = gchd_csc_of(d)->header };
- u8 v;
-
- GCHD_FE_R(d, 0x3f, v);
- GCHD_FE_W(d, GCHD_FE_REG_BANK, 0xcc);
- return gchd_csc_put(d, &c, (16 << 6) | 1);
-}
-
-/*
  * HDMI mode from the receiver's measurements: 0x9C:64/63 (lines) and
  * 0x9C:66/65 (field rate: about BA95 60 Hz, BB75 50 Hz, A2F9 30 Hz, A13C
  * 25 Hz; AD4D no signal). False if no mode is recognized.

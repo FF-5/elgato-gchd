@@ -157,11 +157,13 @@ front end keeps sending the last picture; `0x9C:68/67` keeps the last
 mode's value and `0x9C:66/65`, the field rate (`BA95` at 60 Hz, `BB75`
 at 50 Hz in every mode), reads about `B4xx` (`AD4D` during the
 detection). No field rate on two reads in a row: the driver logs "input
-1: signal lost; black picture until it is back", sets the colour
-conversion to a black picture (matrix 0, Y at the black level) and goes
-on capturing; `V4L2_CID_DV_RX_POWER_PRESENT` reads 0. The same mode back:
-"signal detected: …" and the picture settings again; another mode: as
-above. A loss of the stream for 0.5 s does the
+1: signal lost; waiting for it" and goes on capturing (the last picture
+stays); `V4L2_CID_DV_RX_POWER_PRESENT` reads 0. The same mode back:
+"signal detected: …"; another mode: as above. A black colour conversion
+written while the cable is out has no effect until the source is back
+(it acts on new frames only; the frozen picture is repeated after it):
+how the Windows software shows a black picture, if it does, is not
+recorded yet. A loss of the stream for 0.5 s does the
 same.
 
 Not done by the driver: at a source mode change while capturing, the

@@ -1640,8 +1640,7 @@ static void gchd_mode_workfn(struct work_struct *work)
  if (READ_ONCE(d->csc_dirty) && !d->disconnected &&
      READ_ONCE(d->capture_active) && d->input_configured) {
   WRITE_ONCE(d->csc_dirty, false);
-  /* Black while the HD source is gone: the settings apply when it is back. */
-  r = !gchd_hd(d) ? gchd_dec_picture(d) : d->hd_blank ? 0 : gchd_csc_update(d);
+  r = gchd_hd(d) ? gchd_csc_update(d) : gchd_dec_picture(d);
   if (r)
    dev_warn(&d->intf->dev, "colour conversion update failed: %d\n", r);
  }
@@ -1669,19 +1668,16 @@ static void gchd_mode_workfn(struct work_struct *work)
    r = d->input == 0 ? gchd_hdmi_mode_changed(d) :
                        gchd_component_mode_changed(d);
    /*
-    * No signal on two polls: the capture goes on with a black picture
-    * (the front end keeps sending the last one) until the source is
-    * back; the same mode back: the picture settings again.
+    * No signal on two polls: the capture goes on (the front end keeps
+    * sending the last picture; the colour conversion acts only on new
+    * frames, so it cannot make it black) until the source is back.
     */
    if (r == 2 && !d->hd_blank && d->comp_mode_mismatch + 1 >= 2) {
     d->comp_mode_mismatch = 0;
     gchd_mark(d, "source lost");
-    dev_info(&d->intf->dev, "input %u: signal lost; black picture until it is back\n",
+    dev_info(&d->intf->dev, "input %u: signal lost; waiting for it\n",
              d->input);
-    d->hd_blank = true;
-    r = gchd_csc_black(d);
-    if (r)
-     dev_warn(&d->intf->dev, "black picture failed: %d\n", r);
+    WRITE_ONCE(d->hd_blank, true);
     schedule_delayed_work(&d->mode_work, msecs_to_jiffies(750));
     goto out;
    }
@@ -1690,22 +1686,19 @@ static void gchd_mode_workfn(struct work_struct *work)
     goto out;
    }
    if (r == 0 && d->hd_blank) {
-    d->hd_blank = false;
+    WRITE_ONCE(d->hd_blank, false);
     d->comp_mode_mismatch = 0;
     gchd_mark(d, "source back");
     dev_info(&d->intf->dev,
              "signal detected: input=%u mode=%ux%u fps=%u/%u interlaced=%u\n",
              d->input, d->input_width, d->input_height, d->input_fps_num,
              d->input_fps_den, d->input_interlaced);
-    r = gchd_csc_update(d);
-    if (r)
-     dev_warn(&d->intf->dev, "colour conversion update failed: %d\n", r);
     schedule_delayed_work(&d->mode_work, msecs_to_jiffies(750));
     goto out;
    }
    if (r > 0 && ++d->comp_mode_mismatch >= 2) {
     d->comp_mode_mismatch = 0;
-    d->hd_blank = false;
+    WRITE_ONCE(d->hd_blank, false);
     gchd_mark(d, "source mode-change");
     gchd_dbg(&d->intf->dev,
              "%s source mode changed while capturing; detecting again\n",
