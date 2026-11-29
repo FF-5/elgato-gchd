@@ -1601,7 +1601,6 @@ static void gchd_detection_worker(struct work_struct *work)
         (d->input_height == 480 || d->input_height == 576)) ||
        gchd_hd(d)) {
     d->comp_mode_mismatch = 0;
-    d->hd_blank = false;
     schedule_delayed_work(&d->mode_work, msecs_to_jiffies(250));
    }
   }
@@ -1668,41 +1667,22 @@ static void gchd_mode_workfn(struct work_struct *work)
    r = d->input == 0 ? gchd_hdmi_mode_changed(d) :
                        gchd_component_mode_changed(d);
    /*
-    * No signal on two polls: the capture goes on (the front end keeps
-    * sending the last picture; the colour conversion acts only on new
-    * frames, so it cannot make it black) until the source is back.
+    * Another mode or no signal on two polls: stop, and the detection
+    * configures the source again when there is one (as the Windows
+    * software: it stops when the signal flags go, starts when they are
+    * back). The input reports no signal meanwhile (V4L2_IN_ST_NO_SIGNAL:
+    * the OBS source shows a black picture).
     */
-   if (r == 2 && !d->hd_blank && d->comp_mode_mismatch + 1 >= 2) {
-    d->comp_mode_mismatch = 0;
-    gchd_mark(d, "source lost");
-    dev_info(&d->intf->dev, "input %u: signal lost; waiting for it\n",
-             d->input);
-    WRITE_ONCE(d->hd_blank, true);
-    schedule_delayed_work(&d->mode_work, msecs_to_jiffies(750));
-    goto out;
-   }
-   if (r == 2 && d->hd_blank) {
-    schedule_delayed_work(&d->mode_work, msecs_to_jiffies(750));
-    goto out;
-   }
-   if (r == 0 && d->hd_blank) {
-    WRITE_ONCE(d->hd_blank, false);
-    d->comp_mode_mismatch = 0;
-    gchd_mark(d, "source back");
-    dev_info(&d->intf->dev,
-             "signal detected: input=%u mode=%ux%u fps=%u/%u interlaced=%u\n",
-             d->input, d->input_width, d->input_height, d->input_fps_num,
-             d->input_fps_den, d->input_interlaced);
-    schedule_delayed_work(&d->mode_work, msecs_to_jiffies(750));
-    goto out;
-   }
    if (r > 0 && ++d->comp_mode_mismatch >= 2) {
     d->comp_mode_mismatch = 0;
-    WRITE_ONCE(d->hd_blank, false);
     gchd_mark(d, "source mode-change");
-    gchd_dbg(&d->intf->dev,
-             "%s source mode changed while capturing; detecting again\n",
-             d->input == 0 ? "HDMI" : "component");
+    if (r == 2)
+     dev_info(&d->intf->dev, "input %u: signal lost; detecting again\n",
+              d->input);
+    else
+     gchd_dbg(&d->intf->dev,
+              "%s source mode changed while capturing; detecting again\n",
+              d->input == 0 ? "HDMI" : "component");
     WRITE_ONCE(d->signal_present, false);
     WRITE_ONCE(d->detect_requested, true);
     schedule_delayed_work(&d->detect_work, 0);
@@ -2999,8 +2979,7 @@ static int gchd_g_volatile_ctrl(struct v4l2_ctrl *c)
  if (c->id == V4L2_CID_MPEG_VIDEO_BITRATE)
   c->val = gchd_ctrl_bitrate_value(d);
  if (c->id == V4L2_CID_DV_RX_POWER_PRESENT)
-  c->val = d->input < 2 && READ_ONCE(d->signal_present) &&
-          !READ_ONCE(d->hd_blank);
+  c->val = d->input < 2 && READ_ONCE(d->signal_present);
  return 0;
 }
 static const struct v4l2_ctrl_ops gchd_ctrl_ops = {

@@ -152,18 +152,22 @@ registers every 0.75 s while capturing; another mode on two reads in a
 row stops the capture, and the detection configures the new mode (steps
 2–7) and starts again.
 
-Signal lost while capturing (Observed, driver): with a cable out the
-front end keeps sending the last picture; `0x9C:68/67` keeps the last
-mode's value and `0x9C:66/65`, the field rate (`BA95` at 60 Hz, `BB75`
-at 50 Hz in every mode), reads about `B4xx` (`AD4D` during the
-detection). No field rate on two reads in a row: the driver logs "input
-1: signal lost; waiting for it" and goes on capturing (the last picture
-stays); `V4L2_CID_DV_RX_POWER_PRESENT` reads 0. The same mode back:
-"signal detected: …"; another mode: as above. A black colour conversion
-written while the cable is out has no effect until the source is back
-(it acts on new frames only; the frozen picture is repeated after it):
-how the Windows software shows a black picture, if it does, is not
-recorded yet. A loss of the stream for 0.5 s does the
+Signal lost while capturing (Observed): the Windows software reads
+`0x9C:2B`, `2A`, `68`–`65`, `2B`, `60` about every 0.4 s while capturing.
+`2B`/`2A` read `F8`/`FA` with a source in every mode and `B2`/`B2` with
+the cable out (also briefly at a source mode change); the front end keeps
+sending the last picture, `68/67` keeps the last mode's value. At the
+first `B2` it writes the back-end neutral values (as at a mode change),
+stops (STOP, then NULL), polls until `2B`/`2A` are `F8`/`FA` again (6 to
+12 s later in the recording) and configures and starts again; its
+preview shows its own "no signal" screen meanwhile. The driver reads
+`2B`/`2A` with the timing registers every 0.75 s: not `F8`/`FA` (or no
+field rate in `66/65`) on two reads in a row logs "input 1: signal lost;
+detecting again" and stops; the input reports `V4L2_IN_ST_NO_SIGNAL`
+(the OBS source then shows a black picture) until the detection finds
+the source and starts again ("signal detected: …"). A plain viewer of
+the device keeps its last picture while no data comes. The back-end
+neutral values are not written (see below). A loss of the stream for 0.5 s does the
 same.
 
 Not done by the driver: at a source mode change while capturing, the

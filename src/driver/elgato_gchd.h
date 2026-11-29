@@ -206,8 +206,7 @@ struct gchd {
  struct v4l2_ctrl *ctrl_hue; /* inactive with a PAL source on composite/S-video */
  bool unresponsive; /* stop failed; reset requested: no more commands */
  u8 nosignal_polls;  /* mode worker polls in a row without a TV system */
- u32 poll_last[2];  /* HDMI/component: timing values last logged (debug) */
- bool hd_blank;   /* HDMI/component: no signal while capturing (capture goes on) */
+ u32 poll_last[3];  /* HDMI/component: values of the poll last logged (debug) */
  bool ctrl_sync; /* controls set by the driver itself */
  bool mark_rx;   /* timing: mark the first stream data after START */
  bool mark_user; /* timing: mark the first buffer after START */

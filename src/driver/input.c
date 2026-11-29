@@ -784,10 +784,17 @@ int gchd_component_mode_changed(struct gchd *d)
   { 0xa6b7, 576, false }, { 0x9ab9, 576, true }, { 0xa150, 480, false },
   { 0x9576, 480, true },
  };
- u8 hi, lo;
+ u8 hi, lo, s2b, s2a;
  u32 v6665, v6867;
  unsigned int i;
 
+ /*
+  * Signal flags (the Windows software's poll while capturing): 0x9C:2B/2A
+  * read F8/FA with a source in every mode, B2/B2 with the cable out (and
+  * briefly at a source mode change).
+  */
+ GCHD_FE_R(d, 0x2b, s2b);
+ GCHD_FE_R(d, 0x2a, s2a);
  GCHD_FE_R(d, 0x66, hi);
  GCHD_FE_R(d, 0x65, lo);
  v6665 = (u32)hi << 8 | lo;
@@ -795,18 +802,21 @@ int gchd_component_mode_changed(struct gchd *d)
  GCHD_FE_R(d, 0x67, lo);
  v6867 = (u32)hi << 8 | lo;
  if (abs((int)v6665 - (int)d->poll_last[0]) >= 10 ||
-     abs((int)v6867 - (int)d->poll_last[1]) >= 10) {
-  gchd_dbg(&d->intf->dev, "component poll: raw6665=0x%04x raw6867=0x%04x\n",
-           v6665, v6867);
+     abs((int)v6867 - (int)d->poll_last[1]) >= 10 ||
+     ((u32)s2b << 8 | s2a) != d->poll_last[2]) {
+  gchd_dbg(&d->intf->dev, "component poll: 2B=%02x 2A=%02x raw6665=0x%04x raw6867=0x%04x\n",
+           s2b, s2a, v6665, v6867);
   d->poll_last[0] = v6665;
   d->poll_last[1] = v6867;
+  d->poll_last[2] = (u32)s2b << 8 | s2a;
  }
  /*
   * 0x9C:66/65 is the field rate (BA95 60 Hz, BB75 50 Hz, as on HDMI);
   * with the cable out while capturing it reads about B4xx (AD4D during
   * the detection) while 68/67 keeps the last mode.
   */
- if (!gchd_component_rate_valid(v6665) || !gchd_component_timing_valid(v6867))
+ if (s2b != 0xf8 || s2a != 0xfa || !gchd_component_rate_valid(v6665) ||
+     !gchd_component_timing_valid(v6867))
   return 2;
  for (i = 0; i < ARRAY_SIZE(modes); ++i)
   if (abs((int)v6867 - modes[i].value) < 10)
