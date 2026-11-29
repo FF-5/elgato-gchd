@@ -25,7 +25,7 @@ on the `traces` branch.
 
 ## Current state
 
-- `dev` (0.5.19): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
+- `dev` (0.5.24): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
   fresh start, mode changes while capturing (NTSC ~1.5 s with encoder
   restart, PAL ~0.5 s decoder-only), 60 ↔ 50 Hz changes while capturing
   (console reset, power cycle, console swap; ~1-5 s, `docs/composite.md
@@ -97,7 +97,7 @@ slider (T-050, 0.5.12), picture settings and analog audio gain (T-080,
 0.5.13), user profiles (T-091, 0.5.14), uninstall with the firmware (T-101,
 0.5.15), release logging (T-103, 0.5.16), reset of an unresponsive device (T-104,
 0.5.17), device kept running between captures and the analog fixes
-(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19). Test results: `logs/hardware-test-log.md` on the `traces` branch.
+(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19), component compliance and signal lost while capturing (T-108, 0.5.24). Test results: `logs/hardware-test-log.md` on the `traces` branch.
 
 ## Stage 4 — Picture and audio settings (after HDMI, before the release)
 
@@ -132,13 +132,13 @@ In this order, each its own task and branch:
       0xffff) is reset on the USB bus, as a replug, at most once a minute
       (0.5.17, 2026-11-28). The reset path not yet seen on hardware; the
       cause of the one lockup (after many captures, T-102 run) unknown.
-- [ ] **T-108 (S)** Component fixes from the T-102 component deep run
-      (branch `fix/component-signal`, 0.5.20): the bitrate control's
-      range after `VIDIOC_S_DV_TIMINGS` (v4l2-compliance), "signal lost"
-      logged by the HDMI/component poll. Open: the green cable pulled at
-      576p was not detected (the stream went on, last picture frozen;
-      maintainer: it should be black); the polled values are logged
-      (debug) to find out what the front end reports (`tools/tests/T-108.sh`).
+- [x] **T-108 (S)** Component fixes from the T-102 component deep run:
+      the bitrate control's range after `VIDIOC_S_DV_TIMINGS`
+      (v4l2-compliance); signal lost while capturing detected by the
+      signal flags `0x9C:2B/2A` (as the Windows software, recording of
+      the green cable pulled), stop, no-signal input status (OBS black),
+      start again when the source is back; the detection requires the
+      flags (0.5.24, 2026-11-29).
 - [x] **T-106 (M)** The device stays initialized between captures as in
       the Windows software (stream stopped, encoder loaded); the full
       shutdown only when the driver releases an attached device
@@ -287,7 +287,8 @@ In this order, each its own task and branch:
       `fix/analog-robustness`, `fix/close-lifecycle`, `fix/v4l2-compliance`,
       `feat/component`, `feat/hdmi`, `feat/picture-audio`, `feat/profiles`,
       `feat/uninstall-firmware`, `feat/release-logging`, `feat/device-reset`,
-      `feat/analog-fixes`, `feat/keep-running`, `feat/stop-diag`.
+      `feat/analog-fixes`, `feat/keep-running`, `feat/stop-diag`,
+      `fix/component-signal`.
 - [ ] HDMI 1080i: not testable (the PS3 fails HDCP on the device; no
       laptop offers 1080i); detection value and encoder values from the
       component 1080i and the older code (maintainer, 2026-11-27).
@@ -320,7 +321,7 @@ a short note what was done and when (seconds) helps.
 
 | # | Recording | For | Status |
 |---|---|---|---|
-| R18 | Component, capturing a 576p (or 720p) source: pull the green (Y) cable for 5 s and put it back, twice; then all three video cables for 5 s; note what the Windows preview shows while the cable is out (black, a "no signal" screen, or the last picture frozen) | what Windows reads and does when the component signal is lost (T-108) | wanted |
+| R18 | Component, capturing a 576p (or 720p) source: pull the green (Y) cable for 5 s and put it back, twice; then all three video cables for 5 s; note what the Windows preview shows while the cable is out (black, a "no signal" screen, or the last picture frozen) | what Windows reads and does when the component signal is lost (T-108) | received 2026-11-29: signal flags `9C:2B/2A`, stop, its own "no signal" screen; component analysis on `traces` |
 | R17 | Composite (or S-video), a **PAL** source (576i), capturing: the hue slider 0 → −180 → 0 → +180 → 0, a few seconds per position; note whether the Windows preview's colours change | the hue on PAL (R15 was NTSC) | received 2026-11-28: the same `0x88:15` writes, no effect in Windows either (device limit), analysis §9 |
 | R15 | Composite (and S-video), capturing: each picture slider 0 → −100 → 0 → +100 → 0 (hue ±180), a few seconds per position | registers of the picture settings on the analog decoder path | received 2026-11-27 (composite): `0x88:10`–`15`, analysis §8 |
 | R16 | Composite, capturing, a steady sound if possible: audio gain from 0 dB in single +1 dB steps to +12 dB, 3 s each, values noted; then down to −12 dB the same way | the positive gain codes and `0x94:41 = 57` | received 2026-11-27: the driver's codes match every step, analysis §8 |
