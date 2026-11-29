@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: GPL-2.0
 # shellcheck shell=bash
-# Component input (input 1). The cases run in rounds, one per source mode
-# the tester's source can output (480i, 576i, 480p, 576p, 720p, 1080i,
-# 1080p); the mode-independent ones once, in the last round.
+# The HD inputs: component (input 1) and, with the same cases, HDMI
+# (input 0, parts/hdmi.sh). The cases run in rounds, one per source mode
+# the tester's source can output; the mode-independent ones once, in the
+# last round. Mode names: 480i, 576i, 480p, 576p, 720p (component),
+# 720p60, 720p50, 1080i, 1080p (component), 1080p60/50/30/25 (HDMI).
 
 CMODE=		# the round's source mode
 CSRC=		# the source's mode as last asked for
+CMODES=		# the modes this part asks about
+CCABLE=		# the cable to pull for the signal-loss case
 
 # The stream at the source size for a mode: "WIDTH HEIGHT RATE FIELD"
 # (RATE a pattern: 60 or 50 Hz sources).
@@ -16,8 +20,12 @@ c_expect() {
 	480p) echo "720 480 (60/1|60000/1001) progressive" ;;
 	576p) echo "720 576 (50/1) progressive" ;;
 	720p) echo "1280 720 (60/1|60000/1001|50/1) progressive" ;;
+	720p60) echo "1280 720 (60/1|60000/1001) progressive" ;;
+	720p50) echo "1280 720 (50/1) progressive" ;;
 	1080i) echo "1920 1080 (60000/1001|30000/1001|50/1|25/1) tt" ;;
-	1080p) echo "1920 1080 (30/1|30000/1001|25/1) progressive" ;;
+	# 1080p at 50/60 Hz is encoded at 25/30 frames per second.
+	1080p|1080p60|1080p30) echo "1920 1080 (30/1|30000/1001|25/1) progressive" ;;
+	1080p50|1080p25) echo "1920 1080 (25/1) progressive" ;;
 	esac
 }
 # Frame rate of the scaled outputs (640x480, 480x360, 1280x720).
@@ -25,7 +33,7 @@ c_scaled_rate() { echo "(30/1|30000/1001|25/1)"; }
 # The scaled sizes a mode offers besides the source size.
 c_sizes_of() {
 	case "$1" in
-	1080i|1080p) echo "1280x720 640x480 480x360" ;;
+	1080*) echo "1280x720 640x480 480x360" ;;
 	*) echo "640x480 480x360" ;;
 	esac
 }
@@ -35,7 +43,7 @@ c_mode() {
 	[ "$CSRC" = "$1" ] && return 0
 	size 1920 1080
 	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. Set the source's component output to $1 and keep a bright, colourful picture on screen. If the picture freezes, close the window (it reopens). The window closes when you press Enter."
+	prompt "A window 'Elgato $ANAME' shows the source. Set the source's $ANAME output to $1 and keep a bright, colourful picture on screen. If the picture freezes, close the window (it reopens). The window closes when you press Enter."
 	viewer_stop
 	CSRC=$1
 }
@@ -50,13 +58,17 @@ c_defaults() {
 }
 
 component_setup() {
+	AIN=1; ANAME=Component; CCABLE="the green (Y) component cable"
+	CMODES="480i 576i 480p 576p 720p 1080i 1080p"
+	hd_setup
+}
+hd_setup() {
 	local m k
-	AIN=1; ANAME=Component
-	input 1
-	for m in 480i 576i 480p 576p 720p 1080i 1080p; do
+	input $AIN
+	for m in $CMODES; do
 		k=c$m
 		unset "HAVE[$k]"
-		have "$k" "Can your component source output $m?"
+		have "$k" "Can your $ANAME source output $m?"
 	done
 	if [ "$MODE" = deep ]; then
 		have tone "Can you play a steady sound (a constant tone, e.g. from a phone with a 3.5 mm to RCA cable) into the red/white audio input for the audio level test?"
@@ -67,7 +79,7 @@ component_setup() {
 
 c_rounds() {
 	local m r=
-	for m in 480i 576i 480p 576p 720p 1080i 1080p; do
+	for m in $CMODES; do
 		[ "${HAVE[c$m]:-0}" = 1 ] && r="$r $m"
 	done
 	echo "$r"
@@ -88,8 +100,8 @@ c_capture() {
 	size 1920 1080
 	# shellcheck disable=SC2046
 	capture 8 $(c_expect $CMODE)
-	h=${CMODE%[ip]}; [ "$CMODE" = 720p ] && h=720
-	i=0; case $CMODE in *i) i=1 ;; esac
+	h=${CMODE%%[ip]*}
+	i=0; case $CMODE in *i*) i=1 ;; esac
 	if [ $i = 1 ]; then
 		expect "DV timings: $h lines, interlaced" "Active height: $h.*[Ii]nterlaced" sh -c "v4l2-ctl -d $DEV --get-dv-timings | tr '\n' ' '"
 	else
@@ -114,11 +126,11 @@ c_sizes() {
 # their rate (a longer GOP off).
 c_allow() {
 	needs_cmode || return
-	case $CMODE in 720p|480p|576p) ;; *) result SKIP "Allow 50/60 fps: not for $CMODE"; return ;; esac
+	case $CMODE in 720p*|480p|576p) ;; *) result SKIP "Allow 50/60 fps: not for $CMODE"; return ;; esac
 	c_mode $CMODE
 	size 1920 1080
 	ctl allow_50_60_fps=0
-	if [ $CMODE = 720p ]; then
+	if [ "${CMODE#720p}" != "$CMODE" ]; then
 		capture 8 1280 720 "(30/1|30000/1001|25/1)" progressive
 	else
 		# shellcheck disable=SC2046
@@ -226,7 +238,7 @@ c_mode_change() {
 	viewer_start "Elgato $ANAME"
 	prompt "A window 'Elgato $ANAME' shows the source in $CMODE. Change the source's output to $other while it shows, and wait until the picture is back in $other (close the window if it freezes; it reopens)."
 	sleep 3
-	expect "change to $other followed" "source mode changed while capturing|signal detected: input=1" kmsg
+	expect "change to $other followed" "source mode changed while capturing|signal detected: input=$AIN" kmsg
 	viewer_stop
 	CSRC=$other
 	# shellcheck disable=SC2046
@@ -276,10 +288,10 @@ c_signal() {
 	c_mode $CMODE
 	kmark
 	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. Pull the green (Y) component cable, wait 5 s, put it back, and wait until the picture is back."
+	prompt "A window 'Elgato $ANAME' shows the source. Pull $CCABLE, wait 5 s, put it back, and wait until the picture is back."
 	sleep 3
 	expect "signal lost logged" "signal lost" kmsg
-	expect "source found again" "signal detected: input=1|source mode changed" kmsg
+	expect "source found again" "signal detected: input=$AIN|source mode changed" kmsg
 	viewer_stop
 	confirm "The picture came back by itself after the cable was put back?"
 }
@@ -292,20 +304,22 @@ c_unplug() {
 	prompt "A window 'Elgato $ANAME' shows the source. Unplug the Elgato's USB cable from the computer, wait 5 s, plug it in again."
 	viewer_stop
 	if wait_dev 20; then result PASS "device back after the replug"; else result FAIL "device not back"; return; fi
-	expect "input kept after the replug" "^1$" cur_input
+	expect "input kept after the replug" "^$AIN$" cur_input
 	capture 6 >/dev/null && result PASS "capture after the replug"
 }
 
 c_state() { echo "input=$(cur_input) allow=$(v allow_50_60_fps) $(v brightness) $(v saturation) $(v analog_audio_gain_db)"; }
 c_persist() {
 	needs_cmode || return
+	# The analog audio gain is kept too (also while HDMI is selected).
+	GAIN_KEPT=-3
 	ctl allow_50_60_fps=0,brightness=20,saturation=-30,analog_audio_gain_db=-3
 	prompt "Unplug the Elgato's USB cable, wait 3 s, plug it in again."
 	wait_dev 20 || { result FAIL "device not back"; return; }
-	expect "kept after a replug" "input=1 allow=0 20 -30 -3" c_state
+	expect "kept after a replug" "input=$AIN allow=0 20 -30 $GAIN_KEPT" c_state
 	if sudo modprobe -r elgato_gchd 2>>"$LOG" && sudo modprobe elgato_gchd && wait_dev 20; then
 		sleep 2
-		expect "kept after the driver was loaded again" "input=1 allow=0 20 -30 -3" c_state
+		expect "kept after the driver was loaded again" "input=$AIN allow=0 20 -30 $GAIN_KEPT" c_state
 	else
 		result FAIL "the driver could not be loaded again (in use?)"
 	fi

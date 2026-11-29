@@ -61,8 +61,10 @@ tcase() { CASES+=("$1|$2|$3|$4|${5:-round}"); }
 . "$HERE/parts/svideo.sh"
 # shellcheck source=parts/component.sh
 . "$HERE/parts/component.sh"
+# shellcheck source=parts/hdmi.sh
+. "$HERE/parts/hdmi.sh"
 # Parts still to come (shown in the menu).
-LATER="HDMI, settings window, text menu, OBS plugin, installer"
+LATER="settings window, text menu, OBS plugin, installer"
 
 # ------------------------------------------------------------ running
 
@@ -166,7 +168,7 @@ and post the summary in the issue (also when everything passes).
     Issue: $ISSUE_ORIGINAL
 
   HDMI 1080i (a source that outputs 1080i over HDMI without HDCP)
-    Run: the HDMI part, deep (part still to come).
+    Run: the HDMI part, deep (answer yes to 1080i).
     Issue: $ISSUE_HDMI_1080I
 EOF
 }

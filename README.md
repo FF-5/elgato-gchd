@@ -14,7 +14,7 @@ with a steady sound), the driver's kernel messages, `v4l2-compliance`. It
 asks you only for what needs hands or eyes: connect a cable, set the
 source to a mode, unplug the device, look at a window.
 
-Parts so far: **composite**, **S-video**, **component**. Still to come: HDMI,
+Parts so far: **composite**, **S-video**, **component**, **HDMI**. Still to come:
 settings window, text menu, OBS plugin, installer.
 
 The deep test switches on the driver's detailed messages (its `debug`
@@ -36,7 +36,9 @@ kernel's messages are written to a file next to the log as they appear
   S-video cable and the audio; for component a source with a component
   (green/blue/red) cable and its audio. The suite asks which modes your
   source can output (480i, 576i, 480p, 576p, 720p, 1080i, 1080p) and runs
-  the cases for each of them. The suite asks
+  the cases for each of them. For HDMI a source without copy protection (HDCP),
+  for example a computer's HDMI output; the colour range case needs an
+  RGB source (a computer). The suite asks
   which TV systems you have (NTSC 480i, PAL 576i; often two devices) and
   whether they output 240p / 288p. All cases of one TV system run
   before you are asked to connect the other source; cases for what you
