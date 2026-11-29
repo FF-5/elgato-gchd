@@ -280,7 +280,7 @@ In this order, each its own task and branch:
       `fix/analog-robustness`, `fix/close-lifecycle`, `fix/v4l2-compliance`,
       `feat/component`, `feat/hdmi`, `feat/picture-audio`, `feat/profiles`,
       `feat/uninstall-firmware`, `feat/release-logging`, `feat/device-reset`,
-      `feat/analog-fixes`, `feat/keep-running`.
+      `feat/analog-fixes`, `feat/keep-running`, `feat/stop-diag`.
 - [ ] HDMI 1080i: not testable (the PS3 fails HDCP on the device; no
       laptop offers 1080i); detection value and encoder values from the
       component 1080i and the older code (maintainer, 2026-11-27).
