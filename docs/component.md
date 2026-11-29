@@ -150,7 +150,8 @@ value it stops (NULL, STOP, 4.3 s after the first new value in one
 recording) and configures the new mode. The driver reads the same
 registers every 0.75 s while capturing; another mode (or no signal) on two
 reads in a row stops the capture, and the detection configures the new
-mode (steps 2–7) and starts again. A loss of the stream for 0.5 s does the
+mode (steps 2–7) and starts again. No signal is logged as "input 1:
+signal lost; detecting again". A loss of the stream for 0.5 s does the
 same.
 
 Not done by the driver: at a source mode change while capturing, the

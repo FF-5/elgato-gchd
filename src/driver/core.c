@@ -1669,9 +1669,14 @@ static void gchd_mode_workfn(struct work_struct *work)
    if (r > 0 && ++d->comp_mode_mismatch >= 2) {
     d->comp_mode_mismatch = 0;
     gchd_mark(d, "source mode-change");
-    gchd_dbg(&d->intf->dev,
-             "%s source mode changed while capturing; detecting again\n",
-             d->input == 0 ? "HDMI" : "component");
+    /* No signal: a main event; another mode: logged by the detection. */
+    if (r == 2)
+     dev_info(&d->intf->dev, "input %u: signal lost; detecting again\n",
+              d->input);
+    else
+     gchd_dbg(&d->intf->dev,
+              "%s source mode changed while capturing; detecting again\n",
+              d->input == 0 ? "HDMI" : "component");
     WRITE_ONCE(d->signal_present, false);
     WRITE_ONCE(d->detect_requested, true);
     schedule_delayed_work(&d->detect_work, 0);
@@ -2365,6 +2370,8 @@ static int gchd_s_dv_timings(struct file *f, void *p, struct v4l2_dv_timings *t)
  d->input_configured = false;
  d->width = m->width;
  d->height = m->height;
+ /* The bitrate control's range and value of the new output mode. */
+ gchd_bitrate_range(d);
  *t = gchd_dv_presets[i];
  return 0;
 }

@@ -766,9 +766,9 @@ route:
 
 /*
  * Component while capturing: read the timing measurement once (the mode
- * worker calls this every 0.75 s). Returns 1 when it shows no
- * signal or another source mode than the configured one, 0 when it matches,
- * a negative error code when the read fails.
+ * worker calls this every 0.75 s). Returns 2 when it shows no signal, 1
+ * for another source mode than the configured one, 0 when it matches, a
+ * negative error code when the read fails.
  */
 int gchd_component_mode_changed(struct gchd *d)
 {
@@ -787,13 +787,18 @@ int gchd_component_mode_changed(struct gchd *d)
  GCHD_FE_R(d, 0x68, hi);
  GCHD_FE_R(d, 0x67, lo);
  v6867 = (u32)hi << 8 | lo;
+ if (v6665 != d->poll_last[0] || v6867 != d->poll_last[1])
+  gchd_dbg(&d->intf->dev, "component poll: raw6665=0x%04x raw6867=0x%04x\n",
+           v6665, v6867);
+ d->poll_last[0] = v6665;
+ d->poll_last[1] = v6867;
  if (!gchd_component_timing_valid(v6867) || abs((int)v6665 - 0xad4d) < 10)
-  return 1;
+  return 2;
  for (i = 0; i < ARRAY_SIZE(modes); ++i)
   if (abs((int)v6867 - modes[i].value) < 10)
    return modes[i].height != d->input_height ||
           modes[i].interlaced != d->input_interlaced;
- return 1;
+ return 2;
 }
 
 static bool gchd_hdmi_mode(struct gchd *d, u32 lines, u32 rate);
@@ -1166,8 +1171,9 @@ static bool gchd_hdmi_mode(struct gchd *d, u32 lines, u32 rate)
 
 /*
  * HDMI while capturing: read the timing measurement once (mode worker).
- * Returns 1 when it shows no signal or another mode than the configured
- * one, 0 when it matches, a negative error code when the read fails.
+ * Returns 2 when it shows no signal, 1 for another mode than the
+ * configured one, 0 when it matches, a negative error code when the read
+ * fails.
  */
 int gchd_hdmi_mode_changed(struct gchd *d)
 {
@@ -1182,8 +1188,13 @@ int gchd_hdmi_mode_changed(struct gchd *d)
  GCHD_FE_R(d, 0x66, hi);
  GCHD_FE_R(d, 0x65, lo);
  rate = (u32)hi << 8 | lo;
+ if (lines != d->poll_last[0] || rate != d->poll_last[1])
+  gchd_dbg(&d->intf->dev, "HDMI poll: lines6463=0x%04x rate6665=0x%04x\n",
+           lines, rate);
+ d->poll_last[0] = lines;
+ d->poll_last[1] = rate;
  if (!gchd_hdmi_classify(lines, rate, &m))
-  return 1;
+  return 2;
  return m.height != d->input_height || m.interlaced != d->input_interlaced ||
         m.fps != d->input_fps_num;
 }
