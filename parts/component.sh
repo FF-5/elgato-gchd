@@ -132,6 +132,9 @@ c_capture() {
 	size 1920 1080
 	# shellcheck disable=SC2046
 	capture 8 $(c_expect $CMODE)
+	# The pictures per second in the stream (logged: the rate above is the
+	# one the stream signals).
+	log "frames/s and pictures/s (not repeats): $(picture_rate "$CAP")"
 	h=${CMODE%%[ip]*}
 	i=0; case $CMODE in *i*) i=1 ;; esac
 	if [ $i = 1 ]; then
@@ -154,33 +157,40 @@ c_sizes() {
 	size 1920 1080
 }
 
-# Allow 50/60 fps: 720p at 60 (50) frames per second on, at 30 (25) off
-# (counted in the stream: it signals the source rate either way); 480p/576p
-# keep their rate (a longer GOP off).
+# Allow 50/60 fps: the encoding of progressive 480p/576p/720p sources
+# (the Windows software's settings; its own recordings have the source's
+# frame rate either way). On: 720p up to 26.25 Mbit/s, H.264 level 4.0,
+# 480p/576p level 3.0; off: 720p up to 15 Mbit/s, level 3.1 for all
+# three; the frame rate stays the source's (60 or 50 pictures per
+# second, counted in the stream).
+c_level() { ffprobe -v error -select_streams v:0 -show_entries stream=level -of csv=p=0 "$CAP" | head -1; }
+c_allow_one() {	# c_allow_one 0|1 TOP_KBIT LEVEL FULL
+	local f p top
+	ctl allow_50_60_fps=$1
+	top=$(ctl_range video_bitrate | awk '{ print $3 }')
+	check "option $1: highest bitrate $2 kbit/s" "${top:-0} == $2 * 1000" "$((${top:-0} / 1000)) kbit/s"
+	ctl "video_bitrate_mode=1,video_bitrate=${top:-$(( $2 * 1000 ))}"
+	# shellcheck disable=SC2046
+	capture 10 $(c_expect $CMODE)
+	expect "option $1: H.264 level $3" "^$3\$" c_level
+	check "option $1: CBR $2 kbit/s measured" "$CAP_KBPS >= 0.75 * $2 && $CAP_KBPS <= 1.3 * $2" "$CAP_KBPS kbit/s"
+	read -r f p <<< "$(picture_rate "$CAP")"
+	log "frames/s ${f:-none}, pictures/s (not repeats) ${p:-none}"
+	check "option $1: $4 pictures per second (the source's rate)" "${p:-0} >= $4 - 3 && ${p:-0} <= $4 + 2" "${f:-none} frames/s, ${p:-none} pictures/s"
+}
 c_allow() {
-	local f full half
+	local full
 	needs_cmode || return
 	case $CMODE in 720p*|480p|576p) ;; *) result SKIP "Allow 50/60 fps: not for $CMODE"; return ;; esac
 	c_mode $CMODE
 	size 1920 1080
 	full=60; [ "$(c_sys $CMODE)" = 50 ] && full=50
-	half=$((full / 2))
-	ctl allow_50_60_fps=0
-	if [ "${CMODE#720p}" != "$CMODE" ]; then
-		capture 8 1280 720 "[0-9/]+" progressive
-		read -r f p <<< "$(picture_rate "$CAP")"
-		log "frames/s ${f:-none}, pictures/s (not repeats) ${p:-none}"
-		check "off: $half pictures per second counted" "${p:-0} >= $half - 2 && ${p:-0} <= $half + 2" "${f:-none} frames/s, ${p:-none} pictures/s"
-	else
-		# shellcheck disable=SC2046
-		capture 8 $(c_expect $CMODE)
-	fi
-	ctl allow_50_60_fps=1
-	# shellcheck disable=SC2046
-	capture 8 $(c_expect $CMODE)
-	read -r f p <<< "$(picture_rate "$CAP")"
-	log "frames/s ${f:-none}, pictures/s (not repeats) ${p:-none}"
-	check "on: $full pictures per second counted" "${p:-0} >= $full - 3 && ${p:-0} <= $full + 2" "${f:-none} frames/s, ${p:-none} pictures/s"
+	case $CMODE in
+	720p*)	c_allow_one 0 15000 31 $full
+		c_allow_one 1 26250 40 $full ;;
+	*)	c_allow_one 0 15000 31 $full
+		c_allow_one 1 15000 30 $full ;;
+	esac
 }
 
 c_bitrate_cbr() {
