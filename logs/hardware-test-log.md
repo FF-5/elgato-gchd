@@ -137,3 +137,4 @@ output is in the history of `TASK.md` on the feature branch named in the row.
 | 2026-11-28 | `feat/keep-running` 5ae95aa (gchd-test.sh T-106, third run) | Signal lost on cable pulls | 12 PASS, 0 FAIL. T-105 and T-106 merged as 0.5.18. |
 | 2026-11-28 | `dev` 0.5.18 (suite 0.2.9, svideo deep) | S-video deep | All 480i/240p and early 576i/288p cases PASS; device hung at the stream stop (NULL not completed) after a 288p->576i change with 30 s without lock: T-107. |
 | 2026-11-28 | `feat/stop-diag` 83a3214 (gchd-test.sh T-107) | Stop hang, condition by condition | No hang in about 80 stops (PAL/NTSC: plain, 30 s without signal, mode changes). |
+| 2026-11-29 | `feat/stop-diag` 9054b8c (gchd-test.sh T-107, second run) | Stop hang, random settings | No hang in 150 rounds (PAL, random sizes/bitrates/stretch/picture, changes while capturing). |
