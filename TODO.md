@@ -139,6 +139,11 @@ In this order, each its own task and branch:
       the green cable pulled), stop, no-signal input status (OBS black),
       start again when the source is back; the detection requires the
       flags (0.5.24, 2026-11-29).
+- [ ] **T-109 (M)** "H.264 Level 3.1" instead of "Allow 50/60 fps" (the
+      option never halved the frame rate: it encodes 480p/576p/720p
+      within level 3.1 for older players), inverse sense, inactive where
+      it has no effect; help for every setting in the settings window,
+      text menu and OBS plugin (branch `feat/level31`, 0.6.0).
 - [x] **T-106 (M)** The device stays initialized between captures as in
       the Windows software (stream stopped, encoder loaded); the full
       shutdown only when the driver releases an attached device
