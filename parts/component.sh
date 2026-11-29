@@ -168,8 +168,9 @@ c_allow() {
 	ctl allow_50_60_fps=0
 	if [ "${CMODE#720p}" != "$CMODE" ]; then
 		capture 8 1280 720 "[0-9/]+" progressive
-		f=$(frame_rate "$CAP")
-		check "off: $half frames per second counted" "${f:-0} >= $half - 2 && ${f:-0} <= $half + 2" "${f:-none} frames/s"
+		read -r f p <<< "$(picture_rate "$CAP")"
+		log "frames/s ${f:-none}, pictures/s (not repeats) ${p:-none}"
+		check "off: $half pictures per second counted" "${p:-0} >= $half - 2 && ${p:-0} <= $half + 2" "${f:-none} frames/s, ${p:-none} pictures/s"
 	else
 		# shellcheck disable=SC2046
 		capture 8 $(c_expect $CMODE)
@@ -177,8 +178,9 @@ c_allow() {
 	ctl allow_50_60_fps=1
 	# shellcheck disable=SC2046
 	capture 8 $(c_expect $CMODE)
-	f=$(frame_rate "$CAP")
-	check "on: $full frames per second counted" "${f:-0} >= $full - 3 && ${f:-0} <= $full + 2" "${f:-none} frames/s"
+	read -r f p <<< "$(picture_rate "$CAP")"
+	log "frames/s ${f:-none}, pictures/s (not repeats) ${p:-none}"
+	check "on: $full pictures per second counted" "${p:-0} >= $full - 3 && ${p:-0} <= $full + 2" "${f:-none} frames/s, ${p:-none} pictures/s"
 }
 
 c_bitrate_cbr() {
