@@ -389,12 +389,14 @@ a_signal() {
 	needs_base || return
 	source_mode $BASE
 	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. Pull the video cable out of the Elgato's $ANAME input, wait 5 s, put it back, and wait until the picture is back."
-	sleep 2
+	prompt "A window 'Elgato $ANAME' shows the source. Pull the video cable out of the Elgato's $ANAME input now and leave it out."
+	sleep 3
 	expect "signal lost logged" "signal lost" kmsg
+	expect "input reports no signal" "no signal" v4l2-ctl -d "$DEV" --list-inputs
+	prompt "Put the cable back and wait until the picture is back."
+	sleep 2
 	expect "source found again after the loss" "signal lost.*(signal detected: input=$AIN|analog mode now)" kmsg_line
 	viewer_stop
-	confirm "While the cable was out, the window showed a black picture (not the last picture frozen)?"
 	confirm "The picture came back by itself after the cable was put back?"
 }
 

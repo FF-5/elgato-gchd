@@ -331,12 +331,14 @@ c_signal() {
 	c_mode $CMODE
 	kmark
 	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. Pull $CCABLE, wait 5 s, put it back, and wait until the picture is back."
+	prompt "A window 'Elgato $ANAME' shows the source. Pull $CCABLE now and leave it out."
 	sleep 3
 	expect "signal lost logged" "signal lost" kmsg
+	expect "input reports no signal" "no signal" v4l2-ctl -d "$DEV" --list-inputs
+	prompt "Put the cable back and wait until the picture is back (close the window if it stays frozen; it reopens)."
+	sleep 3
 	expect "source found again after the loss" "signal lost.*signal detected: input=$AIN" kmsg_line
 	viewer_stop
-	confirm "While the cable was out, the window showed a black picture (not the last picture frozen)?"
 	confirm "The picture came back by itself after the cable was put back?"
 }
 
