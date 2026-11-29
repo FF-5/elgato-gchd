@@ -231,5 +231,6 @@ The preview showed the software's own "no signal" screen while the cable
 was out (maintainer), never the last picture. In every other component
 recording `2B/2A` read `F8/FA` while capturing in every mode; `B2` (and
 `BA`, `BF`, `F2` once) only around a source mode change. The driver
-(0.5.20/0.5.21 debug log) saw `66/65` at `B4xx` while out because it
-went on capturing; Windows reads `BA95` there after its stop.
+(0.5.20/0.5.21 debug log, still capturing) read `66/65` at `B4xx` while
+out; Windows does not read `66/65` between the first `B2` and its stop,
+and reads `BA95` after it (cause of the difference not known).
