@@ -364,30 +364,18 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   Windows' own stream carries 30 or 60 pictures per second. Until then
   the expectation (30 pictures per second off) stays.
 
+- Allow 50/60 fps settled (maintainer, 2026-11-30): the Windows
+  software's recording with the option off is 59.94 frames per second at
+  a lower bitrate (VLC), as the driver's. The option encodes within
+  H.264 level 3.1; renamed "H.264 Level 3.1" with the inverse sense, and
+  help for every setting: T-109 (`feat/level31`, 0.6.0). Suite 0.5.0
+  needs 0.6.0 (the new control). The quick count of the earlier
+  captures is no longer needed.
+
 ## Hardware test (maintainer)
 
-Allow 50/60 fps at 720p: what the stream signals and what Windows'
-stream contains.
-
-1. The timing in the stream's header (SPS) of last run's captures
-   (off first, then on):
-
-```sh
-for f in $(ls -tr ~/gchd-test-logs/suite-component-deep-20261130-001023/*Allow*720p60*.ts); do echo "$f"; ffmpeg -v error -i "$f" -map 0:v -c copy -bsf:v trace_headers -f null - 2>&1 | grep -E "time_scale|num_units_in_tick|fixed_frame_rate_flag" | sort | uniq -c; done
-```
-
-2. In Windows, the 720p60 source on component: record about 15 s with
-   "Allow 50/60fps" off, then 15 s with it on (the software's own
-   recording). Copy both files to Linux and run (file names yours):
-
-```sh
-for f in off-recording.mp4 on-recording.mp4; do bash -c '. ~/gchd-tests/lib/measure.sh; echo "$1: $(picture_rate "$1")"' _ "$f"; ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate,avg_frame_rate -of csv=p=0 "$f"; done
-```
-
-Paste both outputs. If Windows' recording has 60 pictures per second
-too, the expectation was wrong (the option only lowers the bitrate,
-GOP and level and signals 30p); if it has 30, the device does something
-the driver does not.
+First T-109 (TASK.md on `feat/level31`). Then component deep and HDMI
+deep with driver 0.6.0 (suite 0.5.0); the commands follow then.
 
 ## Maintainer comments
 
