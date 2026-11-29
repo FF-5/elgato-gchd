@@ -7,6 +7,8 @@
 #    logged (debug) to see what the front end reports with a cable out.
 # Needs: a 60 Hz (NTSC) and a 50 Hz (PAL) source on component.
 INST="$REPO/install-driver.sh"
+# "signal lost" is what the pulls must log here, not a failure.
+DMESG_BAD=${DMESG_BAD#signal lost|}
 D=$DEV
 VSTOP=/tmp/gchd-viewer-stop
 viewer_start() { rm -f $VSTOP; ( while [ ! -e $VSTOP ]; do ffplay -loglevel error -autoexit -window_title "$1" -f mpegts $D >/dev/null 2>&1; sleep 1; done ) & VIEWER=$!; sleep 3; }
