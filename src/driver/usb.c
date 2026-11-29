@@ -733,8 +733,13 @@ static int gchd_complete_state_change_draining(struct gchd *d,
    if (completion & GCHD_SCMD_COMPLETE_BIT)
     break;
   }
-  if (tries == 2000)
+  if (tries == 2000) {
+   /* Where the device stopped (a stop that never completes). */
+   dev_err(&d->intf->dev,
+           "stream state change 0x%02x -> 0x%02x not completed: state=0x%02x completion=0x%04x\n",
+           current_state, next_state, state, completion);
    return -ETIMEDOUT;
+  }
 
   r = gchd_req_read16(d, GCHD_BANK_SYS, GCHD_REG_SCMD_STATE, &state);
   if (r) return r;

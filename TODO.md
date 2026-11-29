@@ -25,7 +25,7 @@ on the `traces` branch.
 
 ## Current state
 
-- `dev` (0.5.18): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
+- `dev` (0.5.19): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
   fresh start, mode changes while capturing (NTSC ~1.5 s with encoder
   restart, PAL ~0.5 s decoder-only), 60 ↔ 50 Hz changes while capturing
   (console reset, power cycle, console swap; ~1-5 s, `docs/composite.md
@@ -97,7 +97,7 @@ slider (T-050, 0.5.12), picture settings and analog audio gain (T-080,
 0.5.13), user profiles (T-091, 0.5.14), uninstall with the firmware (T-101,
 0.5.15), release logging (T-103, 0.5.16), reset of an unresponsive device (T-104,
 0.5.17), device kept running between captures and the analog fixes
-(T-106, T-105, 0.5.18). Test results: `logs/hardware-test-log.md` on the `traces` branch.
+(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19). Test results: `logs/hardware-test-log.md` on the `traces` branch.
 
 ## Stage 4 — Picture and audio settings (after HDMI, before the release)
 
@@ -247,6 +247,18 @@ In this order, each its own task and branch:
 
 ## Later
 
+- [ ] **T-107 (M)** (Parked, maintainer 2026-11-29; look again if it
+      recurs, after the master-merge work.) The device hung three times
+      at a stream stop in long deep runs (2026-11-28), each time in the
+      PAL half after the TV system change while capturing; state 0x1f
+      afterwards, only a replug recovers it. Not reproduced in about 430
+      stops (plain, without signal, mode changes, random settings, 90
+      minutes; `tools/tests/T-107.sh`). Not yet tested alone: the TV
+      system change while capturing followed by many PAL captures (the
+      test's fourth run is ready). Since 0.5.19 a stop that does not
+      complete logs the state it ended in; the suite keeps the whole
+      kernel log (`kernel.log`).
+
 - [ ] **T-062 (S)** Original-HD family (`0044/004e/0051`): needs a tester.
 - [ ] **T-063 (S)** Versioning and `CHANGELOG.md` for `master` releases.
 
@@ -268,7 +280,7 @@ In this order, each its own task and branch:
       `fix/analog-robustness`, `fix/close-lifecycle`, `fix/v4l2-compliance`,
       `feat/component`, `feat/hdmi`, `feat/picture-audio`, `feat/profiles`,
       `feat/uninstall-firmware`, `feat/release-logging`, `feat/device-reset`,
-      `feat/analog-fixes`, `feat/keep-running`.
+      `feat/analog-fixes`, `feat/keep-running`, `feat/stop-diag`.
 - [ ] HDMI 1080i: not testable (the PS3 fails HDCP on the device; no
       laptop offers 1080i); detection value and encoder values from the
       component 1080i and the older code (maintainer, 2026-11-27).
