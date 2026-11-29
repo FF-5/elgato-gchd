@@ -1488,6 +1488,11 @@ static void gchd_detection_worker(struct work_struct *work)
            "signal detected: input=%u mode=%ux%u fps=%u/%u interlaced=%u\n",
            d->input, d->input_width, d->input_height, d->input_fps_num,
            d->input_fps_den, d->input_interlaced);
+  /*
+   * The detected mode is another output mode (HDMI/component: its own
+   * bitrate range), also without a capture (e.g. after VIDIOC_S_INPUT).
+   */
+  gchd_bitrate_range(d);
 
   gchd_set_lifecycle(d, GCHD_SOURCE_FORMAT_CONFIGURATION);
   r = gchd_input_configure_idle(d);
