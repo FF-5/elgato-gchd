@@ -34,15 +34,17 @@ kernel's messages are written to a file next to the log as they appear
 - A source for the part: for composite a console or player with a
   composite (yellow) cable and its audio (red/white); for S-video an
   S-video cable and the audio; for component a source with a component
-  (green/blue/red) cable and its audio. The suite asks which modes your
-  source can output (480i, 576i, 480p, 576p, 720p, 1080i, 1080p) and runs
-  the cases for each of them. For HDMI a source without copy protection (HDCP),
-  for example a computer's HDMI output; the colour range case needs an
-  RGB source (a computer). The suite asks
-  which TV systems you have (NTSC 480i, PAL 576i; often two devices) and
-  whether they output 240p / 288p. All cases of one TV system run
-  before you are asked to connect the other source; cases for what you
-  do not have are skipped (SKIP), not failed.
+  (green/blue/red) cable and its audio. For HDMI a source without copy
+  protection (HDCP), for example a computer's HDMI output; the colour
+  range case needs an RGB source (a computer). The suite asks which TV
+  systems you have: a 60 Hz (NTSC) and a 50 Hz (PAL) source, often two
+  devices. For composite and S-video it asks whether they output
+  240p / 288p; for component and HDMI which modes each outputs (60 Hz:
+  480i, 480p, 720p60, 1080i, 1080p60, HDMI also 1080p30; 50 Hz: 576i,
+  576p, 720p50, 1080i50, 1080p50, HDMI also 1080p25; 480i/576i component
+  only), and runs the cases for each mode. All cases of the 60 Hz source
+  run before you are asked to connect the 50 Hz source; cases for what
+  you do not have are skipped (SKIP), not failed.
 - For the deep test's audio case: a steady sound (a constant tone), for
   example a phone with a 3.5 mm to RCA cable. Without it that case is
   skipped.
