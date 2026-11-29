@@ -207,3 +207,29 @@ Readings:
 `traces/component/samples/component_1080i_1280x720.ts`: 376 frames in
 12.5 s, `r_frame_rate` 30000/1001). The "60 pictures per second" above was
 inferred from the missing timing fields, not measured.
+
+## Signal lost while capturing (2026-11-29, `component/gchd_component_720p_green_unplug_small`)
+
+720p60, the green (Y) cable pulled three times while capturing. Poll while
+capturing, about every 0.4 s: `9C:2B, 2A, 68, 67, 66, 65, 2B, 60`, then
+`98:F5` repeatedly.
+
+| Time (s) | Event |
+|---:|---|
+| 0.52 | `2B/2A = F8/FA`, `68/67 = BF59`, `66/65 = BA95`, `60 = B2` |
+| 7.72 | `2B/2A = B2/B2` (cable out); `66/65`, `68/67` unchanged |
+| 7.73–7.90 | back-end neutral block: `98:04 = 95`, `70 = C8`, `90 = 88`, `91`–`A3 = 77`, `C0 = 80/77/88`, `72 = 88`, `61`–`65`, `04 = 8D`, `62 = 91`, `0D = C8`, `0E = 05, 04` |
+| 7.93 / 9.24 | STATE_CHANGE 4, then 1 |
+| 14.02 | `2B/2A = F8/FA` (cable back) |
+| 15.67 | INIT, START (STATE_CHANGE 2) |
+| 23.81 / 24.05 / 25.38 | out, STOP, NULL |
+| 29.96 / 31.79 | back, INIT and START |
+| 44.86 / 45.10 / 46.42 | out, STOP, NULL |
+| 56.92 / 58.49 | back, INIT and START |
+
+The preview showed the software's own "no signal" screen while the cable
+was out (maintainer), never the last picture. In every other component
+recording `2B/2A` read `F8/FA` while capturing in every mode; `B2` (and
+`BA`, `BF`, `F2` once) only around a source mode change. The driver
+(0.5.20/0.5.21 debug log) saw `66/65` at `B4xx` while out because it
+went on capturing; Windows reads `BA95` there after its stop.
