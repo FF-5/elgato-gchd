@@ -110,3 +110,21 @@ summary (and the log if something fails).
 
 ## Maintainer comments
 
+=== summary (T-108, fec3bb4 TASK: T-108 run 3 to Findings (the detection took the held timing for a source); fourth run; comments emptied)
+PASS | step 2 v4l2-compliance on component | v4l2-compliance: 0 failures
+PASS | step 3 green cable pulled while capturing (60 Hz) | signal lost logged
+PASS | step 3 green cable pulled while capturing (60 Hz) | input reports no signal
+PASS | step 3 green cable pulled while capturing (60 Hz) | source found again after the loss
+PASS | step 3 green cable pulled while capturing (60 Hz) | The picture came back by itself after the cable was put back?
+PASS | step 4 all three video cables pulled while capturing (60 Hz) | signal lost logged
+PASS | step 4 all three video cables pulled while capturing (60 Hz) | input reports no signal
+PASS | step 4 all three video cables pulled while capturing (60 Hz) | source found again after the loss
+PASS | step 4 all three video cables pulled while capturing (60 Hz) | The picture came back by itself after the cable was put back?
+PASS | step 5 green cable pulled while capturing (50 Hz) | signal lost logged
+PASS | step 5 green cable pulled while capturing (50 Hz) | input reports no signal
+PASS | step 5 green cable pulled while capturing (50 Hz) | source found again after the loss
+PASS | step 5 green cable pulled while capturing (50 Hz) | The picture came back by itself after the cable was put back?
+PASS | step 6 green cable pulled while capturing in OBS (50 Hz) | While the cable was out, OBS showed a black picture (not the last picture frozen)?
+PASS | step 6 green cable pulled while capturing in OBS (50 Hz) | The picture came back by itself in OBS?
+
+FAIL: 0  WARN: 0
