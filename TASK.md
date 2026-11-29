@@ -276,3 +276,180 @@ are in `~/gchd-test-logs/`.
 
 ## Maintainer comments
 
+Composite:
+=== gchd-test summary
+test: composite (deep)
+device: USB 0fd9:005d; driver: 0.5.19
+system: Linux Mint 22.1, kernel 6.8.0-146-generic x86_64
+suite: 0.4 (2026-11-29)
+built: 9851436 TODO: feat/stop-diag to delete
+PASS | composite | capture at the source's mode (480i) | stream 720x480 60000/1001 tt
+PASS | composite | capture at the source's mode (480i) | standard NTSC
+PASS | composite | every source mode (480i) | stream 720x480 60000/1001 tt
+PASS | composite | every source mode (480i) | 480i detected
+PASS | composite | every source mode (480i) | stream 720x480 60000/1001 tt
+PASS | composite | every source mode (480i) | 240p detected
+PASS | composite | source mode change while capturing (480i) | followed 480i -> 240p and back while capturing (to 240p: 1, to 480i: 1)
+PASS | composite | source mode change while capturing (480i) | the stream went on at 720x480
+PASS | composite | output sizes 640x480 and 480x360 (480i) | stream 640x480 30000/1001 progressive
+PASS | composite | output sizes 640x480 and 480x360 (480i) | stream 480x360 30000/1001 progressive
+PASS | composite | stretch SD input (480i) | stretch off: 4:3 picture (display aspect about 1.33-1.37) (15:11)
+PASS | composite | stretch SD input (480i) | stream 720x480 60000/1001 tt
+PASS | composite | stretch SD input (480i) | stretch on: widened (display aspect about 1.78-1.82) (20:11)
+PASS | composite | bitrate: CBR measured (480i) | CBR 11250 kbit/s measured (12111 kbit/s)
+PASS | composite | picture: brightness and saturation measured (480i) | brightness +100: brighter (Y 52.3 -> 174.6)
+PASS | composite | picture: brightness and saturation measured (480i) | brightness -100: darker (Y 52.3 -> 3.9)
+PASS | composite | picture: brightness and saturation measured (480i) | saturation -100: no colour (saturation 11.5 -> 1.3)
+PASS | composite | picture: hue measured (480i) | NTSC: hue control active
+PASS | composite | picture: hue measured (480i) | hue +90: colours shifted (hue 144.4 -> 159.7)
+PASS | composite | picture: hue measured (480i) | hue -90: colours shifted (hue 144.4 -> 126.9)
+PASS | composite | TV system change 480i -> 576i while capturing | change to 576i followed
+PASS | composite | TV system change 480i -> 576i while capturing | stream 720x576 50/1 tt
+PASS | composite | TV system change 480i -> 576i while capturing | The window showed the new source's picture after the change (perhaps reopened)?
+PASS | composite | capture at the source's mode (576i) | stream 720x576 50/1 tt
+PASS | composite | capture at the source's mode (576i) | standard PAL
+PASS | composite | every source mode (576i) | stream 720x576 50/1 tt
+PASS | composite | every source mode (576i) | 576i detected
+PASS | composite | every source mode (576i) | stream 720x576 50/1 tt
+PASS | composite | every source mode (576i) | 288p detected
+PASS | composite | source mode change while capturing (576i) | followed 576i -> 288p and back while capturing (to 288p: 1, to 576i: 1)
+PASS | composite | source mode change while capturing (576i) | the stream went on at 720x576
+PASS | composite | output sizes 640x480 and 480x360 (576i) | stream 640x480 25/1 progressive
+PASS | composite | output sizes 640x480 and 480x360 (576i) | stream 480x360 25/1 progressive
+PASS | composite | stretch SD input (576i) | stretch off: 4:3 picture (display aspect about 1.33-1.37) (15:11)
+PASS | composite | stretch SD input (576i) | stream 720x576 50/1 tt
+PASS | composite | stretch SD input (576i) | stretch on: widened (display aspect about 1.78-1.82) (20:11)
+PASS | composite | bitrate: CBR measured (576i) | CBR 11250 kbit/s measured (12007 kbit/s)
+PASS | composite | picture: brightness and saturation measured (576i) | brightness +100: brighter (Y 90.7 -> 208.6)
+PASS | composite | picture: brightness and saturation measured (576i) | brightness -100: darker (Y 90.7 -> 16.7)
+PASS | composite | picture: brightness and saturation measured (576i) | saturation -100: no colour (saturation 6.7 -> 0.8)
+PASS | composite | picture: hue measured (576i) | PAL: hue control inactive
+PASS | composite | bitrate: VBR, limits, per output size, change while capturing | VBR at the lowest: lower than CBR at the highest (VBR 3654, CBR 12007 kbit/s)
+PASS | composite | bitrate: VBR, limits, per output size, change while capturing | above the highest: refused or limited
+PASS | composite | bitrate: VBR, limits, per output size, change while capturing | below the lowest: refused or limited
+PASS | composite | bitrate: VBR, limits, per output size, change while capturing | 480x360 kept its bitrate
+PASS | composite | bitrate: VBR, limits, per output size, change while capturing | 720x480 kept its bitrate
+PASS | composite | bitrate: VBR, limits, per output size, change while capturing | bitrate changed while capturing
+PASS | composite | bitrate: VBR, limits, per output size, change while capturing | encoder restarted for it
+PASS | composite | picture: contrast, saturation, change while capturing | contrast +100: wider luma spread (spread 132.7 -> 207.5)
+PASS | composite | picture: contrast, saturation, change while capturing | contrast -100: narrower luma spread (spread 132.7 -> 44.1)
+PASS | composite | picture: contrast, saturation, change while capturing | saturation +100: more colour (saturation 6.8 -> 12.1)
+PASS | composite | picture: contrast, saturation, change while capturing | no encoder restart for a picture change
+PASS | composite | picture: contrast, saturation, change while capturing | saturation -100 applied while capturing (saturation at the end 0.7)
+PASS | composite | audio gain measured | gain -6 dB measured (-18.5 -> -24.4 dB)
+PASS | composite | audio gain measured | gain -12 dB measured (-18.5 -> -30.4 dB)
+PASS | composite | audio gain measured | gain 6 dB measured (-18.5 -> -12.3 dB)
+PASS | composite | audio gain measured | gain +12 dB measured (10-14; less if the sound clips) (-18.5 -> -6.3 dB)
+PASS | composite | H.264 format | H.264 format
+PASS | composite | close and reopen | first capture
+PASS | composite | close and reopen | second capture right after
+PASS | composite | close and reopen | third capture
+PASS | composite | signal lost and back while capturing | signal lost logged
+PASS | composite | signal lost and back while capturing | source found again
+PASS | composite | signal lost and back while capturing | The picture came back by itself after the cable was put back?
+PASS | composite | USB unplugged while capturing | device back after the replug
+PASS | composite | USB unplugged while capturing | device ready logged
+PASS | composite | USB unplugged while capturing | input kept after the replug
+PASS | composite | USB unplugged while capturing | capture after the replug
+PASS | composite | settings kept after a replug and a driver reload | kept after a replug
+PASS | composite | settings kept after a replug and a driver reload | kept after the driver was loaded again
+PASS | composite | v4l2-compliance | v4l2-compliance: 0 failures
+PASS: 71  FAIL: 0  WARN: 0  SKIP: 0
+
+S-Video:
+=== gchd-test summary
+test: svideo (deep)
+device: USB 0fd9:005d; driver: 0.5.19
+system: Linux Mint 22.1, kernel 6.8.0-146-generic x86_64
+suite: 0.4 (2026-11-29)
+built: 9851436 TODO: feat/stop-diag to delete
+PASS | svideo | capture at the source's mode (480i) | stream 720x480 60000/1001 tt
+PASS | svideo | capture at the source's mode (480i) | standard NTSC
+PASS | svideo | every source mode (480i) | stream 720x480 60000/1001 tt
+PASS | svideo | every source mode (480i) | 480i detected
+PASS | svideo | every source mode (480i) | stream 720x480 60000/1001 tt
+PASS | svideo | every source mode (480i) | 240p detected
+PASS | svideo | source mode change while capturing (480i) | followed 480i -> 240p and back while capturing (to 240p: 1, to 480i: 1)
+PASS | svideo | source mode change while capturing (480i) | the stream went on at 720x480
+PASS | svideo | output sizes 640x480 and 480x360 (480i) | stream 640x480 30000/1001 progressive
+PASS | svideo | output sizes 640x480 and 480x360 (480i) | stream 480x360 30000/1001 progressive
+PASS | svideo | stretch SD input (480i) | stretch off: 4:3 picture (display aspect about 1.33-1.37) (15:11)
+PASS | svideo | stretch SD input (480i) | stream 720x480 60000/1001 tt
+PASS | svideo | stretch SD input (480i) | stretch on: widened (display aspect about 1.78-1.82) (20:11)
+PASS | svideo | bitrate: CBR measured (480i) | CBR 11250 kbit/s measured (12060 kbit/s)
+PASS | svideo | picture: brightness and saturation measured (480i) | brightness +100: brighter (Y 51.8 -> 173.8)
+PASS | svideo | picture: brightness and saturation measured (480i) | brightness -100: darker (Y 51.8 -> 4.0)
+PASS | svideo | picture: brightness and saturation measured (480i) | saturation -100: no colour (saturation 11.7 -> 1.3)
+PASS | svideo | picture: hue measured (480i) | NTSC: hue control active
+PASS | svideo | picture: hue measured (480i) | hue +90: colours shifted (hue 144.9 -> 160.0)
+PASS | svideo | picture: hue measured (480i) | hue -90: colours shifted (hue 144.9 -> 127.6)
+PASS | svideo | TV system change 480i -> 576i while capturing | change to 576i followed
+PASS | svideo | TV system change 480i -> 576i while capturing | stream 720x576 50/1 tt
+PASS | svideo | TV system change 480i -> 576i while capturing | The window showed the new source's picture after the change (perhaps reopened)?
+PASS | svideo | capture at the source's mode (576i) | stream 720x576 50/1 tt
+PASS | svideo | capture at the source's mode (576i) | standard PAL
+PASS | svideo | every source mode (576i) | stream 720x576 50/1 tt
+PASS | svideo | every source mode (576i) | 576i detected
+PASS | svideo | every source mode (576i) | stream 720x576 50/1 tt
+PASS | svideo | every source mode (576i) | 288p detected
+PASS | svideo | source mode change while capturing (576i) | followed 576i -> 288p and back while capturing (to 288p: 1, to 576i: 1)
+PASS | svideo | source mode change while capturing (576i) | the stream went on at 720x576
+PASS | svideo | output sizes 640x480 and 480x360 (576i) | stream 640x480 25/1 progressive
+PASS | svideo | output sizes 640x480 and 480x360 (576i) | stream 480x360 25/1 progressive
+PASS | svideo | stretch SD input (576i) | stretch off: 4:3 picture (display aspect about 1.33-1.37) (15:11)
+PASS | svideo | stretch SD input (576i) | stream 720x576 50/1 tt
+PASS | svideo | stretch SD input (576i) | stretch on: widened (display aspect about 1.78-1.82) (20:11)
+PASS | svideo | bitrate: CBR measured (576i) | CBR 11250 kbit/s measured (11968 kbit/s)
+PASS | svideo | picture: brightness and saturation measured (576i) | brightness +100: brighter (Y 90.4 -> 208.4)
+PASS | svideo | picture: brightness and saturation measured (576i) | brightness -100: darker (Y 90.4 -> 16.5)
+PASS | svideo | picture: brightness and saturation measured (576i) | saturation -100: no colour (saturation 7.0 -> 0.8)
+PASS | svideo | picture: hue measured (576i) | PAL: hue control inactive
+PASS | svideo | bitrate: VBR, limits, per output size, change while capturing | VBR at the lowest: lower than CBR at the highest (VBR 3394, CBR 11968 kbit/s)
+PASS | svideo | bitrate: VBR, limits, per output size, change while capturing | above the highest: refused or limited
+PASS | svideo | bitrate: VBR, limits, per output size, change while capturing | below the lowest: refused or limited
+PASS | svideo | bitrate: VBR, limits, per output size, change while capturing | 480x360 kept its bitrate
+PASS | svideo | bitrate: VBR, limits, per output size, change while capturing | 720x480 kept its bitrate
+PASS | svideo | bitrate: VBR, limits, per output size, change while capturing | bitrate changed while capturing
+PASS | svideo | bitrate: VBR, limits, per output size, change while capturing | encoder restarted for it
+PASS | svideo | picture: contrast, saturation, change while capturing | contrast +100: wider luma spread (spread 132.1 -> 209)
+PASS | svideo | picture: contrast, saturation, change while capturing | contrast -100: narrower luma spread (spread 132.1 -> 44.9)
+PASS | svideo | picture: contrast, saturation, change while capturing | saturation +100: more colour (saturation 6.9 -> 12.2)
+PASS | svideo | picture: contrast, saturation, change while capturing | no encoder restart for a picture change
+PASS | svideo | picture: contrast, saturation, change while capturing | saturation -100 applied while capturing (saturation at the end 0.8)
+PASS | svideo | audio gain measured | gain -6 dB measured (-18.3 -> -24.3 dB)
+PASS | svideo | audio gain measured | gain -12 dB measured (-18.3 -> -30.3 dB)
+PASS | svideo | audio gain measured | gain 6 dB measured (-18.3 -> -12.3 dB)
+PASS | svideo | audio gain measured | gain +12 dB measured (10-14; less if the sound clips) (-18.3 -> -6.3 dB)
+PASS | svideo | H.264 format | H.264 format
+PASS | svideo | close and reopen | first capture
+PASS | svideo | close and reopen | second capture right after
+PASS | svideo | close and reopen | third capture
+PASS | svideo | signal lost and back while capturing | signal lost logged
+PASS | svideo | signal lost and back while capturing | source found again
+PASS | svideo | signal lost and back while capturing | The picture came back by itself after the cable was put back?
+PASS | svideo | USB unplugged while capturing | device back after the replug
+PASS | svideo | USB unplugged while capturing | device ready logged
+PASS | svideo | USB unplugged while capturing | input kept after the replug
+PASS | svideo | USB unplugged while capturing | capture after the replug
+PASS | svideo | settings kept after a replug and a driver reload | kept after a replug
+PASS | svideo | settings kept after a replug and a driver reload | kept after the driver was loaded again
+PASS | svideo | v4l2-compliance | v4l2-compliance: 0 failures
+PASS: 71  FAIL: 0  WARN: 0  SKIP: 0
+
+Component:
+=== gchd-test summary
+test: component (deep)
+device: USB 0fd9:005d; driver: 0.5.19
+system: Linux Mint 22.1, kernel 6.8.0-146-generic x86_64
+suite: 0.4 (2026-11-29)
+built: 9851436 TODO: feat/stop-diag to delete
+PASS | component | capture at the source size, DV timings (480i) | stream 720x480 (60000/1001|30000/1001) tt
+PASS | component | capture at the source size, DV timings (480i) | DV timings: 480 lines, interlaced
+PASS | component | output sizes (480i) | 640x480 offered
+PASS | component | output sizes (480i) | stream 640x480 (30/1|30000/1001|25/1) progressive
+PASS | component | output sizes (480i) | 480x360 offered
+PASS | component | output sizes (480i) | stream 480x360 (30/1|30000/1001|25/1) progressive
+SKIP | component | Allow 50/60 fps (480i) | Allow 50/60 fps: not for 480i
+PASS | component | bitrate: CBR measured (480i) | CBR 11250 kbit/s measured (11959 kbit/s)
+WARN | component | bitrate: CBR measured (480i) | test stopped by the tester
+PASS: 7  FAIL: 0  WARN: 1  SKIP: 1
