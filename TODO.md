@@ -97,7 +97,7 @@ slider (T-050, 0.5.12), picture settings and analog audio gain (T-080,
 0.5.13), user profiles (T-091, 0.5.14), uninstall with the firmware (T-101,
 0.5.15), release logging (T-103, 0.5.16), reset of an unresponsive device (T-104,
 0.5.17), device kept running between captures and the analog fixes
-(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19). Test results: `logs/hardware-test-log.md` on the `traces` branch.
+(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19), component compliance and signal lost while capturing (T-108, 0.5.24). Test results: `logs/hardware-test-log.md` on the `traces` branch.
 
 ## Stage 4 — Picture and audio settings (after HDMI, before the release)
 
@@ -287,7 +287,8 @@ In this order, each its own task and branch:
       `fix/analog-robustness`, `fix/close-lifecycle`, `fix/v4l2-compliance`,
       `feat/component`, `feat/hdmi`, `feat/picture-audio`, `feat/profiles`,
       `feat/uninstall-firmware`, `feat/release-logging`, `feat/device-reset`,
-      `feat/analog-fixes`, `feat/keep-running`, `feat/stop-diag`.
+      `feat/analog-fixes`, `feat/keep-running`, `feat/stop-diag`,
+      `fix/component-signal`.
 - [ ] HDMI 1080i: not testable (the PS3 fails HDCP on the device; no
       laptop offers 1080i); detection value and encoder values from the
       component 1080i and the older code (maintainer, 2026-11-27).
