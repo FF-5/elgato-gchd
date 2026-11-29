@@ -6,7 +6,8 @@
 
 hdmi_setup() {
 	AIN=0; ANAME=HDMI; CCABLE="the HDMI cable from the Elgato's HDMI input"
-	CMODES="480p 576p 720p60 720p50 1080i 1080p60 1080p50 1080p30 1080p25"
+	CMODES60="480p 720p60 1080i 1080p60 1080p30"
+	CMODES50="576p 720p50 1080i50 1080p50 1080p25"
 	unset "HAVE[rgb]"
 	have rgb "Is the HDMI source a computer (it sends RGB, e.g. a laptop's HDMI output)?"
 	hd_setup

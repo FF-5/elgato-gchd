@@ -2,13 +2,18 @@
 # shellcheck shell=bash
 # The HD inputs: component (input 1) and, with the same cases, HDMI
 # (input 0, parts/hdmi.sh). The cases run in rounds, one per source mode
-# the tester's source can output; the mode-independent ones once, in the
-# last round. Mode names: 480i, 576i, 480p, 576p, 720p (component),
-# 720p60, 720p50, 1080i, 1080p (component), 1080p60/50/30/25 (HDMI).
+# the tester's sources can output: first every mode of the 60 Hz (NTSC)
+# source, then every mode of the 50 Hz (PAL) source, so the tester swaps
+# sources once (a console outputs one TV system). The mode-independent
+# cases run once, in the last round. Mode names: 480i, 480p, 720p60,
+# 1080i, 1080p60, 1080p30 (60 Hz); 576i, 576p, 720p50, 1080i50, 1080p50,
+# 1080p25 (50 Hz).
 
 CMODE=		# the round's source mode
 CSRC=		# the source's mode as last asked for
-CMODES=		# the modes this part asks about
+CMODES60=	# the 60 Hz modes this part asks about
+CMODES50=	# the 50 Hz modes
+CSWAP=0		# the next c_mode starts with the 50 Hz source
 CCABLE=		# the cable to pull for the signal-loss case
 
 # The stream at the source size for a mode: "WIDTH HEIGHT RATE FIELD"
@@ -19,17 +24,20 @@ c_expect() {
 	576i) echo "720 576 (50/1|25/1) tt" ;;
 	480p) echo "720 480 (60/1|60000/1001) progressive" ;;
 	576p) echo "720 576 (50/1) progressive" ;;
-	720p) echo "1280 720 (60/1|60000/1001|50/1) progressive" ;;
 	720p60) echo "1280 720 (60/1|60000/1001) progressive" ;;
 	720p50) echo "1280 720 (50/1) progressive" ;;
-	1080i) echo "1920 1080 (60000/1001|30000/1001|50/1|25/1) tt" ;;
+	1080i) echo "1920 1080 (60000/1001|30000/1001) tt" ;;
+	1080i50) echo "1920 1080 (50/1|25/1) tt" ;;
 	# 1080p at 50/60 Hz is encoded at 25/30 frames per second.
-	1080p|1080p60|1080p30) echo "1920 1080 (30/1|30000/1001|25/1) progressive" ;;
+	1080p60|1080p30) echo "1920 1080 (30/1|30000/1001) progressive" ;;
 	1080p50|1080p25) echo "1920 1080 (25/1) progressive" ;;
 	esac
 }
-# Frame rate of the scaled outputs (640x480, 480x360, 1280x720).
-c_scaled_rate() { echo "(30/1|30000/1001|25/1)"; }
+# c_sys MODE: its TV system (60 or 50 Hz); c_sysname: "60 Hz (NTSC)".
+c_sys() { case "$1" in 576*|*50|*25) echo 50 ;; *) echo 60 ;; esac; }
+c_sysname() { if [ "$1" = 50 ]; then echo "50 Hz (PAL)"; else echo "60 Hz (NTSC)"; fi; }
+# Frame rate of the scaled outputs (640x480, 480x360, 1280x720) for a mode.
+c_scaled_rate() { if [ "$(c_sys "$1")" = 50 ]; then echo "(25/1)"; else echo "(30/1|30000/1001)"; fi; }
 # The scaled sizes a mode offers besides the source size.
 c_sizes_of() {
 	case "$1" in
@@ -39,11 +47,23 @@ c_sizes_of() {
 }
 
 # c_mode MODE: ask the tester to set the source to MODE, with a window.
+# The first time, and when the 60 Hz modes are done, it asks to connect
+# the source of that TV system.
 c_mode() {
+	local what sys
 	[ "$CSRC" = "$1" ] && return 0
+	sys=$(c_sysname "$(c_sys "$1")")
+	if [ "$CSWAP" = 1 ]; then
+		what="The $(c_sysname 60) modes are done. Connect the $sys source to the Elgato's $ANAME input (or switch the same source to 50 Hz) and set its output to $1."
+	elif [ -z "$CSRC" ]; then
+		what="Connect the $sys source to the Elgato's $ANAME input, switch it on and set its output to $1."
+	else
+		what="Set the $sys source's output to $1."
+	fi
+	CSWAP=0
 	size 1920 1080
 	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. Set the source's $ANAME output to $1 and keep a bright, colourful picture on screen. If the picture freezes, close the window (it reopens). The window closes when you press Enter."
+	prompt "A window 'Elgato $ANAME' shows the source. $what Keep a bright, colourful picture on screen. If the picture freezes, close the window (it reopens). The window closes when you press Enter."
 	viewer_stop
 	CSRC=$1
 }
@@ -59,34 +79,46 @@ c_defaults() {
 
 component_setup() {
 	AIN=1; ANAME=Component; CCABLE="the green (Y) component cable"
-	CMODES="480i 576i 480p 576p 720p 1080i 1080p"
+	CMODES60="480i 480p 720p60 1080i 1080p60"
+	CMODES50="576i 576p 720p50 1080i50 1080p50"
 	hd_setup
 }
+# The tester's sources: a 60 Hz and a 50 Hz one (or one source that
+# outputs both), and the modes of each.
 hd_setup() {
-	local m k
+	local m sys modes other=
 	input $AIN
-	for m in $CMODES; do
-		k=c$m
-		unset "HAVE[$k]"
-		have "$k" "Can your $ANAME source output $m?"
+	[ "$AIN" = 0 ] && other=", or a computer"
+	for sys in 60 50; do
+		unset "HAVE[c$sys]"
+		modes=$CMODES60; [ $sys = 50 ] && modes=$CMODES50
+		for m in $modes; do unset "HAVE[c$m]"; done
+		have "c$sys" "Do you have a $(c_sysname $sys) source for $ANAME (a console or player of that TV system$other)?"
+		[ "${HAVE[c$sys]}" = 1 ] || continue
+		for m in $modes; do
+			have "c$m" "Can the $(c_sysname $sys) source output $m?"
+		done
 	done
 	if [ "$MODE" = deep ]; then
 		have tone "Can you play a steady sound (a constant tone, e.g. from a phone with a 3.5 mm to RCA cable) into the red/white audio input for the audio level test?"
 	fi
-	CMODE=; CSRC=
+	CMODE=; CSRC=; CSWAP=0
 	c_defaults
 }
 
+# The rounds: the 60 Hz modes, then the 50 Hz modes.
 c_rounds() {
 	local m r=
-	for m in $CMODES; do
-		[ "${HAVE[c$m]:-0}" = 1 ] && r="$r $m"
+	for m in $CMODES60 $CMODES50; do
+		[ "${HAVE[c$(c_sys $m)]:-0}" = 1 ] && [ "${HAVE[c$m]:-0}" = 1 ] && r="$r $m"
 	done
 	echo "$r"
 }
 c_round() {
+	local prev=$CMODE
 	CMODE=$1
 	c_defaults
+	[ -n "$prev" ] && [ "$(c_sys "$prev")" != "$(c_sys "$1")" ] && CSWAP=1
 	c_mode "$1"
 }
 needs_cmode() { [ -n "$CMODE" ] || { result SKIP "no component source mode"; return 1; }; }
@@ -117,7 +149,7 @@ c_sizes() {
 		expect "$s offered" "Discrete $s" v4l2-ctl -d "$DEV" --list-framesizes MPEG
 		w=${s%x*}; h=${s#*x}
 		size "$w" "$h"
-		capture 8 "$w" "$h" "$(c_scaled_rate)" progressive
+		capture 8 "$w" "$h" "$(c_scaled_rate $CMODE)" progressive
 	done
 	size 1920 1080
 }
@@ -131,7 +163,7 @@ c_allow() {
 	size 1920 1080
 	ctl allow_50_60_fps=0
 	if [ "${CMODE#720p}" != "$CMODE" ]; then
-		capture 8 1280 720 "(30/1|30000/1001|25/1)" progressive
+		capture 8 1280 720 "$(c_scaled_rate $CMODE)" progressive
 	else
 		# shellcheck disable=SC2046
 		capture 8 $(c_expect $CMODE)
@@ -225,13 +257,16 @@ c_bitrate_more() {
 }
 
 # The source changes its mode while capturing (e.g. the console's video
-# output setting): the driver follows it.
+# output setting): the driver follows it. The other mode is one of the
+# same source (TV system).
 c_mode_change() {
 	local other m
 	needs_cmode || return
 	other=
-	for m in $(c_rounds); do [ "$m" != "$CMODE" ] && other=$m; done
-	[ -n "$other" ] || { result SKIP "only one source mode"; return; }
+	for m in $(c_rounds); do
+		[ "$m" != "$CMODE" ] && [ "$(c_sys $m)" = "$(c_sys $CMODE)" ] && other=$m
+	done
+	[ -n "$other" ] || { result SKIP "only one mode of the $(c_sysname "$(c_sys $CMODE)") source"; return; }
 	c_mode $CMODE
 	size 1920 1080
 	kmark
