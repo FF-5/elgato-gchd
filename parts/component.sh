@@ -215,8 +215,7 @@ c_picture() {
 	pic saturation=100
 	check "saturation +100: more colour" "$(pstat 2 "$PS") > 1.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
 	pic saturation=0,contrast=100
-	sp=$(awk -v a="$(pstat 4 "$PS")" -v b="$(pstat 5 "$PS")" 'BEGIN { print b - a }')
-	check "contrast +100: wider luma spread" "$sp > 1.15 * $sp0" "spread $sp0 -> $sp"
+	check_contrast_up "$P0" "$PS"
 	pic contrast=-100
 	sp=$(awk -v a="$(pstat 4 "$PS")" -v b="$(pstat 5 "$PS")" 'BEGIN { print b - a }')
 	check "contrast -100: narrower luma spread" "$sp < 0.85 * $sp0" "spread $sp0 -> $sp"

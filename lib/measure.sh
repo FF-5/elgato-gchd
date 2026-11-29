@@ -70,17 +70,35 @@ frame_rate() {
 # picture; a real picture of a video source, with its noise, is ten times
 # larger and more).
 picture_rate() {
-	ffprobe -v error -select_streams v:0 -show_entries packet=pts_time,size -of csv=p=0 "$1" |
-	awk -F, 'BEGIN { m = 0 } $1 != "" && $1 != "N/A" { a[m] = $1 + 0; b[m] = $2 + 0; m++ }
-		END {
-			if (m < 2) exit
-			t0 = a[0]; for (i = 0; i < m; i++) if (a[i] < t0) t0 = a[i]
-			n = 0
-			for (i = 0; i < m; i++) if (a[i] >= t0 + 2) { t[n] = a[i]; s[n] = b[i]; z[n + 1] = b[i]; n++ }
-			if (n < 2) exit
-			asort(z); p75 = z[int(n * 0.75) + 1]
-			lo = hi = t[0]; k = 0
-			for (i = 0; i < n; i++) { if (t[i] < lo) lo = t[i]; if (t[i] > hi) hi = t[i]; if (s[i] >= p75 / 10) k++ }
-			if (hi > lo) printf "%.1f %.1f\n", (n - 1) / (hi - lo), (k - 1) / (hi - lo)
-		}'
+	local d sel t0 n p75
+	# Any awk (mawk on Debian/Ubuntu/Mint): no gawk functions.
+	d=$(ffprobe -v error -select_streams v:0 -show_entries packet=pts_time,size -of csv=p=0 "$1" |
+		awk -F, '$1 != "" && $1 != "N/A" { print $1 + 0, $2 + 0 }')
+	[ -n "$d" ] || return 0
+	t0=$(printf '%s\n' "$d" | sort -g | head -1 | cut -d' ' -f1)
+	sel=$(printf '%s\n' "$d" | awk -v t0="$t0" '$1 >= t0 + 2')
+	n=$(printf '%s\n' "$sel" | grep -c .)
+	[ "$n" -ge 2 ] || return 0
+	p75=$(printf '%s\n' "$sel" | cut -d' ' -f2 | sort -n | sed -n "$((n * 3 / 4 + 1))p")
+	printf '%s\n' "$sel" | awk -v p="$p75" '
+		NR == 1 { lo = hi = $1 }
+		{ if ($1 < lo) lo = $1; if ($1 > hi) hi = $1; n++; if ($2 >= p / 10) k++ }
+		END { if (hi > lo) printf "%.1f %.1f\n", (n - 1) / (hi - lo), (k - 1) / (hi - lo) }'
+}
+
+# check_contrast_up "STATS NEUTRAL" "STATS +100": contrast +100 measured.
+# The levels are scaled away from black (16): a wider luma spread, or,
+# when the scaled picture reaches the top (90th percentile 250 or more, a
+# bright picture), the dark end (10th percentile) further from black: the
+# top is cut off there, so the spread cannot show the gain.
+check_contrast_up() {
+	local lo0 hi0 lo hi
+	lo0=$(pstat 4 "$1"); hi0=$(pstat 5 "$1"); lo=$(pstat 4 "$2"); hi=$(pstat 5 "$2")
+	if awk -v h="$hi" 'BEGIN { exit !(h >= 250) }'; then
+		check "contrast +100: levels further from black (bright picture, the top clipped)" \
+			"$lo - 16 > 1.15 * ($lo0 - 16)" "10% $lo0 -> $lo, 90% $hi0 -> $hi"
+	else
+		check "contrast +100: wider luma spread" \
+			"$hi - $lo > 1.15 * ($hi0 - $lo0)" "spread $(awk -v a="$lo0" -v b="$hi0" 'BEGIN { print b - a }') -> $(awk -v a="$lo" -v b="$hi" 'BEGIN { print b - a }')"
+	fi
 }

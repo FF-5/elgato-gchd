@@ -304,8 +304,7 @@ a_picture_more() {
 	sp0=$(awk -v a="$(pstat 4 "$p0")" -v b="$(pstat 5 "$p0")" 'BEGIN { print b - a }')
 	s0=$S0
 	pic contrast=100
-	sp=$(awk -v a="$(pstat 4 "$PS")" -v b="$(pstat 5 "$PS")" 'BEGIN { print b - a }')
-	check "contrast +100: wider luma spread" "$sp > 1.15 * $sp0" "spread $sp0 -> $sp"
+	check_contrast_up "$p0" "$PS"
 	pic contrast=-100
 	sp=$(awk -v a="$(pstat 4 "$PS")" -v b="$(pstat 5 "$PS")" 'BEGIN { print b - a }')
 	check "contrast -100: narrower luma spread" "$sp < 0.85 * $sp0" "spread $sp0 -> $sp"
