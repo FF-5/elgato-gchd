@@ -2,7 +2,7 @@
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** piece (a) written (framework, launcher, composite); hardware test next
+- **Status:** pieces (a) and (b) written (composite, S-video, component, HDMI); component and HDMI hardware tests next
 - **Type:** test suite (stage 5), on the orphan branch `tests`
 - **Branch:** `feat/test-suite` (from `dev`, now 0.5.16) for TASK/TODO; the
   suite itself on `tests` (RULES B3)
@@ -243,23 +243,36 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   hung at the stream stop when the viewer closed (T-107; the 640x480
   capture only waited for it). The rest of the run is not meaningful.
 
+- T-107 (the stop hang) parked by the maintainer (2026-11-29), see
+  TODO "Later"; the suite keeps the whole kernel log for when it recurs.
+- Piece (b), suite 0.4: component part (rounds per source mode: capture
+  at the source size with the DV timings, the offered output sizes with
+  captures, Allow 50/60 fps (720p at 30/25 off; 480p/576p keep their
+  rate), CBR measured; once: picture settings with contrast and hue,
+  bitrate VBR/limits/per output size/change while capturing, a source
+  mode change while capturing, audio gain, H.264, reopen, the green cable
+  pulled, USB unplug, settings after replug and reload, compliance) and
+  HDMI part (the same cases, modes 480p ... 1080p25 and 1080i for outside
+  testers; colour range of RGB sources measured, Expanded wider than
+  Standard and without an encoder restart; no analog audio gain). Frame
+  rates are patterns (60/1 or 60000/1001). Dry run of the component flow
+  with a simulated device.
+
 ## Hardware test (maintainer)
 
-The suite runs from the `tests` branch (not `tools`):
+Component (the PS3 with its component cable; the suite asks which modes it
+can output and runs each) and HDMI (the laptop; RGB) deep tests:
 
 ```sh
 cd ~ && git -C elgato-gchd fetch origin
 mkdir -p gchd-tests && git -C elgato-gchd archive origin/tests | tar -x -C gchd-tests
-bash gchd-tests/gchd-test composite deep
-bash gchd-tests/gchd-test composite fast
+bash gchd-tests/gchd-test --repo ~/elgato-gchd --branch dev component deep
+bash gchd-tests/gchd-test hdmi deep
 ```
 
-Install `dev` (0.5.17) first (`./install-driver.sh --core --yes`, or
-the suite's `--repo ~/elgato-gchd --branch dev`). The deep test takes
-about 20 to 30 minutes; it asks which modes your composite source has. Have a steady
-sound ready for the audio case (or answer no). The fast test then runs on
-the driver as installed. Paste both summaries (and the logs of failures)
-into the comments, and anything that was unclear or awkward to do.
+Each takes a while (every mode the source has, with a window to set it).
+Paste the summaries (and anything awkward); the logs and `kernel.log`
+are in `~/gchd-test-logs/`.
 
 ## Maintainer comments
 
