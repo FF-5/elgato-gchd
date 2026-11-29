@@ -25,7 +25,7 @@ on the `traces` branch.
 
 ## Current state
 
-- `dev` (0.5.19): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
+- `dev` (0.5.24): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
   fresh start, mode changes while capturing (NTSC ~1.5 s with encoder
   restart, PAL ~0.5 s decoder-only), 60 ↔ 50 Hz changes while capturing
   (console reset, power cycle, console swap; ~1-5 s, `docs/composite.md
@@ -132,6 +132,13 @@ In this order, each its own task and branch:
       0xffff) is reset on the USB bus, as a replug, at most once a minute
       (0.5.17, 2026-11-28). The reset path not yet seen on hardware; the
       cause of the one lockup (after many captures, T-102 run) unknown.
+- [x] **T-108 (S)** Component fixes from the T-102 component deep run:
+      the bitrate control's range after `VIDIOC_S_DV_TIMINGS`
+      (v4l2-compliance); signal lost while capturing detected by the
+      signal flags `0x9C:2B/2A` (as the Windows software, recording of
+      the green cable pulled), stop, no-signal input status (OBS black),
+      start again when the source is back; the detection requires the
+      flags (0.5.24, 2026-11-29).
 - [x] **T-106 (M)** The device stays initialized between captures as in
       the Windows software (stream stopped, encoder loaded); the full
       shutdown only when the driver releases an attached device

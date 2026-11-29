@@ -1666,12 +1666,23 @@ static void gchd_mode_workfn(struct work_struct *work)
     */
    r = d->input == 0 ? gchd_hdmi_mode_changed(d) :
                        gchd_component_mode_changed(d);
+   /*
+    * Another mode or no signal on two polls: stop, and the detection
+    * configures the source again when there is one (as the Windows
+    * software: it stops when the signal flags go, starts when they are
+    * back). The input reports no signal meanwhile (V4L2_IN_ST_NO_SIGNAL:
+    * the OBS source shows a black picture).
+    */
    if (r > 0 && ++d->comp_mode_mismatch >= 2) {
     d->comp_mode_mismatch = 0;
     gchd_mark(d, "source mode-change");
-    gchd_dbg(&d->intf->dev,
-             "%s source mode changed while capturing; detecting again\n",
-             d->input == 0 ? "HDMI" : "component");
+    if (r == 2)
+     dev_info(&d->intf->dev, "input %u: signal lost; detecting again\n",
+              d->input);
+    else
+     gchd_dbg(&d->intf->dev,
+              "%s source mode changed while capturing; detecting again\n",
+              d->input == 0 ? "HDMI" : "component");
     WRITE_ONCE(d->signal_present, false);
     WRITE_ONCE(d->detect_requested, true);
     schedule_delayed_work(&d->detect_work, 0);
@@ -2365,6 +2376,8 @@ static int gchd_s_dv_timings(struct file *f, void *p, struct v4l2_dv_timings *t)
  d->input_configured = false;
  d->width = m->width;
  d->height = m->height;
+ /* The bitrate control's range and value of the new output mode. */
+ gchd_bitrate_range(d);
  *t = gchd_dv_presets[i];
  return 0;
 }

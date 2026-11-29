@@ -1,96 +1,107 @@
-# TASK T-107 — The device hangs at a stream stop
+# TASK T-108 — Component: compliance, signal lost while capturing
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** parked (maintainer 2026-11-29); diagnostics merged into `dev` as 0.5.19
-- **Type:** driver (stage 5)
-- **Branch:** `feat/stop-diag` (from `dev` 0.5.18)
-- **TODO items:** T-107
+- **Status:** done (2026-11-29), merged into `dev` as 0.5.24
+- **From:** T-102 component deep run (suite 0.4.1, 2026-11-29): 92 PASS,
+  3 FAIL (Allow 50/60 fps: a test error, fixed in suite 0.4.2; the two
+  below). T-102 continues on `feat/test-suite` once this is merged.
+- **T-107** (stop hang): parked, see TODO "Later" (its TASK.md is in the
+  history of `feat/stop-diag`).
 
 ## Why
 
-Three times in the suite's deep runs (2026-11-28) the device stopped
-answering when a stream was stopped, each time with a PAL source:
-
-1. composite 576i, after the CBR capture: the shutdown after the last
-   close failed at IDLE (-5, state 0xffff) (driver 0.5.16);
-2. composite 576i, audio gain case: the same (0.5.17);
-3. S-video 576i (0.5.18, the device kept running, T-106): the stream stop
-   itself (STATE_CHANGE NULL) never completed (-110) when the viewer
-   closed, 34 s after a 288p -> 576i change during which the decoder had
-   no lock for 30 s ("signal lost" 10785 s, reconfigured 10815 s).
-
-Each time the device's processor was left in state 0x1f afterwards: the
-USB reset (T-104) re-registers it but it cannot be started; only a
-replug (power cycle) recovers it. 60 plain captures in a row with the
-same PAL source passed (T-106), so plain stops are not enough to cause
-it. The maintainer has not used the device much with PAL under Windows
-(no comparison).
+- v4l2-compliance on component: two G/S_CTRL failures (bitrate value
+  outside its range).
+- The green component cable pulled while capturing: nothing detected,
+  the stream went on with the last picture frozen. Maintainer: the
+  picture should be black while the cable is out.
 
 ## Goal
 
-1. Find the condition that makes a stop hang (reproduce it).
-2. Avoid it, or recover from it without a replug if the device allows it.
+1. v4l2-compliance on component: 0 failures.
+2. A cable pulled while capturing (component): "input N: signal lost"
+   logged, the input reporting no signal while it is out, a black
+   picture in OBS (a plain viewer keeps its last picture: no data
+   comes), the picture back by itself ("signal detected") when it is
+   put back, at 60 and 50 Hz.
 
 ## Done so far
 
-- The stop's state-change wait logs where it ended on a timeout
-  (`stream state change A -> B not completed: state=.. completion=..`).
-  Build without warnings.
+- 0.5.20: the bitrate control's range after `VIDIOC_S_DV_TIMINGS` (the
+  compliance failures); the HD poll's "no signal" logged as "signal
+  lost"; the polled values logged (debug).
+- 0.5.21: no signal recognized by the field rate (`0x9C:66/65`); black
+  picture by the colour conversion while it is gone, the capture going
+  on; the picture settings back with the same mode.
+- 0.5.22: the black colour conversion removed (no effect, see run 2);
+  detection, log lines and `V4L2_CID_DV_RX_POWER_PRESENT` 0 kept.
+- 0.5.23 (from R18): no signal from the signal flags `0x9C:2B/2A` (not
+  F8/FA) as the Windows software; then stop and detect again (start when
+  the source is back), the input reporting no signal meanwhile, so the
+  OBS source shows its black picture.
+- 0.5.24: the detection accepts a component source only with 2B/2A at
+  F8/FA and a field rate in 66/65 (it took the held timing value for a
+  source and started with the cable out, run 3).
 
 ## Findings
 
-- Parked (maintainer, 2026-11-29): not reproducible in about 430 stops
-  over three targeted runs (plain, without signal, mode changes, random
-  settings, a 90-minute soak); the fourth run (TV system change while
-  capturing) not run. To be looked at again if it recurs, after the work
-  before the master merge. The diagnostics (the state a stream state
-  change stopped at) are merged; the suite's `kernel.log` keeps the whole
-  kernel log of a run. If it recurs: that file and the suite's log, and
-  the minutes since the start of the run.
+- T-108 run 1 (0.5.20, 2026-11-29): compliance 0 failures (PASS). The
+  three pulls (green at 720p60, all three cables at 720p60, green at
+  576p): no "signal lost", the last picture frozen (FAIL), the picture
+  back by itself (PASS). The polled values: `0x9C:68/67` kept the last
+  mode's value the whole time (BF58, A6B7); `0x9C:66/65` read B4A8 or
+  B459 exactly while the cable was out, BA95 (720p) / BB75 (576p) with
+  the signal. In the component deep run's detections 66/65 is BA95 in
+  every 60 Hz mode (480i ... 1080p) and BB75 in every 50 Hz mode: the
+  field rate, as on HDMI. The driver only took AD4D (the value during
+  the detection) as no signal. Data flowed all the time (the front end
+  keeps sending the last picture).
 
-- T-107 third run (bd08914): no hang in a 90-minute soak, 200 rounds with
-  random settings, 20 of them 3-minute captures. Session length is not
-  the cause; about 430 stops without a hang so far. Not yet tested alone:
-  the TV system change while capturing (NTSC source swapped for the PAL
-  one) that starts the PAL half of every deep run. Fourth run: three
-  cycles of NTSC -> PAL while capturing, 40 PAL rounds, PAL -> NTSC.
+- T-108 run 2 (0.5.21, 2026-11-29): compliance 0 failures; all three
+  pulls: "input 1: signal lost; black picture until it is back" 1.5 s
+  after the pull, "signal detected" at the first poll after the cable
+  was back (PASS). The picture stayed frozen the whole time (10 s at
+  720p60), only a brief black picture just before it came back (FAIL).
+  So the colour conversion acts on the new frames from the source only;
+  the device repeats its stored last picture after it, and the first
+  frames after the cable was back went through the black matrix until
+  the poll restored it. The black has to come from a later stage (the
+  device's own "no signal" output or the encoder): not in any recording.
+  The dmesg WARN lines were the runner flagging "signal lost" (expected
+  here; fixed in the test file).
 
-- T-107 second run (9054b8c): no hang in 150 automatic rounds with a PAL
-  source and random output size (also 480x360, the scaled output),
-  bitrate mode and value, stretch and picture settings, a third of them
-  changing the bitrate or saturation while capturing. With the first run
-  about 230 stops without a hang. The settings alone do not cause it.
-  Common to the three hangs: late in long deep runs (40-60 minutes of
-  use; the PAL half always comes second). Third run: a 90-minute soak
-  (rounds as before, every 10th a 3-minute capture, minutes logged).
+- R18 (maintainer, 2026-11-29, 720p60, green cable pulled three times):
+  the Windows preview shows the software's own "no signal" screen, never
+  the last picture. Windows polls `0x9C:2B/2A` (F8/FA with a source,
+  B2/B2 from the pull; F8/FA in every mode of every other component
+  recording), at the first B2 writes the back-end neutral block, stops
+  (STOP, NULL), and at F8/FA configures and starts again (about 1.6 s
+  later). `66/65` and `68/67` do not change in its poll. Analysis on
+  `traces` (component analysis, signal lost while capturing).
 
-- T-107 first run (83a3214): no hang. PAL: 30 plain captures, 5 stops
-  after 30 s without signal, 5 stops after 576i/288p changes; NTSC: 3 + 3
-  of those and 30 plain captures: every stop completed (about 80). None
-  of these conditions alone causes it. The three hangs came in the
-  suite's deep runs after cases this test did not use: output sizes
-  (480x360 and 640x480, the scaled output), bitrate mode and value
-  changes (also while capturing), stretch, picture settings (also while
-  capturing). Second run: 150 automatic rounds with random settings of
-  those, PAL.
+- T-108 run 3 (0.5.23, 2026-11-29): compliance PASS; at every pull the
+  poll read 2B/2A = B2/B2 and logged "signal lost; detecting again"
+  (PASS), the picture came back by itself (PASS); but the input never
+  reported no signal (FAIL) and OBS kept its last picture (FAIL). The
+  detection, run right after the stop, read 68/67 (the last mode's
+  value, held with the cable out) and 66/65 B490 ... B4BE, took it for
+  the old mode, configured and started with the cable out; that START
+  timed out after about 25 s (state-change timeout, -110, the dmesg
+  WARN lines) and the next one, with the cable back, worked. So the
+  device was never "without signal" for the input status or OBS.
+
+- T-108 run 4 (0.5.24, 2026-11-29): 15 PASS, 0 FAIL, 0 WARN.
+  Compliance 0 failures; green cable at 720p60, all three cables at
+  720p60, green cable at 576p: "signal lost" logged, the input reports
+  no signal while the cable is out, "signal detected" and the picture
+  back by itself; in OBS (576p) a black picture while the cable was out
+  and the picture back by itself. Acceptance criteria met.
 
 ## Hardware test (maintainer)
 
-Fourth run of `tools/tests/T-107.sh`: three cycles of an NTSC capture,
-the change to the PAL source while capturing (the window shows it), 40
-automatic PAL rounds with random settings (every 10th a 1-minute
-capture), and the change back to NTSC while capturing. About 10 minutes
-per cycle.
-
-```sh
-cd ~ && git -C elgato-gchd fetch origin
-git -C elgato-gchd show origin/tools:tools/gchd-test.sh > gchd-test.sh
-mkdir -p tests && git -C elgato-gchd show origin/tools:tools/tests/T-107.sh > tests/T-107.sh
-bash gchd-test.sh T-107 --branch feat/stop-diag
-```
-
-Needs an NTSC and a PAL source for composite (swapped three times each way).
+Done (run 4). The component and HDMI deep tests continue in T-102
+(`feat/test-suite`).
 
 ## Maintainer comments
 

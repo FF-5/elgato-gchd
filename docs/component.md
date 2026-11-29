@@ -40,8 +40,10 @@ The driver configuration is implemented in `gchd_configure_component_exact()`
 
 1. `0x94:41 = 37`, `0x94:4A = AF`, `0x94:4B = AF`; front-end setup;
    `0x9C:51 = ED`.
-2. Mode detection: the 16-bit value of `0x9C:68/67` is averaged over repeated
-   samples; `0x9C:66/65 ≈ AD4D` indicates no signal. Modes (±10):
+2. Mode detection: the signal flags `0x9C:2B/2A` must read `F8/FA` (`B2/B2`
+   without a source: `68/67` then keeps the last mode's value) and
+   `0x9C:66/65` a field rate (`BA95` 60 Hz, `BB75` 50 Hz; `AD4D` no
+   signal); the 16-bit value of `0x9C:68/67` gives the mode. Modes (±10):
 
    | `0x9C:68/67` | Mode | `v_format` |
    |---|---|---|
@@ -148,9 +150,26 @@ Source mode change while capturing: the Windows software reads the
 timing measurement (`0x9C:68/67`, `66/65`) about every 0.75 s; after a new
 value it stops (NULL, STOP, 4.3 s after the first new value in one
 recording) and configures the new mode. The driver reads the same
-registers every 0.75 s while capturing; another mode (or no signal) on two
-reads in a row stops the capture, and the detection configures the new
-mode (steps 2–7) and starts again. A loss of the stream for 0.5 s does the
+registers every 0.75 s while capturing; another mode on two reads in a
+row stops the capture, and the detection configures the new mode (steps
+2–7) and starts again.
+
+Signal lost while capturing (Observed): the Windows software reads
+`0x9C:2B`, `2A`, `68`–`65`, `2B`, `60` about every 0.4 s while capturing.
+`2B`/`2A` read `F8`/`FA` with a source in every mode and `B2`/`B2` with
+the cable out (also briefly at a source mode change); the front end keeps
+sending the last picture, `68/67` keeps the last mode's value. At the
+first `B2` it writes the back-end neutral values (as at a mode change),
+stops (STOP, then NULL), polls until `2B`/`2A` are `F8`/`FA` again (6 to
+12 s later in the recording) and configures and starts again; its
+preview shows its own "no signal" screen meanwhile. The driver reads
+`2B`/`2A` with the timing registers every 0.75 s: not `F8`/`FA` (or no
+field rate in `66/65`) on two reads in a row logs "input 1: signal lost;
+detecting again" and stops; the input reports `V4L2_IN_ST_NO_SIGNAL`
+(the OBS source then shows a black picture) until the detection finds
+the source and starts again ("signal detected: …"). A plain viewer of
+the device keeps its last picture while no data comes. The back-end
+neutral values are not written (see below). A loss of the stream for 0.5 s does the
 same.
 
 Not done by the driver: at a source mode change while capturing, the

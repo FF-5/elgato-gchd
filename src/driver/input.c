@@ -28,6 +28,13 @@ static bool gchd_hdmi_timing_valid(u32 value)
         (value >= 0xb0b5 && value <= 0xb0cd);
 }
 
+/* 0x9C:66/65, the field rate: 60, 50, 30 or 25 Hz. */
+static bool gchd_component_rate_valid(u32 value)
+{
+ return abs((int)value - 0xba95) < 10 || abs((int)value - 0xbb75) < 10 ||
+        abs((int)value - 0xa2f9) < 10 || abs((int)value - 0xa13c) < 10;
+}
+
 static bool gchd_component_timing_valid(u32 value)
 {
  return abs((int)value - 0xbbf4) < 10 ||
@@ -766,9 +773,9 @@ route:
 
 /*
  * Component while capturing: read the timing measurement once (the mode
- * worker calls this every 0.75 s). Returns 1 when it shows no
- * signal or another source mode than the configured one, 0 when it matches,
- * a negative error code when the read fails.
+ * worker calls this every 0.75 s). Returns 2 when it shows no signal, 1
+ * for another source mode than the configured one, 0 when it matches, a
+ * negative error code when the read fails.
  */
 int gchd_component_mode_changed(struct gchd *d)
 {
@@ -777,23 +784,45 @@ int gchd_component_mode_changed(struct gchd *d)
   { 0xa6b7, 576, false }, { 0x9ab9, 576, true }, { 0xa150, 480, false },
   { 0x9576, 480, true },
  };
- u8 hi, lo;
+ u8 hi, lo, s2b, s2a;
  u32 v6665, v6867;
  unsigned int i;
 
+ /*
+  * Signal flags (the Windows software's poll while capturing): 0x9C:2B/2A
+  * read F8/FA with a source in every mode, B2/B2 with the cable out (and
+  * briefly at a source mode change).
+  */
+ GCHD_FE_R(d, 0x2b, s2b);
+ GCHD_FE_R(d, 0x2a, s2a);
  GCHD_FE_R(d, 0x66, hi);
  GCHD_FE_R(d, 0x65, lo);
  v6665 = (u32)hi << 8 | lo;
  GCHD_FE_R(d, 0x68, hi);
  GCHD_FE_R(d, 0x67, lo);
  v6867 = (u32)hi << 8 | lo;
- if (!gchd_component_timing_valid(v6867) || abs((int)v6665 - 0xad4d) < 10)
-  return 1;
+ if (abs((int)v6665 - (int)d->poll_last[0]) >= 10 ||
+     abs((int)v6867 - (int)d->poll_last[1]) >= 10 ||
+     ((u32)s2b << 8 | s2a) != d->poll_last[2]) {
+  gchd_dbg(&d->intf->dev, "component poll: 2B=%02x 2A=%02x raw6665=0x%04x raw6867=0x%04x\n",
+           s2b, s2a, v6665, v6867);
+  d->poll_last[0] = v6665;
+  d->poll_last[1] = v6867;
+  d->poll_last[2] = (u32)s2b << 8 | s2a;
+ }
+ /*
+  * 0x9C:66/65 is the field rate (BA95 60 Hz, BB75 50 Hz, as on HDMI);
+  * with the cable out while capturing it reads about B4xx (AD4D during
+  * the detection) while 68/67 keeps the last mode.
+  */
+ if (s2b != 0xf8 || s2a != 0xfa || !gchd_component_rate_valid(v6665) ||
+     !gchd_component_timing_valid(v6867))
+  return 2;
  for (i = 0; i < ARRAY_SIZE(modes); ++i)
   if (abs((int)v6867 - modes[i].value) < 10)
    return modes[i].height != d->input_height ||
           modes[i].interlaced != d->input_interlaced;
- return 1;
+ return 2;
 }
 
 static bool gchd_hdmi_mode(struct gchd *d, u32 lines, u32 rate);
@@ -817,8 +846,14 @@ int gchd_probe_video_source(struct gchd *d)
   if (!gchd_hdmi_mode(d, value6463, value6665))
    return -ENOLINK;
  } else if (d->input == 1) {
-  u8 hi, lo;
+  u8 hi, lo, s2b, s2a;
   u32 value6867;
+  /*
+   * The signal flags first (as the Windows software's idle poll): the
+   * timing measurement keeps the last mode's value with the cable out.
+   */
+  GCHD_FE_R(d, 0x2b, s2b);
+  GCHD_FE_R(d, 0x2a, s2a);
   GCHD_FE_R(d, 0x66, hi);
   sum6665=(u32)hi<<8;
   GCHD_FE_R(d, 0x65, lo);
@@ -828,10 +863,10 @@ int gchd_probe_video_source(struct gchd *d)
   GCHD_FE_R(d, 0x67, lo);
   value6867|=lo;
   gchd_dbg(&d->intf->dev,
-           "gchd-diag detect component: raw6665=0x%04x raw6867=0x%04x\n",
-           (u16)sum6665, (u16)value6867);
-  if (!gchd_component_timing_valid(value6867) ||
-      abs((int)sum6665-0xad4d)<10)
+           "gchd-diag detect component: 2B=%02x 2A=%02x raw6665=0x%04x raw6867=0x%04x\n",
+           s2b, s2a, (u16)sum6665, (u16)value6867);
+  if (s2b != 0xf8 || s2a != 0xfa || !gchd_component_rate_valid(sum6665) ||
+      !gchd_component_timing_valid(value6867))
    return -ENOLINK;
   if (abs((int)value6867-0xbbf4)<10) {
    d->input_width=1920; d->input_height=1080; d->input_interlaced=false; d->input_fps_num=30;
@@ -1166,8 +1201,9 @@ static bool gchd_hdmi_mode(struct gchd *d, u32 lines, u32 rate)
 
 /*
  * HDMI while capturing: read the timing measurement once (mode worker).
- * Returns 1 when it shows no signal or another mode than the configured
- * one, 0 when it matches, a negative error code when the read fails.
+ * Returns 2 when it shows no signal, 1 for another mode than the
+ * configured one, 0 when it matches, a negative error code when the read
+ * fails.
  */
 int gchd_hdmi_mode_changed(struct gchd *d)
 {
@@ -1182,8 +1218,15 @@ int gchd_hdmi_mode_changed(struct gchd *d)
  GCHD_FE_R(d, 0x66, hi);
  GCHD_FE_R(d, 0x65, lo);
  rate = (u32)hi << 8 | lo;
+ if (abs((int)lines - (int)d->poll_last[0]) >= 10 ||
+     abs((int)rate - (int)d->poll_last[1]) >= 10) {
+  gchd_dbg(&d->intf->dev, "HDMI poll: lines6463=0x%04x rate6665=0x%04x\n",
+           lines, rate);
+  d->poll_last[0] = lines;
+  d->poll_last[1] = rate;
+ }
  if (!gchd_hdmi_classify(lines, rate, &m))
-  return 1;
+  return 2;
  return m.height != d->input_height || m.interlaced != d->input_interlaced ||
         m.fps != d->input_fps_num;
 }
