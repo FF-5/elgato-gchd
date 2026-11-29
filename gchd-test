@@ -37,17 +37,17 @@ SUITE_VERSION=$(cat "$HERE/VERSION" 2>/dev/null || echo unknown)
 # ------------------------------------------------------------ registry
 
 PARTS=()		# part names in menu order
-declare -A PART_TITLE PART_SETUP PART_ROUNDS PART_ROUND
+declare -A PART_TITLE PART_SETUP PART_ROUNDS PART_ROUND PART_EACH
 CASES=()		# "part|tag|title|function|scope"
 
-# part NAME TITLE SETUP [ROUNDS ROUND]: a part of the suite (an input or a
+# part NAME TITLE SETUP [ROUNDS ROUND [EACH]]: a part of the suite (an input or a
 # program). With ROUNDS (prints the rounds, e.g. the TV systems the tester
 # has) its cases run once per round, ROUND NAME NUMBER starting each round
 # (e.g. connecting that source); cases with the scope "once" only in the
 # last round.
 part() {
 	PARTS+=("$1"); PART_TITLE[$1]=$2; PART_SETUP[$1]=$3
-	PART_ROUNDS[$1]=${4:-}; PART_ROUND[$1]=${5:-}
+	PART_ROUNDS[$1]=${4:-}; PART_ROUND[$1]=${5:-}; PART_EACH[$1]=${6:-round}
 }
 # tcase PART fast|deep TITLE FUNCTION [once]: a case; fast cases run in
 # both tests.
@@ -59,8 +59,10 @@ tcase() { CASES+=("$1|$2|$3|$4|${5:-round}"); }
 . "$HERE/parts/composite.sh"
 # shellcheck source=parts/svideo.sh
 . "$HERE/parts/svideo.sh"
+# shellcheck source=parts/component.sh
+. "$HERE/parts/component.sh"
 # Parts still to come (shown in the menu).
-LATER="component, HDMI, settings window, text menu, OBS plugin, installer"
+LATER="HDMI, settings window, text menu, OBS plugin, installer"
 
 # ------------------------------------------------------------ running
 
@@ -108,7 +110,7 @@ list_cases() {
 			IFS='|' read -r p t title fn scope <<< "$c"
 			[ "$p" = "$name" ] || continue
 			if [ -n "${PART_ROUNDS[$name]}" ] && [ "$scope" != once ]; then
-				printf '  %-5s %s (each TV system)\n' "$t" "$title"
+				printf '  %-5s %s (each %s)\n' "$t" "$title" "${PART_EACH[$name]}"
 			else
 				printf '  %-5s %s\n' "$t" "$title"
 			fi

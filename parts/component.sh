@@ -1,0 +1,329 @@
+# SPDX-License-Identifier: GPL-2.0
+# shellcheck shell=bash
+# Component input (input 1). The cases run in rounds, one per source mode
+# the tester's source can output (480i, 576i, 480p, 576p, 720p, 1080i,
+# 1080p); the mode-independent ones once, in the last round.
+
+CMODE=		# the round's source mode
+CSRC=		# the source's mode as last asked for
+
+# The stream at the source size for a mode: "WIDTH HEIGHT RATE FIELD"
+# (RATE a pattern: 60 or 50 Hz sources).
+c_expect() {
+	case "$1" in
+	480i) echo "720 480 (60000/1001|30000/1001) tt" ;;
+	576i) echo "720 576 (50/1|25/1) tt" ;;
+	480p) echo "720 480 (60/1|60000/1001) progressive" ;;
+	576p) echo "720 576 (50/1) progressive" ;;
+	720p) echo "1280 720 (60/1|60000/1001|50/1) progressive" ;;
+	1080i) echo "1920 1080 (60000/1001|30000/1001|50/1|25/1) tt" ;;
+	1080p) echo "1920 1080 (30/1|30000/1001|25/1) progressive" ;;
+	esac
+}
+# Frame rate of the scaled outputs (640x480, 480x360, 1280x720).
+c_scaled_rate() { echo "(30/1|30000/1001|25/1)"; }
+# The scaled sizes a mode offers besides the source size.
+c_sizes_of() {
+	case "$1" in
+	1080i|1080p) echo "1280x720 640x480 480x360" ;;
+	*) echo "640x480 480x360" ;;
+	esac
+}
+
+# c_mode MODE: ask the tester to set the source to MODE, with a window.
+c_mode() {
+	[ "$CSRC" = "$1" ] && return 0
+	size 1920 1080
+	viewer_start "Elgato $ANAME"
+	prompt "A window 'Elgato $ANAME' shows the source. Set the source's component output to $1 and keep a bright, colourful picture on screen. If the picture freezes, close the window (it reopens). The window closes when you press Enter."
+	viewer_stop
+	CSRC=$1
+}
+
+c_defaults() {
+	local top
+	ctl brightness=0,contrast=0,saturation=0,hue=0,analog_audio_gain_db=0,allow_50_60_fps=1
+	size 1920 1080
+	top=$(ctl_range video_bitrate | awk '{ print $3 }')
+	[ -n "$top" ] && ctl "video_bitrate_mode=1,video_bitrate=$top"
+	return 0
+}
+
+component_setup() {
+	local m k
+	AIN=1; ANAME=Component
+	input 1
+	for m in 480i 576i 480p 576p 720p 1080i 1080p; do
+		k=c$m
+		unset "HAVE[$k]"
+		have "$k" "Can your component source output $m?"
+	done
+	if [ "$MODE" = deep ]; then
+		have tone "Can you play a steady sound (a constant tone, e.g. from a phone with a 3.5 mm to RCA cable) into the red/white audio input for the audio level test?"
+	fi
+	CMODE=; CSRC=
+	c_defaults
+}
+
+c_rounds() {
+	local m r=
+	for m in 480i 576i 480p 576p 720p 1080i 1080p; do
+		[ "${HAVE[c$m]:-0}" = 1 ] && r="$r $m"
+	done
+	echo "$r"
+}
+c_round() {
+	CMODE=$1
+	c_defaults
+	c_mode "$1"
+}
+needs_cmode() { [ -n "$CMODE" ] || { result SKIP "no component source mode"; return 1; }; }
+
+# ------------------------------------------------------------ per mode
+
+c_capture() {
+	local h i
+	needs_cmode || return
+	c_mode $CMODE
+	size 1920 1080
+	# shellcheck disable=SC2046
+	capture 8 $(c_expect $CMODE)
+	h=${CMODE%[ip]}; [ "$CMODE" = 720p ] && h=720
+	i=0; case $CMODE in *i) i=1 ;; esac
+	if [ $i = 1 ]; then
+		expect "DV timings: $h lines, interlaced" "Active height: $h.*[Ii]nterlaced" sh -c "v4l2-ctl -d $DEV --get-dv-timings | tr '\n' ' '"
+	else
+		expect "DV timings: $h lines, progressive" "Active height: $h.*[Pp]rogressive" sh -c "v4l2-ctl -d $DEV --get-dv-timings | tr '\n' ' '"
+	fi
+}
+
+c_sizes() {
+	local s w h
+	needs_cmode || return
+	c_mode $CMODE
+	for s in $(c_sizes_of $CMODE); do
+		expect "$s offered" "Discrete $s" v4l2-ctl -d "$DEV" --list-framesizes MPEG
+		w=${s%x*}; h=${s#*x}
+		size "$w" "$h"
+		capture 8 "$w" "$h" "$(c_scaled_rate)" progressive
+	done
+	size 1920 1080
+}
+
+# Allow 50/60 fps: 720p at 60 (50) on, at 30 (25) off; 480p/576p keep
+# their rate (a longer GOP off).
+c_allow() {
+	needs_cmode || return
+	case $CMODE in 720p|480p|576p) ;; *) result SKIP "Allow 50/60 fps: not for $CMODE"; return ;; esac
+	c_mode $CMODE
+	size 1920 1080
+	ctl allow_50_60_fps=0
+	if [ $CMODE = 720p ]; then
+		capture 8 1280 720 "(30/1|30000/1001|25/1)" progressive
+	else
+		# shellcheck disable=SC2046
+		capture 8 $(c_expect $CMODE)
+	fi
+	ctl allow_50_60_fps=1
+	# shellcheck disable=SC2046
+	capture 8 $(c_expect $CMODE)
+}
+
+c_bitrate_cbr() {
+	local top
+	needs_cmode || return
+	c_mode $CMODE
+	size 1920 1080
+	top=$(ctl_range video_bitrate | awk '{ print $3 }')
+	ctl "video_bitrate_mode=1,video_bitrate=$top"
+	capture 12
+	check "CBR $((top / 1000)) kbit/s measured" "$CAP_KBPS >= 0.75 * $top / 1000 && $CAP_KBPS <= 1.3 * $top / 1000" "$CAP_KBPS kbit/s"
+}
+
+# ------------------------------------------------------------ once
+
+c_picture() {
+	local y0 s0 h0 h1 sp0 sp
+	needs_cmode || return
+	c_mode $CMODE
+	size 1920 1080
+	pic_base
+	[ "$PIC_OK" = 1 ] || return
+	y0=$Y0; s0=$S0; h0=$(pstat 3 "$P0")
+	sp0=$(awk -v a="$(pstat 4 "$P0")" -v b="$(pstat 5 "$P0")" 'BEGIN { print b - a }')
+	pic brightness=100
+	check "brightness +100: brighter" "$(pstat 1 "$PS") > $y0 + 10" "Y $y0 -> $(pstat 1 "$PS")"
+	pic brightness=-100
+	check "brightness -100: darker" "$(pstat 1 "$PS") < $y0 - 10" "Y $y0 -> $(pstat 1 "$PS")"
+	pic brightness=0,saturation=-100
+	check "saturation -100: no colour" "$(pstat 2 "$PS") < 3 || $(pstat 2 "$PS") < 0.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
+	[ "$MODE" = deep ] || { ctl saturation=0; return; }
+	pic saturation=100
+	check "saturation +100: more colour" "$(pstat 2 "$PS") > 1.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
+	pic saturation=0,contrast=100
+	sp=$(awk -v a="$(pstat 4 "$PS")" -v b="$(pstat 5 "$PS")" 'BEGIN { print b - a }')
+	check "contrast +100: wider luma spread" "$sp > 1.15 * $sp0" "spread $sp0 -> $sp"
+	pic contrast=-100
+	sp=$(awk -v a="$(pstat 4 "$PS")" -v b="$(pstat 5 "$PS")" 'BEGIN { print b - a }')
+	check "contrast -100: narrower luma spread" "$sp < 0.85 * $sp0" "spread $sp0 -> $sp"
+	expect "hue control active" "^ *hue " sh -c "v4l2-ctl -d $DEV -l | grep -E '^ *hue ' | grep -v inactive"
+	pic contrast=0,hue=90; h1=$(pstat 3 "$PS")
+	check "hue +90: colours shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
+	pic hue=-90; h1=$(pstat 3 "$PS")
+	check "hue -90: colours shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
+	ctl hue=0
+	kmark
+	capture 10 "during=4:v4l2-ctl -d $DEV -c saturation=-100"
+	expect "no encoder restart for a picture change" "^0$" kcount "encoder restart"
+	ctl saturation=0
+}
+
+c_bitrate_more() {
+	local r min max top prev cbr
+	needs_cmode || return
+	c_mode $CMODE
+	size 1920 1080
+	r=$(ctl_range video_bitrate); min=${r%% *}; max=$(echo "$r" | awk '{ print $2 }'); top=${r##* }
+	ctl "video_bitrate_mode=1,video_bitrate=$top"
+	capture 10; cbr=$CAP_KBPS
+	ctl "video_bitrate_mode=0,video_bitrate=$min"
+	capture 10
+	check "VBR at the lowest: lower than CBR at the highest" "$CAP_KBPS < 0.8 * $cbr" "VBR $CAP_KBPS, CBR $cbr kbit/s"
+	ctl "video_bitrate_mode=1,video_bitrate=$top"
+	prev=$(v video_bitrate)
+	v4l2-ctl -d "$DEV" -c "video_bitrate=$((max + 5000000))" >/dev/null 2>&1
+	expect "above the highest: refused or limited" "^($prev|$max)$" v video_bitrate
+	v4l2-ctl -d "$DEV" -c "video_bitrate=1000" >/dev/null 2>&1
+	expect "below the lowest: refused or limited" "^($prev|$min)$" v video_bitrate
+	# The source size and 480x360 keep their own bitrates.
+	size 480 360
+	ctl "video_bitrate_mode=0,video_bitrate=8000000"
+	size 1920 1080
+	ctl "video_bitrate_mode=1,video_bitrate=$((top - 1000000))"
+	size 480 360
+	expect "480x360 kept its bitrate" "^8000000$" v video_bitrate
+	size 1920 1080
+	expect "source size kept its bitrate" "^$((top - 1000000))$" v video_bitrate
+	ctl "video_bitrate=$top"
+	kmark
+	capture 14 "during=5:v4l2-ctl -d $DEV -c video_bitrate=$((top - 2000000))"
+	expect "bitrate changed while capturing" "^$((top - 2000000))$" v video_bitrate
+	expect "encoder restarted for it" "encoder restart" kmsg
+	ctl "video_bitrate=$top"
+}
+
+# The source changes its mode while capturing (e.g. the console's video
+# output setting): the driver follows it.
+c_mode_change() {
+	local other m
+	needs_cmode || return
+	other=
+	for m in $(c_rounds); do [ "$m" != "$CMODE" ] && other=$m; done
+	[ -n "$other" ] || { result SKIP "only one source mode"; return; }
+	c_mode $CMODE
+	size 1920 1080
+	kmark
+	viewer_start "Elgato $ANAME"
+	prompt "A window 'Elgato $ANAME' shows the source in $CMODE. Change the source's output to $other while it shows, and wait until the picture is back in $other (close the window if it freezes; it reopens)."
+	sleep 3
+	expect "change to $other followed" "source mode changed while capturing|signal detected: input=1" kmsg
+	viewer_stop
+	CSRC=$other
+	# shellcheck disable=SC2046
+	capture 8 $(c_expect $other)
+	c_mode $CMODE
+}
+
+c_audio() {
+	local l0 l g
+	needs_cmode || return
+	needs tone || return
+	c_mode $CMODE
+	prompt "Start the steady sound now (medium volume) into the red/white audio input and leave it on until asked."
+	ctl analog_audio_gain_db=0; capture 8 >/dev/null; l0=$(level "$CAP")
+	for g in -6 -12 6 12; do
+		ctl analog_audio_gain_db=$g; capture 8 >/dev/null; l=$(level "$CAP")
+		if [ $g = 12 ]; then
+			check "gain +12 dB measured (10-14; less if the sound clips)" "$l - $l0 >= 8 && $l - $l0 <= 14" "$l0 -> $l dB"
+		else
+			check "gain $g dB measured" "$l - $l0 >= $g - 2 && $l - $l0 <= $g + 2" "$l0 -> $l dB"
+		fi
+	done
+	ctl analog_audio_gain_db=0
+	prompt "Stop the steady sound."
+}
+
+c_h264() {
+	needs_cmode || return
+	c_mode $CMODE
+	size 1920 1080 H264
+	capture 6 noaudio
+	expect "H.264 format" "^h264$" ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$CAP"
+	size 1920 1080 MPEG
+}
+
+c_reopen() {
+	needs_cmode || return
+	c_mode $CMODE
+	capture 4 >/dev/null && result PASS "first capture"
+	capture 4 >/dev/null && result PASS "second capture right after"
+	sleep 1
+	capture 4 >/dev/null && result PASS "third capture"
+}
+
+c_signal() {
+	needs_cmode || return
+	c_mode $CMODE
+	kmark
+	viewer_start "Elgato $ANAME"
+	prompt "A window 'Elgato $ANAME' shows the source. Pull the green (Y) component cable, wait 5 s, put it back, and wait until the picture is back."
+	sleep 3
+	expect "signal lost logged" "signal lost" kmsg
+	expect "source found again" "signal detected: input=1|source mode changed" kmsg
+	viewer_stop
+	confirm "The picture came back by itself after the cable was put back?"
+}
+
+c_unplug() {
+	needs_cmode || return
+	c_mode $CMODE
+	kmark
+	viewer_start "Elgato $ANAME"
+	prompt "A window 'Elgato $ANAME' shows the source. Unplug the Elgato's USB cable from the computer, wait 5 s, plug it in again."
+	viewer_stop
+	if wait_dev 20; then result PASS "device back after the replug"; else result FAIL "device not back"; return; fi
+	expect "input kept after the replug" "^1$" cur_input
+	capture 6 >/dev/null && result PASS "capture after the replug"
+}
+
+c_state() { echo "input=$(cur_input) allow=$(v allow_50_60_fps) $(v brightness) $(v saturation) $(v analog_audio_gain_db)"; }
+c_persist() {
+	needs_cmode || return
+	ctl allow_50_60_fps=0,brightness=20,saturation=-30,analog_audio_gain_db=-3
+	prompt "Unplug the Elgato's USB cable, wait 3 s, plug it in again."
+	wait_dev 20 || { result FAIL "device not back"; return; }
+	expect "kept after a replug" "input=1 allow=0 20 -30 -3" c_state
+	if sudo modprobe -r elgato_gchd 2>>"$LOG" && sudo modprobe elgato_gchd && wait_dev 20; then
+		sleep 2
+		expect "kept after the driver was loaded again" "input=1 allow=0 20 -30 -3" c_state
+	else
+		result FAIL "the driver could not be loaded again (in use?)"
+	fi
+	c_defaults
+}
+
+part component "Component" component_setup c_rounds c_round "source mode"
+tcase component fast "capture at the source size, DV timings" c_capture
+tcase component fast "output sizes" c_sizes
+tcase component deep "Allow 50/60 fps" c_allow
+tcase component fast "bitrate: CBR measured" c_bitrate_cbr
+tcase component fast "picture settings measured" c_picture once
+tcase component deep "bitrate: VBR, limits, per output size, change while capturing" c_bitrate_more once
+tcase component deep "source mode change while capturing" c_mode_change once
+tcase component deep "audio gain measured" c_audio once
+tcase component fast "H.264 format" c_h264 once
+tcase component deep "close and reopen" c_reopen once
+tcase component deep "signal lost and back while capturing" c_signal once
+tcase component deep "USB unplugged while capturing" c_unplug once
+tcase component deep "settings kept after a replug and a driver reload" c_persist once
+tcase component fast "v4l2-compliance" a_compliance once

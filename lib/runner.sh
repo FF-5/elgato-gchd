@@ -283,6 +283,7 @@ grab() {
 }
 
 # capture SECONDS [WIDTH HEIGHT RATE FIELD] [noaudio] [during=S:COMMAND]
+# (RATE: an extended regular expression, e.g. "(60/1|60000/1001)")
 # Captures into CAP (file), checks data, audio, decoding, and with the
 # numbers the stream (FIELD: tt, progressive, or - for any); CAP_KBPS is
 # the measured bitrate.
@@ -339,9 +340,10 @@ capture() {
 	fi
 	if [ ${#args[@]} -ge 4 ]; then
 		local ok=1
+		# The frame rate may be a pattern, e.g. (60/1|60000/1001).
 		echo "$info" | grep -q "width=${args[0]} " || ok=0
 		echo "$info" | grep -q "height=${args[1]} " || ok=0
-		echo "$info" | grep -q "r_frame_rate=${args[2]} " || ok=0
+		echo "$info" | grep -qE "r_frame_rate=${args[2]} " || ok=0
 		[ "${args[3]}" = - ] || echo "$info" | grep -q "field_order=${args[3]}" || ok=0
 		if [ $ok = 1 ]; then
 			result PASS "stream ${args[0]}x${args[1]} ${args[2]} ${args[3]}"
