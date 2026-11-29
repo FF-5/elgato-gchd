@@ -139,3 +139,6 @@ output is in the history of `TASK.md` on the feature branch named in the row.
 | 2026-11-28 | `feat/stop-diag` 83a3214 (gchd-test.sh T-107) | Stop hang, condition by condition | No hang in about 80 stops (PAL/NTSC: plain, 30 s without signal, mode changes). |
 | 2026-11-29 | `feat/stop-diag` 9054b8c (gchd-test.sh T-107, second run) | Stop hang, random settings | No hang in 150 rounds (PAL, random sizes/bitrates/stretch/picture, changes while capturing). |
 | 2026-11-29 | `feat/stop-diag` bd08914 (gchd-test.sh T-107, third run) | Stop hang, 90-minute soak | No hang in 200 rounds over 90 minutes (20 captures of 3 minutes). |
+| 2026-11-29 | `dev` 9851436 0.5.19 (suite 0.4, composite deep) | Composite deep | 71 PASS, 0 FAIL (NTSC 480i/240p, PAL 576i/288p, TV system change while capturing). |
+| 2026-11-29 | `dev` 9851436 0.5.19 (suite 0.4, svideo deep) | S-video deep | 71 PASS, 0 FAIL. |
+| 2026-11-29 | `dev` 9851436 0.5.19 (suite 0.4, component deep) | Component deep | Stopped by the maintainer after 480i (7 PASS, 1 SKIP): the suite alternated NTSC and PAL modes; reordered in suite 0.4.1. |
