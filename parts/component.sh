@@ -63,7 +63,7 @@ c_mode() {
 	CSWAP=0
 	size 1920 1080
 	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. $what Keep a bright, colourful picture on screen. If the picture freezes, close the window (it reopens). The window closes when you press Enter."
+	prompt "A window 'Elgato $ANAME' shows the source. $what Keep a bright, colorful picture on screen. If the picture freezes, close the window (it reopens). The window closes when you press Enter."
 	viewer_stop
 	CSRC=$1
 }
@@ -226,10 +226,10 @@ c_picture() {
 	pic brightness=-100
 	check "brightness -100: darker" "$(pstat 1 "$PS") < $y0 - 10" "Y $y0 -> $(pstat 1 "$PS")"
 	pic brightness=0,saturation=-100
-	check "saturation -100: no colour" "$(pstat 2 "$PS") < 3 || $(pstat 2 "$PS") < 0.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
+	check "saturation -100: no color" "$(pstat 2 "$PS") < 3 || $(pstat 2 "$PS") < 0.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
 	[ "$MODE" = deep ] || { ctl saturation=0; return; }
 	pic saturation=100
-	check "saturation +100: more colour" "$(pstat 2 "$PS") > 1.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
+	check "saturation +100: more color" "$(pstat 2 "$PS") > 1.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
 	pic saturation=0,contrast=100
 	check_contrast_up "$P0" "$PS"
 	pic contrast=-100
@@ -237,9 +237,9 @@ c_picture() {
 	check "contrast -100: narrower luma spread" "$sp < 0.85 * $sp0" "spread $sp0 -> $sp"
 	expect "hue control active" "^ *hue " sh -c "v4l2-ctl -d $DEV -l | grep -E '^ *hue ' | grep -v inactive"
 	pic contrast=0,hue=90; h1=$(pstat 3 "$PS")
-	check "hue +90: colours shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
+	check "hue +90: colors shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
 	pic hue=-90; h1=$(pstat 3 "$PS")
-	check "hue -90: colours shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
+	check "hue -90: colors shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
 	ctl hue=0
 	kmark
 	capture 10 "during=4:v4l2-ctl -d $DEV -c saturation=-100"

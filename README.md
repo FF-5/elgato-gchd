@@ -35,7 +35,7 @@ kernel's messages are written to a file next to the log as they appear
   composite (yellow) cable and its audio (red/white); for S-video an
   S-video cable and the audio; for component a source with a component
   (green/blue/red) cable and its audio. For HDMI a source without copy
-  protection (HDCP), for example a computer's HDMI output; the colour
+  protection (HDCP), for example a computer's HDMI output; the color
   range case needs an RGB source (a computer). The suite asks which TV
   systems you have: a 60 Hz (NTSC) and a 50 Hz (PAL) source, often two
   devices. For composite and S-video it asks whether they output

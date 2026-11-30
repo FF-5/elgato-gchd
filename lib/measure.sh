@@ -10,10 +10,10 @@
 pic_stats() {
 	# Decoded from the start (seeking into the stream loses the reference
 	# pictures), the first 2.5 seconds dropped by the filter. The hue is
-	# the direction of the average colour (atan2 of the average V and U
+	# the direction of the average color (atan2 of the average V and U
 	# around 128): a hue rotation turns it by the rotation, also in a
-	# picture with little colour (the average of each pixel's hue does
-	# not: nearly grey pixels have random hues).
+	# picture with little color (the average of each pixel's hue does
+	# not: nearly gray pixels have random hues).
 	ffmpeg -v error -i "$1" -an -vf "trim=start=2.5,signalstats,metadata=print:file=-" \
 		-f null - 2>/dev/null |
 	awk -F= '

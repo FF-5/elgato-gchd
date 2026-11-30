@@ -25,7 +25,7 @@ a_rate() { case "$BASE" in 480i) echo 30000/1001 ;; *) echo 25/1 ;; esac; }
 source_mode() {
 	[ "$SRC" = "$1" ] && return 0
 	viewer_start "Elgato $ANAME"
-	prompt "A window 'Elgato $ANAME' shows the source. Set the source to $1, then keep a bright, colourful picture on screen (e.g. a game's title screen; not a dark menu). The window closes when you press Enter."
+	prompt "A window 'Elgato $ANAME' shows the source. Set the source to $1, then keep a bright, colorful picture on screen (e.g. a game's title screen; not a dark menu). The window closes when you press Enter."
 	viewer_stop
 	SRC=$1
 }
@@ -93,7 +93,7 @@ a_round() {
 		local sys=NTSC
 		[ "$1" = 576i ] && sys=PAL
 		viewer_start "Elgato $ANAME"
-		prompt "Connect the $sys source to the Elgato's $ANAME input (video, and the red/white audio), switch it on and set it to $1; a window 'Elgato $ANAME' shows its picture. Keep a bright, colourful picture on screen (e.g. a game's title screen; not a dark menu). The window closes when you press Enter."
+		prompt "Connect the $sys source to the Elgato's $ANAME input (video, and the red/white audio), switch it on and set it to $1; a window 'Elgato $ANAME' shows its picture. Keep a bright, colorful picture on screen (e.g. a game's title screen; not a dark menu). The window closes when you press Enter."
 		viewer_stop
 		SRC=$1
 	fi
@@ -246,8 +246,8 @@ a_bitrate_more() {
 }
 
 # pic_base: the picture at the neutral settings into P0 (Y0, S0). A
-# picture too dark or without colour cannot show the settings' effects:
-# the tester is asked once for a brighter, more colourful screen; if it
+# picture too dark or without color cannot show the settings' effects:
+# the tester is asked once for a brighter, more colorful screen; if it
 # stays so, PIC_OK=0 and the checks that need it are SKIP (never PASS).
 P0=; Y0=; S0=; PIC_OK=0
 pic_base() {
@@ -255,7 +255,7 @@ pic_base() {
 	Y0=$(pstat 1 "$P0"); S0=$(pstat 2 "$P0")
 	if [ -n "$Y0" ] && awk "BEGIN { exit !($Y0 < 30 || $S0 < 5) }"; then
 		viewer_start "Elgato $ANAME"
-		prompt "The picture is too dark or has too little colour to measure (Y $Y0, saturation $S0). Show a bright, colourful screen (the window shows it); the window closes when you press Enter."
+		prompt "The picture is too dark or has too little color to measure (Y $Y0, saturation $S0). Show a bright, colorful screen (the window shows it); the window closes when you press Enter."
 		viewer_stop
 		pic brightness=0,contrast=0,saturation=0,hue=0; P0=$PS
 		Y0=$(pstat 1 "$P0"); S0=$(pstat 2 "$P0")
@@ -263,7 +263,7 @@ pic_base() {
 	PIC_OK=0
 	[ -n "$Y0" ] && awk "BEGIN { exit !($Y0 >= 30 && $S0 >= 5) }" && PIC_OK=1
 	[ -n "$Y0" ] || result FAIL "no picture to measure"
-	[ "$PIC_OK" = 1 ] || [ -z "$Y0" ] || result SKIP "picture too dark or colourless to measure (Y $Y0, saturation $S0)"
+	[ "$PIC_OK" = 1 ] || [ -z "$Y0" ] || result SKIP "picture too dark or colorless to measure (Y $Y0, saturation $S0)"
 }
 
 # pic SETTINGS: capture with the picture settings, stats into PS.
@@ -289,7 +289,7 @@ a_picture() {
 	pic brightness=-100
 	check "brightness -100: darker" "$(pstat 1 "$PS") < $y0 - 10" "Y $y0 -> $(pstat 1 "$PS")"
 	pic brightness=0,saturation=-100
-	check "saturation -100: no colour" "$(pstat 2 "$PS") < 3 || $(pstat 2 "$PS") < 0.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
+	check "saturation -100: no color" "$(pstat 2 "$PS") < 3 || $(pstat 2 "$PS") < 0.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
 	ctl saturation=0
 }
 
@@ -309,7 +309,7 @@ a_picture_more() {
 	sp=$(awk -v a="$(pstat 4 "$PS")" -v b="$(pstat 5 "$PS")" 'BEGIN { print b - a }')
 	check "contrast -100: narrower luma spread" "$sp < 0.85 * $sp0" "spread $sp0 -> $sp"
 	pic contrast=0,saturation=100
-	check "saturation +100: more colour" "$(pstat 2 "$PS") > 1.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
+	check "saturation +100: more color" "$(pstat 2 "$PS") > 1.2 * $s0" "saturation $s0 -> $(pstat 2 "$PS")"
 	ctl brightness=0,contrast=0,saturation=0,hue=0
 	# Changed while capturing: no encoder restart, applied.
 	kmark
@@ -323,9 +323,9 @@ a_picture_more() {
 }
 
 # Hue (each TV system). NTSC: +90 and -90 degrees shift the picture's
-# colours. PAL: the device's decoder has no hue (the Windows software's
+# colors. PAL: the device's decoder has no hue (the Windows software's
 # writes have no effect either, recording R17); the driver marks the
-# control inactive (maintainer 2026-11-28: grey it out).
+# control inactive (maintainer 2026-11-28: gray it out).
 a_hue() {
 	local h0 h1 h2
 	needs_base || return
@@ -343,8 +343,8 @@ a_hue() {
 	pic hue=90; h1=$(pstat 3 "$PS")
 	pic hue=-90; h2=$(pstat 3 "$PS")
 	ctl hue=0
-	check "hue +90: colours shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
-	check "hue -90: colours shifted" "$(hue_diff "$h0" "$h2") >= 10" "hue $h0 -> $h2"
+	check "hue +90: colors shifted" "$(hue_diff "$h0" "$h1") >= 10" "hue $h0 -> $h1"
+	check "hue -90: colors shifted" "$(hue_diff "$h0" "$h2") >= 10" "hue $h0 -> $h2"
 }
 
 a_audio() {

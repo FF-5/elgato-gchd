@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0
 # shellcheck shell=bash
 # HDMI input (input 0): the HD cases of component.sh in rounds per source
-# mode, the colour range of RGB sources; no analog audio gain (HDMI
+# mode, the color range of RGB sources; no analog audio gain (HDMI
 # carries its audio).
 
 hdmi_setup() {
@@ -13,7 +13,7 @@ hdmi_setup() {
 	hd_setup
 }
 
-# Colour range of an RGB source: Expanded stretches the levels (darker
+# Color range of an RGB source: Expanded stretches the levels (darker
 # blacks, brighter whites: a wider luma spread than Standard), applied
 # while capturing without an encoder restart.
 h_range() {
@@ -40,7 +40,7 @@ tcase hdmi fast "capture at the source size, DV timings" c_capture
 tcase hdmi fast "output sizes" c_sizes
 tcase hdmi deep "H.264 Level 3.1" c_level31
 tcase hdmi fast "bitrate: CBR measured" c_bitrate_cbr
-tcase hdmi deep "colour range (RGB source) measured" h_range once
+tcase hdmi deep "color range (RGB source) measured" h_range once
 tcase hdmi fast "picture settings measured" c_picture once
 tcase hdmi deep "bitrate: VBR, limits, per output size, change while capturing" c_bitrate_more once
 tcase hdmi deep "source mode change while capturing" c_mode_change once
