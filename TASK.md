@@ -392,26 +392,24 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   (`fix/bitrate-cur`): the stored value follows the bitrate in use.
   T-110 shows the failure with 0.6.0 and checks the fix.
 
+- T-110 (2026-11-30): the installed 0.6.0 failed compliance as
+  predicted after a load with the 1080i top bitrate remembered (the same
+  two G/S_CTRL bitrate failures); 0.6.1 passed after loads with the 1080i
+  and the 720p bitrates and without a reload (0 failures each). Merged
+  into `dev` (0.6.1). Component deep is complete.
+
 ## Hardware test (maintainer)
 
-T-110 (the PS3 on component; first with the installed 0.6.0, which is
-expected to fail once, then with the fix 0.6.1):
+HDMI deep (driver 0.6.1 on `dev`, suite 0.5.1; the laptop, RGB; it asks
+for a 60 Hz and a 50 Hz source and their modes):
 
 ```sh
 cd ~ && git -C elgato-gchd fetch origin
-git -C elgato-gchd show origin/tools:tools/gchd-test.sh > gchd-test.sh
-mkdir -p tests && git -C elgato-gchd show origin/tools:tools/tests/T-110.sh > tests/T-110.sh
-bash gchd-test.sh T-110 --branch fix/bitrate-cur
-```
-
-Then HDMI deep with the fix (component is done once T-110 passes):
-
-```sh
 rm -rf gchd-tests && mkdir -p gchd-tests && git -C elgato-gchd archive origin/tests | tar -x -C gchd-tests
-bash gchd-tests/gchd-test hdmi deep
+bash gchd-tests/gchd-test --repo ~/elgato-gchd --branch dev hdmi deep
 ```
 
-Paste the summaries.
+Paste the summary (and anything awkward).
 
 ## Maintainer comments
 
