@@ -99,7 +99,8 @@ hd_setup() {
 			have "c$m" "Can the $(c_sysname $sys) source output $m?"
 		done
 	done
-	if [ "$MODE" = deep ]; then
+	# The analog audio case is component's (HDMI carries its own sound).
+	if [ "$MODE" = deep ] && [ "$AIN" = 1 ]; then
 		have tone "Can you play a steady sound (a constant tone, e.g. from a phone with a 3.5 mm to RCA cable) into the red/white audio input for the audio level test?"
 	fi
 	CMODE=; CSRC=; CSWAP=0
