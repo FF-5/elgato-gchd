@@ -160,24 +160,28 @@ c_sizes() {
 # H.264 Level 3.1 (driver 0.6; "Allow 50/60 fps" in the Windows software,
 # the inverse): the encoding of progressive 480p/576p/720p sources. Off:
 # 720p up to 26.25 Mbit/s, H.264 level 4.0, 480p/576p level 3.0; on:
-# 720p up to 15 Mbit/s, level 3.1 for all three; the frame rate stays the
-# source's either way (the Windows software's recordings: 59.94). For
-# other sources the control is inactive.
+# 720p up to 15 Mbit/s, level 3.1 for all three. The frame rate stays the
+# source's, except HDMI 720p with level 3.1 on: half (the Windows
+# software's encoder timing for HDMI; on component the stream keeps 60,
+# a Windows recording: 59.94). Counted from the time stamps (neither
+# input sends repeated frames; a picture count would take the small
+# frames of a still computer desktop for repeats). For other sources the
+# control is inactive.
 c_level() { ffprobe -v error -select_streams v:0 -show_entries stream=level -of csv=p=0 "$CAP" | head -1; }
 c_l31_inactive() { v4l2-ctl -d "$DEV" -l | grep -E '^ *h_264_level_3_1 ' | grep -q 'flags=[^ ]*inactive' && echo inactive || echo active; }
-c_l31_one() {	# c_l31_one 0|1 TOP_KBIT LEVEL FULL
+c_l31_one() {	# c_l31_one 0|1 TOP_KBIT LEVEL FPS RATE_PATTERN
 	local f p top
 	ctl h_264_level_3_1=$1
 	top=$(ctl_range video_bitrate | awk '{ print $3 }')
 	check "level 3.1 $1: highest bitrate $2 kbit/s" "${top:-0} == $2 * 1000" "$((${top:-0} / 1000)) kbit/s"
 	ctl "video_bitrate_mode=1,video_bitrate=${top:-$(( $2 * 1000 ))}"
 	# shellcheck disable=SC2046
-	capture 10 $(c_expect $CMODE)
+	capture 10 $(c_expect $CMODE | awk -v r="$5" '{ print $1, $2, r, $4 }')
 	expect "level 3.1 $1: H.264 level $3" "^$3\$" c_level
 	check "level 3.1 $1: CBR $2 kbit/s measured" "$CAP_KBPS >= 0.75 * $2 && $CAP_KBPS <= 1.3 * $2" "$CAP_KBPS kbit/s"
 	read -r f p <<< "$(picture_rate "$CAP")"
 	log "frames/s ${f:-none}, pictures/s (not repeats) ${p:-none}"
-	check "level 3.1 $1: $4 pictures per second (the source's rate)" "${p:-0} >= $4 - 3 && ${p:-0} <= $4 + 2" "${f:-none} frames/s, ${p:-none} pictures/s"
+	check "level 3.1 $1: $4 frames per second" "${f:-0} >= $4 - 3 && ${f:-0} <= $4 + 2" "${f:-none} frames/s"
 }
 c_level31() {
 	local full
@@ -190,12 +194,18 @@ c_level31() {
 		return ;;
 	esac
 	expect "active for $CMODE" "^active$" c_l31_inactive
+	local rate half hrate on onrate
+	rate=$(c_expect $CMODE | awk '{ print $3 }')
 	full=60; [ "$(c_sys $CMODE)" = 50 ] && full=50
+	half=$((full / 2)); hrate=$(c_scaled_rate $CMODE)
 	case $CMODE in
-	720p*)	c_l31_one 1 15000 31 $full
-		c_l31_one 0 26250 40 $full ;;
-	*)	c_l31_one 1 15000 31 $full
-		c_l31_one 0 15000 30 $full ;;
+	720p*)	# HDMI: half the source rate with level 3.1.
+		on=$full; onrate=$rate
+		[ "$AIN" = 0 ] && { on=$half; onrate=$hrate; }
+		c_l31_one 1 15000 31 $on "$onrate"
+		c_l31_one 0 26250 40 $full "$rate" ;;
+	*)	c_l31_one 1 15000 31 $full "$rate"
+		c_l31_one 0 15000 30 $full "$rate" ;;
 	esac
 }
 
