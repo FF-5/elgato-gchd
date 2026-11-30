@@ -2843,6 +2843,22 @@ static s32 gchd_ctrl_bitrate_value(const struct gchd *d)
 }
 
 /*
+ * The bitrate control's current value, kept at the bitrate in use (control
+ * handler lock held). V4L2 never updates the current value of a volatile
+ * control (not on a set, not on a range change), but VIDIOC_S_CTRL returns
+ * it: without this, a set returned the value from when the driver was
+ * loaded, outside the range of some inputs.
+ */
+static void gchd_bitrate_cur(struct gchd *d)
+{
+ struct v4l2_ctrl *c = d->ctrl_bitrate;
+
+ if (c)
+  c->cur.val = clamp_t(s32, gchd_ctrl_bitrate_value(d), c->minimum,
+                       c->maximum);
+}
+
+/*
  * "H.264 Level 3.1" changes only progressive 480p/576p/720p sources of
  * HDMI/component; active there, and while no source is known there.
  */
@@ -2890,6 +2906,7 @@ static void gchd_bitrate_range_locked(struct gchd *d)
  WRITE_ONCE(d->ctrl_sync, true);
  __v4l2_ctrl_modify_range(d->ctrl_bitrate, lo, hi, 1000, def);
  WRITE_ONCE(d->ctrl_sync, false);
+ gchd_bitrate_cur(d);
 }
 
 void gchd_bitrate_range(struct gchd *d)
@@ -2937,6 +2954,7 @@ static int gchd_ctrl(struct v4l2_ctrl *c)
    gchd_rate_store(d);
    d->bitrate_mode = c->val;
    gchd_rate_load_bitrate(d);
+   gchd_bitrate_cur(d);
   }
   break;
  case V4L2_CID_GCHD_STRETCH:
@@ -2983,6 +3001,9 @@ static int gchd_ctrl(struct v4l2_ctrl *c)
   if (d->bitrate < 1)
    d->bitrate = 1;
   gchd_rate_store(d);
+  /* VIDIOC_S_CTRL returns the bitrate in use (the value set, or the top
+   * of the range when the value is outside the bitrate mode's part). */
+  gchd_bitrate_cur(d);
   break;
  default:
   return -EINVAL;
