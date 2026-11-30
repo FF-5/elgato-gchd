@@ -25,7 +25,7 @@ on the `traces` branch.
 
 ## Current state
 
-- `dev` (0.6.1): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
+- `dev` (0.6.2): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
   fresh start, mode changes while capturing (NTSC ~1.5 s with encoder
   restart, PAL ~0.5 s decoder-only), 60 ↔ 50 Hz changes while capturing
   (console reset, power cycle, console swap; ~1-5 s, `docs/composite.md
@@ -97,7 +97,7 @@ slider (T-050, 0.5.12), picture settings and analog audio gain (T-080,
 0.5.13), user profiles (T-091, 0.5.14), uninstall with the firmware (T-101,
 0.5.15), release logging (T-103, 0.5.16), reset of an unresponsive device (T-104,
 0.5.17), device kept running between captures and the analog fixes
-(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19), component compliance and signal lost while capturing (T-108, 0.5.24), bitrate range after a detection without capture (0.5.25), "H.264 Level 3.1" and help for every setting (T-109, 0.6.0), the bitrate control's value after a set (T-110, 0.6.1). Test results: `logs/hardware-test-log.md` on the `traces` branch.
+(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19), component compliance and signal lost while capturing (T-108, 0.5.24), bitrate range after a detection without capture (0.5.25), "H.264 Level 3.1" and help for every setting (T-109, 0.6.0), the bitrate control's value after a set (T-110, 0.6.1), HDMI 720p at level 3.1 at half the rate (T-111, 0.6.2). Test results: `logs/hardware-test-log.md` on the `traces` branch.
 
 ## Stage 4 — Picture and audio settings (after HDMI, before the release)
 
@@ -151,6 +151,10 @@ In this order, each its own task and branch:
       the driver's load); the stored value now follows the bitrate in use.
       Shown with 0.6.0 and fixed (0.6.1, 2026-11-30; T-110: 0.6.0 FAIL,
       0.6.1 PASS after loads with the 1080i and 720p bitrates and without).
+- [x] **T-111 (S)** HDMI: "H.264 Level 3.1" at 720p encodes at half the
+      source rate (the Windows software's encoder timing for HDMI;
+      component keeps the rate); reported as such, help and docs say so
+      (0.6.2, 2026-11-30; HDMI deep with the level 3.1 modes: 107 PASS).
 - [x] **T-106 (M)** The device stays initialized between captures as in
       the Windows software (stream stopped, encoder loaded); the full
       shutdown only when the driver releases an attached device
@@ -301,7 +305,7 @@ In this order, each its own task and branch:
       `feat/uninstall-firmware`, `feat/release-logging`, `feat/device-reset`,
       `feat/analog-fixes`, `feat/keep-running`, `feat/stop-diag`,
       `fix/component-signal`, `fix/compliance-allow`, `feat/level31`,
-      `fix/bitrate-cur`.
+      `fix/bitrate-cur`, `fix/hdmi-level31`.
 - [ ] HDMI 1080i: not testable (the PS3 fails HDCP on the device; no
       laptop offers 1080i); detection value and encoder values from the
       component 1080i and the older code (maintainer, 2026-11-27).

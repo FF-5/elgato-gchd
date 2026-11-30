@@ -458,7 +458,7 @@ static int gchd_transcoder_program(struct gchd *d, bool start)
  bool hdmi = d->input == 0;
  bool comp_sd = comp && src_height <= 576;
  bool comp_sd_p = comp_sd && !d->input_interlaced;
- bool comp_half = false;	/* half-rate timing (1080p: 25/30 frames/s; 720p level 3.1: signaled only) */
+ bool comp_half = false;	/* half-rate timing (1080p: 25/30 frames/s; 720p level 3.1: HDMI 30/25, component signaled only) */
  bool comp_fast = false;	/* progressive output at 50/60 frames/s */
  u32 comp_system_rate = 0;
  u8 comp_level = 0;

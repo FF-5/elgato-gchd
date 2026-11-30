@@ -145,9 +145,10 @@ static u8 gchd_hd_out_for(u32 width, u32 height)
 /*
  * HDMI/component: encoded frame rate of an output: the source rate;
  * progressive 1080 at 50/60 at half of it; scaled outputs 30 (25 from
- * 50 Hz sources). 720p with "H.264 Level 3.1" keeps the source rate (its
- * stream signals 60000/1001 per two ticks but carries every picture: a
- * recording of the Windows software is 59.94 frames per second too).
+ * 50 Hz sources). 720p with "H.264 Level 3.1": HDMI at half the source
+ * rate (the encoder's timing 60/1 or 50/1 on both streams, as for the
+ * scaled outputs); component at the source rate (only its second stream
+ * signals 60000/1001; the stream carries every picture).
  */
 static void gchd_hd_fps(const struct gchd *d, u8 out, u32 *num, u32 *den)
 {
@@ -158,7 +159,8 @@ static void gchd_hd_fps(const struct gchd *d, u8 out, u32 *num, u32 *den)
  *den = 1;
  if (out == GCHD_OUT_STANDARD) {
   *num = sf;
-  if (!gchd_hd_src_interlaced(d) && sf >= 50 && h == 1080)
+  if (!gchd_hd_src_interlaced(d) && sf >= 50 &&
+      (h == 1080 || (h == 720 && d->level31 && d->input == 0)))
    *num = sf / 2;
  } else {
   *num = sf == 50 || sf == 25 ? 25 : 30;
