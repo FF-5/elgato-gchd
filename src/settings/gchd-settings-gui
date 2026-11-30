@@ -53,48 +53,21 @@ AUDIO = ("Audio gain (dB)", "analog_audio_gain_db", -12, 12)
 # Help of each setting: the tooltip of its name and of the icon next to it
 # (the same texts as the OBS source's).
 HELP = {
-    "Profile": "Named sets of all settings. Save stores the current "
-               "settings under a new name or replaces a profile; Load "
-               "applies the chosen one; Delete removes it.",
-    "Input": "The connector to capture: HDMI, component (green, blue, red), "
-             "composite (yellow) or S-video. Component, composite and "
-             "S-video take their sound from the red and white audio input.",
-    "Output size": "The picture size of the stream. HDMI and component: the "
-                   "source's size, or a smaller one (1280x720 from 1080 "
-                   "sources, 640x480, 480x360). Composite and S-video: "
-                   "720x480 (NTSC) or 720x576 (PAL), 640x480 or 480x360. "
-                   "Smaller sizes need a lower bitrate.",
-    "HDMI color range": "For RGB sources such as a computer. Expanded "
-                        "stretches the levels (darker blacks, brighter "
-                        "whites): use it when blacks look grey. Standard "
-                        "keeps the levels as sent.",
-    "Bitrate": "The amount of data per second: higher gives a better "
-               "picture and larger files. Below 10.00 Mbit/s the bitrate "
-               "varies with the picture (VBR, the average is shown); from "
-               "10.00 it is constant (CBR). 480x360 is always VBR.",
-    "Stretch SD input": "Composite and S-video: marks the picture as "
-                        "widescreen (16:9) instead of 4:3, for a console "
-                        "set to a widescreen picture. Players then show it "
-                        "wider; the picture size stays the same.",
-    "H.264 Level 3.1": "HDMI and component, 480p, 576p and 720p sources: "
-                       "encodes the stream within H.264 level 3.1, which "
-                       "older players, phones, TVs and editing programs "
-                       "can play when they cannot play higher levels. 720p "
-                       "is then limited to 15 Mbit/s (instead of 26.25); "
-                       "480p and 576p get fewer key frames. The frame rate "
-                       "stays the source's (50 or 60 per second). Off: the "
-                       "best quality (level 4.0 for 720p, 3.0 for 480p and "
-                       "576p).",
+    "Profile": "Saves all settings under a name, to load them again later.",
+    "Input": "The connector to capture from.",
+    "Output size": "The picture size of the video. Smaller sizes need less "
+                   "bitrate.",
+    "HDMI color range": "For computers: choose Expanded if blacks look grey.",
+    "Bitrate": "Higher gives a better picture and larger files.",
+    "Stretch SD input": "Shows a widescreen (16:9) console picture at full "
+                        "width.",
+    "H.264 Level 3.1": "Makes the video playable on older devices, at a "
+                       "lower bitrate.",
     "Brightness": "Makes the picture lighter or darker.",
-    "Contrast": "The difference between dark and light parts of the "
-                "picture.",
-    "Saturation": "The strength of the colours; -100 is black and white.",
-    "Hue (degrees)": "Turns the colours around the colour wheel. Not "
-                     "available for PAL sources on composite and S-video "
-                     "(no effect there).",
-    "Audio gain (dB)": "The volume of the red and white audio input "
-                       "(component, composite, S-video), from -12 to "
-                       "+12 dB. HDMI carries its own sound.",
+    "Contrast": "The difference between dark and light parts.",
+    "Saturation": "The strength of the colours.",
+    "Hue (degrees)": "Shifts the colours.",
+    "Audio gain (dB)": "The volume of the red and white audio input.",
 }
 
 

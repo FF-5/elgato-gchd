@@ -102,7 +102,7 @@ menu_level31() {
 	local cur n
 	cur=$(ctrl_get h_264_level_3_1)
 	n=$(whiptail --title "$TITLE" --default-item "${cur:-0}" --menu \
-		"H.264 Level 3.1 (HDMI and component, 480p, 576p and 720p sources): encodes the stream within H.264 level 3.1, which older players, phones, TVs and editing programs can play when they cannot play higher levels. 720p is then limited to 15 Mbit/s (instead of 26.25); 480p and 576p get fewer key frames. The frame rate stays the source's. Off: the best quality." 17 70 2 \
+		"H.264 Level 3.1: makes the video playable on older devices, at a lower bitrate." 12 70 2 \
 		0 Off 1 On 3>&1 1>&2 2>&3) || return
 	apply "H.264 level 3.1" -c "h_264_level_3_1=$n"
 }
@@ -153,7 +153,7 @@ menu_range() {
 	local cur n
 	cur=$(ctrl_get hdmi_color_range)
 	n=$(whiptail --title "$TITLE" --default-item "${cur:-0}" --menu \
-		"HDMI color range, for RGB sources such as a computer. Expanded stretches the levels (darker blacks, brighter whites): use it when blacks look grey. Standard keeps the levels as sent." 13 70 2 \
+		"HDMI color range. For computers: choose Expanded if blacks look grey." 12 70 2 \
 		0 Standard 1 Expanded 3>&1 1>&2 2>&3) || return
 	apply "The HDMI color range" -c "hdmi_color_range=$n"
 }
@@ -162,7 +162,7 @@ menu_stretch() {
 	local cur n
 	cur=$(ctrl_get stretch_sd_input)
 	n=$(whiptail --title "$TITLE" --default-item "${cur:-0}" --menu \
-		"Stretch SD input (composite and S-video): marks the picture as widescreen (16:9) instead of 4:3, for a console set to a widescreen picture. Players then show it wider; the picture size stays the same." 13 70 2 \
+		"Stretch SD input: shows a widescreen (16:9) console picture at full width." 12 70 2 \
 		0 Off 1 On 3>&1 1>&2 2>&3) || return
 	apply "Stretch" -c "stretch_sd_input=$n"
 }

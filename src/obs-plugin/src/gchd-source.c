@@ -1366,7 +1366,7 @@ read_done:
 	p = obs_properties_add_list(props, "input", "Input", OBS_COMBO_TYPE_LIST,
 				    OBS_COMBO_FORMAT_INT);
 	obs_property_set_long_description(
-		p, "The connector to capture: HDMI, component (green, blue, red), composite (yellow) or S-video. Component, composite and S-video take their sound from the red and white audio input.");
+		p, "The connector to capture from.");
 	obs_property_list_add_int(p, "HDMI", 0);
 	obs_property_list_add_int(p, "Component", 1);
 	obs_property_list_add_int(p, "Composite", 2);
@@ -1376,7 +1376,7 @@ read_done:
 	p = obs_properties_add_list(props, "output", "Output size",
 				    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_set_long_description(
-		p, "The picture size of the stream. HDMI and component: the source's size, or a smaller one (1280x720 from 1080 sources, 640x480, 480x360). Composite and S-video: 720x480 (NTSC) or 720x576 (PAL), 640x480 or 480x360. Smaller sizes need a lower bitrate.");
+		p, "The picture size of the video. Smaller sizes need less bitrate.");
 	/* Filled for the input by gchd_settings_changed(). */
 	obs_property_list_add_int(p, "720x480 NTSC / 720x576 PAL", 0);
 	obs_property_list_add_int(p, "640x480", 1);
@@ -1387,18 +1387,18 @@ read_done:
 					    11.25, 0.01);
 	obs_property_float_set_suffix(p, " Mbit/s");
 	obs_property_set_long_description(
-		p, "The amount of data per second: higher gives a better picture and larger files. Below 10.00 Mbit/s the bitrate varies with the picture (VBR, the average is shown); from 10.00 it is constant (CBR). 480x360 is always VBR.");
+		p, "Higher gives a better picture and larger files.");
 
 	obs_property_set_long_description(
 		obs_properties_add_bool(props, "stretch", "Stretch SD input"),
-		"Composite and S-video: marks the picture as widescreen (16:9) instead of 4:3, for a console set to a widescreen picture. Players then show it wider; the picture size stays the same.");
+		"Shows a widescreen (16:9) console picture at full width.");
 	obs_property_set_long_description(
 		obs_properties_add_bool(props, "level31", "H.264 Level 3.1"),
-		"HDMI and component, 480p, 576p and 720p sources: encodes the stream within H.264 level 3.1, which older players, phones, TVs and editing programs can play when they cannot play higher levels. 720p is then limited to 15 Mbit/s (instead of 26.25); 480p and 576p get fewer key frames. The frame rate stays the source's (50 or 60 per second). Off: the best quality (level 4.0 for 720p, 3.0 for 480p and 576p).");
+		"Makes the video playable on older devices, at a lower bitrate.");
 	p = obs_properties_add_list(props, "hdmi_range", "HDMI color range",
 				    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_set_long_description(
-		p, "For RGB sources such as a computer. Expanded stretches the levels (darker blacks, brighter whites): use it when blacks look grey. Standard keeps the levels as sent.");
+		p, "For computers: choose Expanded if blacks look grey.");
 	obs_property_list_add_int(p, "Standard", 0);
 	obs_property_list_add_int(p, "Expanded", 1);
 	for (int i = 0; i < 5; i++)
@@ -1407,10 +1407,10 @@ read_done:
 	{
 		static const char *const help[5] = {
 			"Makes the picture lighter or darker.",
-			"The difference between dark and light parts of the picture.",
-			"The strength of the colours; -100 is black and white.",
-			"Turns the colours around the colour wheel. Not available for PAL sources on composite and S-video (no effect there).",
-			"The volume of the red and white audio input (component, composite, S-video), from -12 to +12 dB. HDMI carries its own sound.",
+			"The difference between dark and light parts.",
+			"The strength of the colours.",
+			"Shifts the colours.",
+			"The volume of the red and white audio input.",
 		};
 
 		for (int i = 0; i < 5; i++)
@@ -1646,7 +1646,7 @@ static void gchd_profile_props(obs_properties_t *props)
 				    OBS_COMBO_FORMAT_STRING);
 	gchd_profile_list(p);
 	obs_property_set_long_description(
-		p, "Named sets of all settings. Choose a profile, then Load applies it and Delete removes it; type a new name (or choose one to replace) and Save stores the current settings.");
+		p, "Saves all settings under a name, to load them again later. Type a new name to save a new profile.");
 	obs_properties_add_button(pp, "profile_load", "Load", gchd_profile_load);
 	obs_properties_add_button(pp, "profile_save", "Save", gchd_profile_save);
 	obs_properties_add_button(pp, "profile_delete", "Delete",
