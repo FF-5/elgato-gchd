@@ -1,3 +1,7 @@
+# T-109, second run. First run: the control, its level in the stream and
+# the conversion of 0.5 settings files and profiles passed; the frame rate
+# was asked before any capture (no source detected yet: the last one seen
+# was reported); no window to set the PS3; help texts shortened.
 # T-109: "H.264 Level 3.1" instead of "Allow 50/60 fps" (inverse sense),
 # inactive where it has no effect; help for every setting in the settings
 # window, the text menu and OBS (0.6.0).
@@ -12,15 +16,28 @@ l31_state() { v4l2-ctl -d $D -l | grep -E '^ *h_264_level_3_1 ' | grep -q 'flags
 # level FILE: the H.264 level of a stream; grab FILE: 10 s of the stream.
 level() { ffprobe -v error -select_streams v:0 -show_entries stream=level -of csv=p=0 "$1" | head -1; }
 grab() { timeout -k 3 10 head -c 40000000 < $D > "$1" 2>/dev/null; true; }
+VSTOP=/tmp/gchd-viewer-stop
+viewer_start() { rm -f $VSTOP; ( while [ ! -e $VSTOP ]; do ffplay -loglevel error -autoexit -window_title "$1" -f mpegts $D >/dev/null 2>&1; sleep 1; done ) & VIEWER=$!; sleep 3; }
+viewer_stop() { touch $VSTOP; pkill -f "window_title Elgato" 2>/dev/null; wait $VIEWER 2>/dev/null; sleep 2; }
+# ps3 MODE: the PS3 set to MODE with the window open, then the source
+# detected (DV timings of MODE's lines).
+ps3() {
+	viewer_start "Elgato component"
+	prompt "A window 'Elgato component' shows the PS3. Set the PS3's output to $1 and wait until the window shows it (close the window if it freezes; it reopens). The window closes when you press Enter."
+	viewer_stop
+	grab /tmp/t109-detect.ts
+	expect "source detected: ${1%[ip]*} lines" "Active height: ${1%[ip]*}" v4l2-ctl -d $D --get-dv-timings
+}
 reload() { sudo rmmod elgato_gchd; sleep 1; sudo modprobe elgato_gchd; sleep 3; set_input 1 >/dev/null; sleep 3; }
 
 step "install (driver, settings programs, OBS plugin)"
 run sudo rmmod elgato_gchd
 run bash "$INST" --all --yes --in-terminal < /dev/null
 expect "driver 0.6.0" "^0\.6\.0" cat /sys/module/elgato_gchd/version
-prompt "Connect the PS3 to component, set it to 720p. Unplug the Elgato and plug it in again; wait 5 s."
+prompt "Connect the PS3 to component. Unplug the Elgato and plug it in again; wait 5 s."
 set_input 1
-sleep 3
+set_fmt 1920 1080
+ps3 720p
 
 step "the control"
 expect "control h_264_level_3_1 (bool, default 0)" "h_264_level_3_1 .*\(bool\).*default=0" v4l2-ctl -d $D -l
@@ -54,25 +71,23 @@ rm -f "$PDIR/T-109 old.conf" "$PDIR/T-109 new.conf"
 set_ctrl h_264_level_3_1=0
 
 step "inactive where it has no effect"
-prompt "Set the PS3's output to 1080i (it is captured on component); wait 10 s."
-v4l2-ctl -d $D --query-dv-timings >/dev/null 2>&1
-sleep 3
+ps3 1080i
 expect "inactive with 1080i" "^inactive$" l31_state
-prompt "Set the PS3's output back to 720p; wait 10 s."
-v4l2-ctl -d $D --query-dv-timings >/dev/null 2>&1
-sleep 3
+ps3 720p
 expect "active again with 720p" "^active$" l31_state
 
 step "settings window"
 prompt "Open the settings window (System > Preferences > Hardware > Elgato Game Capture HD, or run gchd-settings-gui). Input: Component, the PS3 at 720p."
 confirm "Every setting's name has a small help icon, and resting the mouse on it shows a help text?"
-confirm "The 'H.264 Level 3.1' help explains it is for older players (720p up to 15 Mbit/s, the frame rate stays)?"
+confirm "The help texts are short and clear ('H.264 Level 3.1': playable on older devices)?"
 prompt "Switch 'H.264 Level 3.1' on in the window."
 sleep 2
 expect "the window switched the control on" "^1$" l31
-prompt "Set the PS3 to 1080i, wait 10 s, look at the window."
+ps3 1080i
+prompt "Look at the settings window (it updates within 2 s)."
 confirm "'H.264 Level 3.1' is hidden in the window with 1080i?"
-prompt "Set the PS3 back to 720p, wait 10 s, then switch 'H.264 Level 3.1' off in the window and close it."
+ps3 720p
+prompt "Switch 'H.264 Level 3.1' off in the window and close it."
 sleep 2
 expect "the window switched the control off" "^0$" l31
 
@@ -86,8 +101,8 @@ confirm "Every property has OBS's help icon and resting the mouse on it shows a 
 prompt "Switch 'H.264 Level 3.1' on in the properties, wait 2 s."
 sleep 1
 expect "OBS switched the control on" "^1$" l31
-prompt "Set the PS3 to 1080i, wait 10 s, close and open the properties again."
+prompt "Set the PS3 to 1080i and wait until OBS's preview shows it; close and open the properties again."
 confirm "'H.264 Level 3.1' is hidden in the properties with 1080i?"
-prompt "Set the PS3 back to 720p, switch 'H.264 Level 3.1' off in the properties, close OBS."
+prompt "Set the PS3 back to 720p and wait until OBS's preview shows it; switch 'H.264 Level 3.1' off in the properties, close OBS."
 sleep 1
 expect "OBS switched the control off" "^0$" l31
