@@ -1,107 +1,86 @@
-# TASK T-108 — Component: compliance, signal lost while capturing
+# TASK T-109 — "H.264 Level 3.1" instead of "Allow 50/60 fps"; help for every setting
 
 **Development-only file** (never merged to `master`, RULES B2).
 
-- **Status:** done (2026-11-29), merged into `dev` as 0.5.24
-- **From:** T-102 component deep run (suite 0.4.1, 2026-11-29): 92 PASS,
-  3 FAIL (Allow 50/60 fps: a test error, fixed in suite 0.4.2; the two
-  below). T-102 continues on `feat/test-suite` once this is merged.
-- **T-107** (stop hang): parked, see TODO "Later" (its TASK.md is in the
-  history of `feat/stop-diag`).
+- **Status:** done (2026-11-30), merged into `dev` as 0.6.0
+- **From:** T-102 component deep runs (2026-11-29/30) and the
+  maintainer's decision. T-102 continues on `feat/test-suite` once this
+  is merged.
 
 ## Why
 
-- v4l2-compliance on component: two G/S_CTRL failures (bitrate value
-  outside its range).
-- The green component cable pulled while capturing: nothing detected,
-  the stream went on with the last picture frozen. Maintainer: the
-  picture should be black while the cable is out.
+"Allow 50/60 fps" off was documented as 720p at 30 frames per second. It
+is not: the driver's capture has 60 pictures per second, a recording of
+the Windows software with the option off is 59.94 frames per second
+(maintainer, VLC), and the driver's encoder fields equal the Windows
+recording's (drvemu, 110 of 110, on and off). What the option does: for
+480p/576p/720p sources a stream within H.264 level 3.1, for older players
+(720p up to 15 Mbit/s with GOP 8, 480p/576p the long GOP); the stream
+signals 60000/1001 (by H.264 29.97, the Windows software's "30p").
+
+Maintainer: name it for what it does, "H.264 Level 3.1", on meaning level
+3.1; floating help or help icons for the settings in the settings window
+and the OBS plugin, saying how a setting helps (e.g. compatibility with
+older players).
 
 ## Goal
 
-1. v4l2-compliance on component: 0 failures.
-2. A cable pulled while capturing (component): "input N: signal lost"
-   logged, the input reporting no signal while it is out, a black
-   picture in OBS (a plain viewer keeps its last picture: no data
-   comes), the picture back by itself ("signal detected") when it is
-   put back, at 60 and 50 Hz.
+1. Control "H.264 Level 3.1" (default off), the inverse of the old one;
+   inactive (hidden in the programs) for the sources it does not change.
+2. Settings files and profiles of 0.5 keep their meaning (inverted on
+   load); OBS scenes of 0.5 converted.
+3. The frame rate reported for 720p at level 3.1 is the source's.
+4. Every setting has a help text: tooltip and icon in the settings
+   window, OBS's help icon in the plugin, the menu text in the text menu
+   (level 3.1, color range, stretch).
+5. Docs say what the option does.
 
 ## Done so far
 
-- 0.5.20: the bitrate control's range after `VIDIOC_S_DV_TIMINGS` (the
-  compliance failures); the HD poll's "no signal" logged as "signal
-  lost"; the polled values logged (debug).
-- 0.5.21: no signal recognized by the field rate (`0x9C:66/65`); black
-  picture by the colour conversion while it is gone, the capture going
-  on; the picture settings back with the same mode.
-- 0.5.22: the black colour conversion removed (no effect, see run 2);
-  detection, log lines and `V4L2_CID_DV_RX_POWER_PRESENT` 0 kept.
-- 0.5.23 (from R18): no signal from the signal flags `0x9C:2B/2A` (not
-  F8/FA) as the Windows software; then stop and detect again (start when
-  the source is back), the input reporting no signal meanwhile, so the
-  OBS source shows its black picture.
-- 0.5.24: the detection accepts a component source only with 2B/2A at
-  F8/FA and a field rate in 66/65 (it took the held timing value for a
-  source and started with the cable out, run 3).
+- 0.6.0: all of the goal (driver, gchd-profile, settings window, text
+  menu, OBS plugin, udev rule, docs). Build without warnings (driver,
+  OBS plugin); settings window rendered with a stand-in device (the
+  help icons shown).
+- Test suite 0.5.0 (`tests`): the case "H.264 Level 3.1" (active for
+  480p/576p/720p, inactive otherwise; on and off: highest bitrate, H.264
+  level in the stream, CBR, the source's frame rate); persistence with
+  level 3.1 on.
 
 ## Findings
 
-- T-108 run 1 (0.5.20, 2026-11-29): compliance 0 failures (PASS). The
-  three pulls (green at 720p60, all three cables at 720p60, green at
-  576p): no "signal lost", the last picture frozen (FAIL), the picture
-  back by itself (PASS). The polled values: `0x9C:68/67` kept the last
-  mode's value the whole time (BF58, A6B7); `0x9C:66/65` read B4A8 or
-  B459 exactly while the cable was out, BA95 (720p) / BB75 (576p) with
-  the signal. In the component deep run's detections 66/65 is BA95 in
-  every 60 Hz mode (480i ... 1080p) and BB75 in every 50 Hz mode: the
-  field rate, as on HDMI. The driver only took AD4D (the value during
-  the detection) as no signal. Data flowed all the time (the front end
-  keeps sending the last picture).
+- T-109 run 1 (0.6.0, stopped by the maintainer at step 4): PASS the
+  control (bool, default off, no allow_50_60_fps), H.264 level 31 in the
+  stream with it on and 40 off, a 0.5 settings file with allow_5060=0
+  loads as level 3.1 on and is rewritten with level31, a 0.5 profile
+  with allow_50_60_fps=0 loads as level 3.1 on, new profiles hold
+  h_264_level_3_1. FAIL the frame rate reported (30): asked before any
+  capture, no source detected yet, so the last source seen was reported
+  (a test error; "active with 720p" passed for the same reason: active
+  while no source is known). Maintainer: no window to set the PS3's
+  output (added); the help texts too long and technical: now one short
+  sentence each ("H.264 Level 3.1": makes the video playable on older
+  devices, at a lower bitrate).
 
-- T-108 run 2 (0.5.21, 2026-11-29): compliance 0 failures; all three
-  pulls: "input 1: signal lost; black picture until it is back" 1.5 s
-  after the pull, "signal detected" at the first poll after the cable
-  was back (PASS). The picture stayed frozen the whole time (10 s at
-  720p60), only a brief black picture just before it came back (FAIL).
-  So the colour conversion acts on the new frames from the source only;
-  the device repeats its stored last picture after it, and the first
-  frames after the cable was back went through the black matrix until
-  the poll restored it. The black has to come from a later stage (the
-  device's own "no signal" output or the encoder): not in any recording.
-  The dmesg WARN lines were the runner flagging "signal lost" (expected
-  here; fixed in the test file).
-
-- R18 (maintainer, 2026-11-29, 720p60, green cable pulled three times):
-  the Windows preview shows the software's own "no signal" screen, never
-  the last picture. Windows polls `0x9C:2B/2A` (F8/FA with a source,
-  B2/B2 from the pull; F8/FA in every mode of every other component
-  recording), at the first B2 writes the back-end neutral block, stops
-  (STOP, NULL), and at F8/FA configures and starts again (about 1.6 s
-  later). `66/65` and `68/67` do not change in its poll. Analysis on
-  `traces` (component analysis, signal lost while capturing).
-
-- T-108 run 3 (0.5.23, 2026-11-29): compliance PASS; at every pull the
-  poll read 2B/2A = B2/B2 and logged "signal lost; detecting again"
-  (PASS), the picture came back by itself (PASS); but the input never
-  reported no signal (FAIL) and OBS kept its last picture (FAIL). The
-  detection, run right after the stop, read 68/67 (the last mode's
-  value, held with the cable out) and 66/65 B490 ... B4BE, took it for
-  the old mode, configured and started with the cable out; that START
-  timed out after about 25 s (state-change timeout, -110, the dmesg
-  WARN lines) and the next one, with the cable back, worked. So the
-  device was never "without signal" for the input status or OBS.
-
-- T-108 run 4 (0.5.24, 2026-11-29): 15 PASS, 0 FAIL, 0 WARN.
-  Compliance 0 failures; green cable at 720p60, all three cables at
-  720p60, green cable at 576p: "signal lost" logged, the input reports
-  no signal while the cable is out, "signal detected" and the picture
-  back by itself; in OBS (576p) a black picture while the cable was out
-  and the picture back by itself. Acceptance criteria met.
+- T-109 run 2 (0.6.0, 2026-11-30): 25 PASS, 0 FAIL. The control (level
+  31 on, 40 off in the stream, the frame rate reported 60), 0.5 settings
+  files and profiles inverted, inactive with 1080i and active with 720p
+  (detected with the window open), the settings window, text menu and
+  OBS switch it and hide it with 1080i, help shown everywhere.
+  Maintainer: the help icons, not aligned with each other, do not look
+  nice; the tooltip is enough, also over the control the user
+  interacts with: icons removed, the tooltip on the name and on its
+  control (slider, list, switch; checked in a rendered window: 12 names,
+  12 controls). Maintainer: everything in en-US (driver, programs,
+  documentation, development files, communication): converted
+  (color, gray, behavior, license, analyze, signaled, canceled, labeled,
+  acknowledgment, synchronizes); the driver's machine code identical
+  (compare-objs), one log message's text changed; H.264 syntax names
+  (`colour_primaries`) keep the standard's spelling; RULES C7.
 
 ## Hardware test (maintainer)
 
-Done (run 4). The component and HDMI deep tests continue in T-102
-(`feat/test-suite`).
+Done (run 2). The tooltips on the controls are seen in the next test of
+the settings window (T-102 piece c).
 
 ## Maintainer comments
 

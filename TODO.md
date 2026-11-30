@@ -25,7 +25,7 @@ on the `traces` branch.
 
 ## Current state
 
-- `dev` (0.5.25): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
+- `dev` (0.6.0): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
   fresh start, mode changes while capturing (NTSC ~1.5 s with encoder
   restart, PAL ~0.5 s decoder-only), 60 ↔ 50 Hz changes while capturing
   (console reset, power cycle, console swap; ~1-5 s, `docs/composite.md
@@ -89,7 +89,7 @@ on the `traces` branch.
 ## Done
 
 Stage 1 (composite and S-video, 0.5.6), driver-only layout (T-070),
-licence files (T-094), installer (T-071, 0.5.7), v4l2-compliance (T-066,
+license files (T-094), installer (T-071, 0.5.7), v4l2-compliance (T-066,
 0.5.8), OBS and other applications (T-060, 0.5.9), stretch as in the
 Windows software and optional installer parts (T-096, 0.5.10), component
 input, all modes (T-051, 0.5.11), HDMI, all modes, and the bitrate as one
@@ -97,12 +97,12 @@ slider (T-050, 0.5.12), picture settings and analog audio gain (T-080,
 0.5.13), user profiles (T-091, 0.5.14), uninstall with the firmware (T-101,
 0.5.15), release logging (T-103, 0.5.16), reset of an unresponsive device (T-104,
 0.5.17), device kept running between captures and the analog fixes
-(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19), component compliance and signal lost while capturing (T-108, 0.5.24), bitrate range after a detection without capture (0.5.25). Test results: `logs/hardware-test-log.md` on the `traces` branch.
+(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19), component compliance and signal lost while capturing (T-108, 0.5.24), bitrate range after a detection without capture (0.5.25), "H.264 Level 3.1" and help for every setting (T-109, 0.6.0). Test results: `logs/hardware-test-log.md` on the `traces` branch.
 
 ## Stage 4 — Picture and audio settings (after HDMI, before the release)
 
 - [x] **T-080 (M)** Picture settings (brightness, contrast, saturation,
-      hue; HDMI/component in the colour conversion `0x9C:92`–`AA`,
+      hue; HDMI/component in the color conversion `0x9C:92`–`AA`,
       composite/S-video in the decoder `0x88:10`–`15`) and the analog audio
       gain (−12 … +12 dB, `0x94:41/4A/4B`, 1 dB per step measured) as V4L2
       controls, live without an encoder restart, remembered, in the
@@ -114,7 +114,7 @@ In this order, each its own task and branch:
 
 - [x] **T-091 (M)** User profiles: named sets of all settings (input,
       output size, bitrate of that size, stretch, Allow 50/60 fps, HDMI
-      colour range, picture settings, audio gain), per user in
+      color range, picture settings, audio gain), per user in
       `~/.config/elgato-gchd/profiles`, with `gchd-profile` (installed with
       the core); Load, Save (new name or replace, asks), Delete in the
       settings window, text menu and OBS plugin (Qt question boxes); the
@@ -139,6 +139,12 @@ In this order, each its own task and branch:
       the green cable pulled), stop, no-signal input status (OBS black),
       start again when the source is back; the detection requires the
       flags (0.5.24, 2026-11-29).
+- [x] **T-109 (M)** "H.264 Level 3.1" instead of "Allow 50/60 fps" (the
+      option never halved the frame rate: it encodes 480p/576p/720p
+      within level 3.1 for older players), inverse sense, inactive where
+      it has no effect; help for every setting in the settings window,
+      text menu and OBS plugin (tooltips); en-US everywhere (0.6.0,
+      2026-11-30).
 - [x] **T-106 (M)** The device stays initialized between captures as in
       the Windows software (stream stopped, encoder loaded); the full
       shutdown only when the driver releases an attached device
@@ -162,7 +168,7 @@ In this order, each its own task and branch:
         tests of everything for that input (every standard and source
         mode, mode and family changes while capturing, output sizes,
         stretch/allow options, bitrate modes and limits, picture settings,
-        audio gain with a level measurement, colour range, formats,
+        audio gain with a level measurement, color range, formats,
         close/reopen, unplug while capturing, settings persistence,
         compliance). Fully automated: the user is only asked to change the
         cable/input or to change the source mode while a viewer window is
@@ -321,7 +327,7 @@ a short note what was done and when (seconds) helps.
 
 | # | Recording | For | Status |
 |---|---|---|---|
-| R17 | Composite (or S-video), a **PAL** source (576i), capturing: the hue slider 0 → −180 → 0 → +180 → 0, a few seconds per position; note whether the Windows preview's colours change | the hue on PAL (R15 was NTSC) | received 2026-11-28: the same `0x88:15` writes, no effect in Windows either (device limit), analysis §9 |
+| R17 | Composite (or S-video), a **PAL** source (576i), capturing: the hue slider 0 → −180 → 0 → +180 → 0, a few seconds per position; note whether the Windows preview's colors change | the hue on PAL (R15 was NTSC) | received 2026-11-28: the same `0x88:15` writes, no effect in Windows either (device limit), analysis §9 |
 | R15 | Composite (and S-video), capturing: each picture slider 0 → −100 → 0 → +100 → 0 (hue ±180), a few seconds per position | registers of the picture settings on the analog decoder path | received 2026-11-27 (composite): `0x88:10`–`15`, analysis §8 |
 | R16 | Composite, capturing, a steady sound if possible: audio gain from 0 dB in single +1 dB steps to +12 dB, 3 s each, values noted; then down to −12 dB the same way | the positive gain codes and `0x94:41 = 57` | received 2026-11-27: the driver's codes match every step, analysis §8 |
 | R9 | One recording per picture/audio setting changed while capturing | stage 4, T-080 | recorded 2026-11-27 (brightness, contrast, saturation, hue, analog audio gain; `traces/`); positive steps confirmed by a level measurement (T-080, 2026-11-27) |

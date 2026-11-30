@@ -983,7 +983,7 @@ int gchd_probe_video_source(struct gchd *d)
 }
 
 /*
- * Colour conversion of the front end (0x9C:92-AA): a header byte, a 3 x 3
+ * Color conversion of the front end (0x9C:92-AA): a header byte, a 3 x 3
  * matrix of 15-bit two's complement coefficients (4096 = 1.0; word
  * in * 3 + out, outputs Cr, Y, Cb) and three offsets (x 64: Cr, Y, Cb),
  * 16-bit big-endian. YCbCr sources get the identity; RGB sources (HDMI) the

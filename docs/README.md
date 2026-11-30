@@ -20,7 +20,7 @@ This folder describes the USB protocol of the Elgato Game Capture HD
 
 ### Status of the information
 
-Each sequence is labelled with how it is known:
+Each sequence is labeled with how it is known:
 
 - **Observed**: recorded in USB traces of the device in operation. Ordering
   and values are as recorded.
