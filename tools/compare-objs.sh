@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the driver (src/, or dkms/ before T-070) at two git revisions and
+# Build the driver (src/driver/; src/ or dkms/ in older revisions) at two git revisions and
 # compare the generated machine code.
 #
 # Used to prove that a cleanup/refactor (renames, macros, moved code) does not
@@ -39,12 +39,16 @@ fi
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
-driver_dir() { # rev -> src or dkms (the driver moved to src/ in T-070)
-	if [ "$1" = WORKTREE ]; then
-		[ -f "$TOP/src/core.c" ] && echo src || echo dkms
-	else
-		git -C "$TOP" cat-file -e "$1:src/core.c" 2>/dev/null && echo src || echo dkms
-	fi
+driver_dir() { # rev -> src/driver, src or dkms (dkms/ before T-070, src/ until the layout change)
+	local d
+	for d in src/driver src dkms; do
+		if [ "$1" = WORKTREE ]; then
+			[ -f "$TOP/$d/core.c" ] && { echo $d; return; }
+		else
+			git -C "$TOP" cat-file -e "$1:$d/core.c" 2>/dev/null && { echo $d; return; }
+		fi
+	done
+	echo dkms
 }
 
 export_tree() { # rev dest
@@ -54,7 +58,7 @@ export_tree() { # rev dest
 	if [ "$1" = WORKTREE ]; then
 		cp -r "$TOP/$dir/." "$2/"
 	else
-		git -C "$TOP" archive "$1" "$dir" | tar -x -C "$2" --strip-components=1
+		git -C "$TOP" archive "$1" "$dir" | tar -x -C "$2" --strip-components=$(echo "$dir" | tr -cd / | wc -c | awk '{ print $1 + 1 }')
 	fi
 }
 
