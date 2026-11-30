@@ -1,4 +1,4 @@
-# Analysis 2026-11-27: HDMI modes, colour range, picture and audio settings, bitrate slider
+# Analysis 2026-11-27: HDMI modes, color range, picture and audio settings, bitrate slider
 
 Recordings (uploaded 2026-11-26/27, decoded `.ops.txt` next to them):
 
@@ -20,7 +20,7 @@ Recordings (uploaded 2026-11-26/27, decoded `.ops.txt` next to them):
 Writes and reads of device `0x9C` carry the value XOR `0xCC` (bank select
 `CC/CE/CD/4C` = banks 0/2/1/0x80; input prefix `CC/33` = `00/FF`).
 
-## 2. Colour conversion block `0x9C:92`–`0x9C:AA` (25 bytes)
+## 2. Color conversion block `0x9C:92`–`0x9C:AA` (25 bytes)
 
 Decoded (XOR `CC`): byte 0 header; then twelve 16-bit big-endian words:
 nine matrix coefficients and three offsets.
@@ -206,6 +206,6 @@ same values as the NTSC recording (R15) and the driver's
 changes it). No other device register is written for the hue.
 
 So the Windows software does exactly what the driver does, and the
-decoder's hue has no effect with a PAL source (PAL colour decoding cancels
+decoder's hue has no effect with a PAL source (PAL color decoding cancels
 phase errors line by line; hue adjustment is an NTSC feature). Hue on PAL
 is a limit of the device, not a driver problem (T-105).

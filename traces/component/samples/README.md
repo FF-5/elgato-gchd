@@ -13,7 +13,7 @@ stream (H.264 + MP2).
   20 MB, cut at the start of the last video frame; `.raw` as read): 12.5 s,
   decodes without errors.
 
-| Mode | Size | Field order | Level | Colour |
+| Mode | Size | Field order | Level | Color |
 |---|---|---|---|---|
 | 1080i | 1920 × 1080 | tt | 40 | BT.709 |
 | 720p | 1280 × 720 | progressive | 40 | BT.709 |

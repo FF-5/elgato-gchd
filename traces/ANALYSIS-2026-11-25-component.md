@@ -47,7 +47,7 @@ Fields that differ between the sequences (all others equal). `ts` is
 transport output (1: `v_ts_out_mode = 1`, 2: `v_ts_out2_mode = 1`, audio
 on the same output).
 
-| Mode | Output | fps | `v_format` | `ip` | src type | vinpelclk | GOP | B (kbit/s) max/ave/min | level / `_bl` | `system_rate` | ts | out | colour |
+| Mode | Output | fps | `v_format` | `ip` | src type | vinpelclk | GOP | B (kbit/s) max/ave/min | level / `_bl` | `system_rate` | ts | out | color |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 576i | 720×576 | 50i | 5 | 0 | 3 | 1 | 12 | 11250 / 10125 / 5625 / 2812 | 31 / 31 | 12531 | 0/0 | 1 | 6 |
 | 576p | 720×576 | 50 | 9 | 2 | 3 | 1 | 6 | 15000 / 13500 / 7500 / 3750 | 30 / 30 | 16597 | 0/0 | 1 | 6 |
@@ -59,7 +59,7 @@ on the same output).
 | 1080p30 | 1280×720 | 30 | 32 | 2 | 0 | 0 | 8 | 15000 / 13500 / 7500 / 3750 | 31 / 31 | 16562 | 60000/1001 | 1 | 1 |
 | 1080p30 | 640×480 | 30 | 32 | 2 | 0 | 0 | 8 | 11250 / 10125 / 5625 / 2812 | 30 / 30 | 12539 | 60000/1001 | 2 | 1 |
 
-`colour`: `colour_primaries` and `matrix_coefficients` (6 SMPTE 170M, 1
+`color`: `colour_primaries` and `matrix_coefficients` (6 SMPTE 170M, 1
 BT.709). The `_bl` fields carry the same size, GOP, bitrates and IP
 format as the main fields; only the level differs (31 where the main
 level is 40). All sequences CBR (`v_rate_mode 0`, `v_max_cpb_delay 3`),
@@ -68,7 +68,7 @@ profile 1, `v_gop_struct 3`.
 Readings:
 
 - "Allow 50/60fps" off halves the frame rate of 60 Hz progressive modes:
-  the stream is signalled 30000/1001 (60000/1001 per two ticks), GOP 8,
+  the stream is signaled 30000/1001 (60000/1001 per two ticks), GOP 8,
   bitrate 15000 at 1280×720. 1080p30 and the 640×480 output always use
   the 30 fps values.
 - The bitrate depends on the output size and frame rate: 11250 (720×576i,
@@ -176,7 +176,7 @@ toggled wherever available (maintainer).
 | 480p | 640×480 | on / off | 2 | 8 / 14 | 11250 / 10125 / 2812 | 30 / 31 | 12539 | 60000/1001 | 2 |
 | 480p | 480×360 | on | 2 | 8 | 15000 / 13500 / 3750 | 22 | 16562 | 60000/1001 | 2 |
 
-All with `v_in_source_type 3`, `v_vinpelclk 0`, colour 6, `v_format` 4
+All with `v_in_source_type 3`, `v_vinpelclk 0`, color 6, `v_format` 4
 (480i) / 8 (480p).
 
 Readings:
