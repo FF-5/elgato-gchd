@@ -14,8 +14,11 @@ with a steady sound), the driver's kernel messages, `v4l2-compliance`. It
 asks you only for what needs hands or eyes: connect a cable, set the
 source to a mode, unplug the device, look at a window.
 
-Parts so far: **composite**, **S-video**, **component**, **HDMI**. Still to come:
-settings window, text menu, OBS plugin, installer.
+Parts: the inputs **composite**, **S-video**, **component**, **HDMI**, and
+the programs **settings window**, **text menu**, **OBS plugin**,
+**installer**. In a program part you use the program as told (choose an
+input, move a slider, save a profile) and the suite checks the result
+through the driver.
 
 The deep test switches on the driver's detailed messages (its `debug`
 parameter) while it runs and off at the end. While the suite runs, the
@@ -45,9 +48,17 @@ kernel's messages are written to a file next to the log as they appear
   only), and runs the cases for each mode. All cases of the 60 Hz source
   run before you are asked to connect the 50 Hz source; cases for what
   you do not have are skipped (SKIP), not failed.
-- For the deep test's audio case: a steady sound (a constant tone), for
-  example a phone with a 3.5 mm to RCA cable. Without it that case is
-  skipped.
+- For the deep test's audio case (composite, S-video, component): a
+  steady sound (a constant tone), for example a phone with a 3.5 mm to
+  RCA cable. Without it that case is skipped.
+- For the program parts: the program installed (the repository's
+  installer: `--settings` for the settings window and the text menu,
+  `--obs` for the OBS plugin, and OBS itself); a source on composite for
+  the OBS picture cases. The installer part needs the driver's source
+  folder (`~/elgato-gchd`, or `--repo DIR`); its deep case uninstalls
+  everything and installs it again, which needs Elgato's
+  `GameCaptureSetup*.msi` in the source folder's `firmware/` (to extract
+  the firmware again), and is skipped without it.
 - A desktop session: a window shows the picture whenever you are asked to
   set the source or watch a change.
 

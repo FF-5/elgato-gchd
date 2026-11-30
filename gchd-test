@@ -63,8 +63,8 @@ tcase() { CASES+=("$1|$2|$3|$4|${5:-round}"); }
 . "$HERE/parts/component.sh"
 # shellcheck source=parts/hdmi.sh
 . "$HERE/parts/hdmi.sh"
-# Parts still to come (shown in the menu).
-LATER="settings window, text menu, OBS plugin, installer"
+# shellcheck source=parts/programs.sh
+. "$HERE/parts/programs.sh"
 
 # ------------------------------------------------------------ running
 
@@ -118,7 +118,6 @@ list_cases() {
 			fi
 		done
 	done
-	echo "Later: $LATER"
 }
 
 need_tools() {
@@ -188,7 +187,6 @@ menu() {
 		printf '  o) Cases that need other testers (original model, HDMI 1080i)\n'
 		printf '  l) List the cases\n'
 		printf '  q) Quit\n'
-		printf '  (still to come: %s)\n' "$LATER"
 		printf '\nChoice: '
 		read -r a
 		case "$a" in
