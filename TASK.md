@@ -372,10 +372,23 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   needs 0.6.0 (the new control). The quick count of the earlier
   captures is no longer needed.
 
+- T-109 done (0.6.0 on `dev`, 2026-11-30): "H.264 Level 3.1", tooltips
+  for every setting, en-US everywhere (RULES C7). Suite 0.5.1 (en-US).
+
 ## Hardware test (maintainer)
 
-First T-109 (TASK.md on `feat/level31`). Then component deep and HDMI
-deep with driver 0.6.0 (suite 0.5.0); the commands follow then.
+Component deep (driver 0.6.0 on `dev`, suite 0.5.1: the 60 Hz source
+first, then the 50 Hz one), then HDMI deep (the laptop; RGB):
+
+```sh
+cd ~ && git -C elgato-gchd fetch origin
+rm -rf gchd-tests && mkdir -p gchd-tests && git -C elgato-gchd archive origin/tests | tar -x -C gchd-tests
+bash gchd-tests/gchd-test --repo ~/elgato-gchd --branch dev component deep
+bash gchd-tests/gchd-test hdmi deep
+```
+
+Paste the summaries (and anything awkward); the logs and `kernel.log`
+are in `~/gchd-test-logs/`.
 
 ## Maintainer comments
 
