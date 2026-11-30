@@ -60,7 +60,7 @@ Repeated reads used by the driver:
 | `66/65`, `64/63` | 16-bit values | HDMI timing measurements; `66/65 ≈ AD4D` without a signal. |
 | `68/67` | 16-bit value | Component timing measurement. |
 | `34` (bank `CE`) | bit 2 | HDMI RGB indication. |
-| `92`–`AA` (bank `CC`) | 25 bytes | Colour conversion and picture settings ([hdmi.md §5](hdmi.md#5-colour-conversion)). |
+| `92`–`AA` (bank `CC`) | 25 bytes | Color conversion and picture settings ([hdmi.md §5](hdmi.md#5-color-conversion)). |
 | `B0` | `E8` / `E9` | Opens and closes a parameter-table write window. |
 
 ### Device `0x88` — analog video decoder

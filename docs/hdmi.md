@@ -118,7 +118,7 @@ additionally `v_rate_mode = 1` and `v_max_cpb_delay = 10`.
 The driver encodes HDMI with these output sizes and transport outputs, as
 component ([component.md §6](component.md)).
 
-## 5. Colour conversion
+## 5. Color conversion
 
 `0x9C:92`–`0x9C:AA` (bank `CC`, 25 bytes): a header byte, a 3 × 3 matrix of
 16-bit big-endian words (15-bit two's complement coefficients, 4096 = 1.0;

@@ -44,7 +44,7 @@ OBS_DECLARE_MODULE()
 
 /* Private control of the driver: "Stretch SD Input". */
 #define GCHD_CID_STRETCH (V4L2_CID_USER_BASE + 0x10f1)
-#define GCHD_CID_ALLOW_5060 (V4L2_CID_USER_BASE + 0x10f2)
+#define GCHD_CID_LEVEL31 (V4L2_CID_USER_BASE + 0x10f5)
 #define GCHD_CID_HDMI_RANGE (V4L2_CID_USER_BASE + 0x10f3)
 #define GCHD_CID_AUDIO_GAIN (V4L2_CID_USER_BASE + 0x10f4)
 
@@ -99,8 +99,9 @@ struct gchd_vals {
 	int mode;		/* V4L2_MPEG_VIDEO_BITRATE_MODE_* */
 	double rate;		/* Mbit/s as shown (VBR: average) */
 	bool stretch;
-	bool allow;		/* HDMI/component: "Allow 50/60 fps" */
-	int range;		/* HDMI colour range: 0 standard, 1 expanded */
+	bool level31;		/* HDMI/component: "H.264 Level 3.1" */
+	bool level31_off;	/* inactive (a source it does not change) */
+	int range;		/* HDMI color range: 0 standard, 1 expanded */
 	int pic[5];		/* gchd_pic[] values */
 	int src_h;		/* HDMI/component source: height, 0 unknown */
 	bool src_i;		/* interlaced */
@@ -129,7 +130,7 @@ struct gchd_src {
 				   themselves (not the user's changes) */
 	bool have_base;
 	pthread_mutex_t lock;	/* device, cur, base, dlg, apply_pending */
-	pthread_t worker;	/* applies and synchronises the settings */
+	pthread_t worker;	/* applies and synchronizes the settings */
 	bool worker_running;
 	volatile bool worker_stop;
 	bool apply_pending;
@@ -228,7 +229,7 @@ static int gchd_out_slot(const struct gchd_vals *v)
 	if (hd1080)
 		return 5;
 	if (v->src_h == 720)
-		return v->input == 1 && !v->allow ? 4 : 3;
+		return v->level31 ? 4 : 3;
 	return v->src_i ? 1 : 2;
 }
 
@@ -242,9 +243,9 @@ static bool gchd_vals_equal(const struct gchd_vals *a, const struct gchd_vals *b
 {
 	return a->input == b->input && a->output == b->output &&
 	       a->mode == b->mode &&
-	       a->stretch == b->stretch && a->allow == b->allow &&
+	       a->stretch == b->stretch && a->level31 == b->level31 &&
 	       a->src_h == b->src_h && a->src_i == b->src_i &&
-	       a->hue_off == b->hue_off &&
+	       a->hue_off == b->hue_off && a->level31_off == b->level31_off &&
 	       a->range == b->range && !memcmp(a->pic, b->pic, sizeof(a->pic)) &&
 	       (int)(a->rate * 100.0 + 0.5) == (int)(b->rate * 100.0 + 0.5);
 }
@@ -312,8 +313,8 @@ static void gchd_apply_changes(int fd, const struct gchd_vals *v,
 	}
 	if (analog && (all || v->stretch != b->stretch))
 		gchd_ctrl(fd, GCHD_CID_STRETCH, v->stretch);
-	if (!analog && (all || v->allow != b->allow))
-		gchd_ctrl(fd, GCHD_CID_ALLOW_5060, v->allow);
+	if (!analog && (all || v->level31 != b->level31))
+		gchd_ctrl(fd, GCHD_CID_LEVEL31, v->level31);
 	if (v->input == 0 && (all || v->range != b->range))
 		gchd_ctrl(fd, GCHD_CID_HDMI_RANGE, v->range);
 	for (int i = 0; i < 5; i++)
@@ -370,8 +371,8 @@ static bool gchd_read_device(const char *path, struct gchd_vals *v)
 		else if (fmt.fmt.pix.width == 1280 && fmt.fmt.pix.height == 720)
 			v->output = 3;
 	}
-	c.id = GCHD_CID_ALLOW_5060;
-	v->allow = ioctl(fd, VIDIOC_G_CTRL, &c) != 0 || c.value != 0;
+	c.id = GCHD_CID_LEVEL31;
+	v->level31 = ioctl(fd, VIDIOC_G_CTRL, &c) == 0 && c.value != 0;
 	c.id = GCHD_CID_HDMI_RANGE;
 	v->range = ioctl(fd, VIDIOC_G_CTRL, &c) == 0 && c.value != 0;
 	for (int i = 0; i < 5; i++) {
@@ -385,6 +386,10 @@ static bool gchd_read_device(const char *path, struct gchd_vals *v)
 
 		v->hue_off = ioctl(fd, VIDIOC_QUERYCTRL, &q) == 0 &&
 			     (q.flags & V4L2_CTRL_FLAG_INACTIVE);
+		/* "H.264 Level 3.1" changes only 480p/576p/720p sources. */
+		q.id = GCHD_CID_LEVEL31;
+		v->level31_off = ioctl(fd, VIDIOC_QUERYCTRL, &q) == 0 &&
+				 (q.flags & V4L2_CTRL_FLAG_INACTIVE);
 	}
 	{
 		struct v4l2_dv_timings t = { 0 };
@@ -436,8 +441,11 @@ static void gchd_vals_to_settings(const struct gchd_vals *v,
 	}
 	if (!old || v->stretch != old->stretch)
 		obs_data_set_bool(st, "stretch", v->stretch);
-	if (!old || v->allow != old->allow)
-		obs_data_set_bool(st, "allow", v->allow);
+	if (!old || v->level31 != old->level31)
+		obs_data_set_bool(st, "level31", v->level31);
+	/* Not a setting: where "H.264 Level 3.1" is shown (driver's state). */
+	if (!old || v->level31_off != old->level31_off)
+		obs_data_set_bool(st, "level31_off", v->level31_off);
 	if (!old || v->range != old->range)
 		obs_data_set_int(st, "hdmi_range", v->range);
 	for (int i = 0; i < 5; i++)
@@ -1046,7 +1054,7 @@ static void gchd_update(void *data, obs_data_t *settings)
 	s->cur.rate = obs_data_get_double(settings, "rate");
 	s->cur.mode = (int)obs_data_get_int(settings, "bitrate_mode");
 	s->cur.stretch = obs_data_get_bool(settings, "stretch");
-	s->cur.allow = obs_data_get_bool(settings, "allow");
+	s->cur.level31 = obs_data_get_bool(settings, "level31");
 	s->cur.range = (int)obs_data_get_int(settings, "hdmi_range");
 	for (int i = 0; i < 5; i++)
 		s->cur.pic[i] = (int)obs_data_get_int(settings, gchd_pic[i].key);
@@ -1070,6 +1078,14 @@ static void *gchd_create(obs_data_t *settings, obs_source_t *source)
 	s->source = source;
 	s->fd = -1;
 	pthread_mutex_init(&s->lock, NULL);
+	/* Scenes of 0.5: "Allow 50/60 fps" (allow), the inverse of
+	 * "H.264 Level 3.1". */
+	if (obs_data_has_user_value(settings, "allow")) {
+		if (!obs_data_has_user_value(settings, "level31"))
+			obs_data_set_bool(settings, "level31",
+					  !obs_data_get_bool(settings, "allow"));
+		obs_data_erase(settings, "allow");
+	}
 	/* OBS deinterlacing, once (the user can change it afterwards). */
 	if (!obs_data_get_bool(settings, "deinterlace_set")) {
 		obs_source_set_deinterlace_mode(source,
@@ -1128,7 +1144,7 @@ static void gchd_defaults(obs_data_t *settings)
 	obs_data_set_default_int(settings, "bitrate_mode",
 				 V4L2_MPEG_VIDEO_BITRATE_MODE_CBR);
 	obs_data_set_default_bool(settings, "stretch", false);
-	obs_data_set_default_bool(settings, "allow", true);
+	obs_data_set_default_bool(settings, "level31", false);
 	obs_data_set_default_string(settings, "comp_sizes", "");
 	obs_data_set_default_int(settings, "shown_input", -1);
 	obs_data_set_default_int(settings, "shown_out", -1);
@@ -1173,7 +1189,7 @@ static bool gchd_settings_changed(obs_properties_t *props, obs_property_t *p,
 	{
 		struct gchd_vals sv = { .input = input, .output = o };
 
-		sv.allow = obs_data_get_bool(settings, "allow");
+		sv.level31 = obs_data_get_bool(settings, "level31");
 		sv.src_h = (int)obs_data_get_int(settings, "src_h");
 		sv.src_i = obs_data_get_bool(settings, "src_i");
 		oslot = gchd_out_slot(&sv);
@@ -1215,7 +1231,8 @@ static bool gchd_settings_changed(obs_properties_t *props, obs_property_t *p,
 		    (comp && strcmp(first, "Source resolution") == 0 &&
 		     *obs_data_get_string(settings, "comp_sizes")))
 			gchd_output_list(out, settings, comp);
-		obs_property_set_visible(obs_properties_get(props, "allow"), comp);
+		obs_property_set_visible(obs_properties_get(props, "level31"),
+					 comp && !obs_data_get_bool(settings, "level31_off"));
 	}
 	obs_property_set_visible(obs_properties_get(props, "stretch"), analog);
 	obs_property_set_visible(obs_properties_get(props, "hdmi_range"), input == 0);
@@ -1348,6 +1365,8 @@ read_done:
 
 	p = obs_properties_add_list(props, "input", "Input", OBS_COMBO_TYPE_LIST,
 				    OBS_COMBO_FORMAT_INT);
+	obs_property_set_long_description(
+		p, "The connector to capture from.");
 	obs_property_list_add_int(p, "HDMI", 0);
 	obs_property_list_add_int(p, "Component", 1);
 	obs_property_list_add_int(p, "Composite", 2);
@@ -1356,6 +1375,8 @@ read_done:
 
 	p = obs_properties_add_list(props, "output", "Output size",
 				    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+	obs_property_set_long_description(
+		p, "The picture size of the video. Smaller sizes need less bitrate.");
 	/* Filled for the input by gchd_settings_changed(). */
 	obs_property_list_add_int(p, "720x480 NTSC / 720x576 PAL", 0);
 	obs_property_list_add_int(p, "640x480", 1);
@@ -1366,22 +1387,36 @@ read_done:
 					    11.25, 0.01);
 	obs_property_float_set_suffix(p, " Mbit/s");
 	obs_property_set_long_description(
-		p, "Below 10.00 variable (VBR, the average bitrate); from 10.00 constant (CBR); 480x360 VBR only");
+		p, "Higher gives a better picture and larger files.");
 
-	obs_properties_add_bool(props, "stretch", "Stretch SD input");
 	obs_property_set_long_description(
-		obs_properties_add_bool(props, "allow", "Allow 50/60 fps"),
-		"HDMI/component: 720p at 60 frames per second (off: 30); 480p/576p with the short GOP");
+		obs_properties_add_bool(props, "stretch", "Stretch SD input"),
+		"Shows a widescreen (16:9) console picture at full width.");
+	obs_property_set_long_description(
+		obs_properties_add_bool(props, "level31", "H.264 Level 3.1"),
+		"Makes the video playable on older devices, at a lower bitrate.");
 	p = obs_properties_add_list(props, "hdmi_range", "HDMI color range",
 				    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+	obs_property_set_long_description(
+		p, "For computers: choose Expanded if blacks look gray.");
 	obs_property_list_add_int(p, "Standard", 0);
 	obs_property_list_add_int(p, "Expanded", 1);
 	for (int i = 0; i < 5; i++)
 		obs_properties_add_int_slider(props, gchd_pic[i].key, gchd_pic[i].name,
 					      gchd_pic[i].lo, gchd_pic[i].hi, 1);
-	obs_property_set_long_description(
-		obs_properties_get(props, "audio_gain"),
-		"Gain of the analog audio input (component, composite, S-video)");
+	{
+		static const char *const help[5] = {
+			"Makes the picture lighter or darker.",
+			"The difference between dark and light parts.",
+			"The strength of the colors.",
+			"Shifts the colors.",
+			"The volume of the red and white audio input.",
+		};
+
+		for (int i = 0; i < 5; i++)
+			obs_property_set_long_description(
+				obs_properties_get(props, gchd_pic[i].key), help[i]);
+	}
 	/* Hidden while the driver marks the hue inactive (PAL source on
 	 * composite/S-video); a change is pushed by the worker, which rebuilds
 	 * the properties. */
@@ -1611,7 +1646,7 @@ static void gchd_profile_props(obs_properties_t *props)
 				    OBS_COMBO_FORMAT_STRING);
 	gchd_profile_list(p);
 	obs_property_set_long_description(
-		p, "Choose a profile, or type a name to save the current settings as a new profile");
+		p, "Saves all settings under a name, to load them again later. Type a new name to save a new profile.");
 	obs_properties_add_button(pp, "profile_load", "Load", gchd_profile_load);
 	obs_properties_add_button(pp, "profile_save", "Save", gchd_profile_save);
 	obs_properties_add_button(pp, "profile_delete", "Delete",

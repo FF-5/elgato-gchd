@@ -55,7 +55,7 @@ and re-check them before every commit.
    The last command must print nothing. Nothing that refers to these files
    may be shipped (code, `docs/`, `src/*/README.md`). `master` holds only
    the product: driver, OBS plugin and settings sources, installer, udev
-   rules, `docs/`, READMEs, credits and licences. Contributor guides and
+   rules, `docs/`, READMEs, credits and licenses. Contributor guides and
    agent instructions stay development files on `dev` (maintainer,
    2026-11-27).
 3. **Tools, tests and analysis material never enter `dev` or `master`.**
@@ -69,7 +69,7 @@ and re-check them before every commit.
    repository). Any file that came from the original project may be edited
    (maintainer 2026-11-18). Keep the credits to the original authors
    (`CREDITS.md`, README) and the original MIT copyright and permission
-   notice: they are required by the MIT licence.
+   notice: they are required by the MIT license.
 5. Never commit directly to `master`. Never force-push `dev` or `master`.
    Never rewrite published history.
 6. One feature branch per task. Merge into `dev` only when the task's
@@ -103,6 +103,13 @@ documentation.
    driver (`gchd_protocol.h`, `gchd_mailbox.h`, `gchd_transcoder_fields.h`).
 6. Development notes, open questions and discrepancies go to `TODO.md` or
    `TASK.md`, not to the documentation.
+7. **American English (en-US) everywhere** (maintainer, 2026-11-30):
+   driver source (comments, log messages), programs, documentation,
+   development files, the test suite and tools, commit messages and the
+   conversation with the maintainer: color, gray, behavior, license
+   (noun too), analyze, -ize (synchronize, initialize), signaled,
+   canceled, labeled. Names from standards keep the standard's spelling
+   (H.264 syntax elements such as `colour_primaries`).
 
 ## D. Protocol fidelity
 
@@ -131,7 +138,7 @@ documentation.
    previous simpler mode works end to end. Resolution changes (480i ↔ 240p,
    576i ↔ 288p, HDMI mode changes) are tested as soon as the modes on both
    sides work.
-8. **Refactors do not change behaviour.** Verify mechanically with the
+8. **Refactors do not change behavior.** Verify mechanically with the
    `tools` branch: `compare-objs.sh` (identical machine code) or, when an idiom
    change makes machine code differ, `compare-mailbox-ops.py` (identical USB
    operations per function). Record the tool and result in the commit message.
@@ -160,7 +167,7 @@ documentation.
    `GCHD_TRY`). No local helper macros in `.c` files.
 8. Diagnostics stay behind module parameters or `dev_dbg`.
 9. Keep `src/driver/dkms.conf` `PACKAGE_VERSION` in sync with user-visible
-   behaviour changes.
+   behavior changes.
 10. **Code comments describe only the code itself and what it does.** No
     references to traces, trace files, the Windows driver, the C++ code,
     "userspace", "the original driver" or "the reference". Sources belong in

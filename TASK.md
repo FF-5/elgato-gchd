@@ -28,7 +28,7 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
    cables/inputs or the source's mode (with a viewer window open, as with
    the PS3). Everything for that input: each source mode the tester has
    and mode changes while capturing, output sizes, stretch / Allow
-   50/60 fps / colour range, bitrate modes and limits, picture settings
+   50/60 fps / color range, bitrate modes and limits, picture settings
    and audio gain, formats, close and reopen, unplug while capturing,
    settings kept after replug and module reload, v4l2-compliance.
 4. Program tests (settings window, text menu, OBS plugin, installer): the
@@ -208,7 +208,7 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   reopen, the replug (ready message), settings after replug and reload,
   compliance. FAIL, all of the suite (fixed in 0.2.6): brightness -100 on
   the PS2's dark menu (Y 4.2 -> 1.6: a dark picture cannot get darker;
-  now also compared with +100, and a warning for dark or colourless
+  now also compared with +100, and a warning for dark or colorless
   pictures; the prompts ask for a bright screen); bitrate out of range:
   the driver refuses it (the value stays), the test wanted it limited
   (now either); 640x480 shares the bitrate of 480i/576i by design (now
@@ -221,7 +221,7 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   was noticed only as "decoder status changed while capturing" (debug),
   no "signal lost": a driver gap too (T-105 logs it now); the test still
   expects "signal lost". The brightness -100 check stays strict: a
-  picture too dark or colourless to measure makes the tester show a
+  picture too dark or colorless to measure makes the tester show a
   brighter screen once, else SKIP, never PASS (suite 0.2.7).
 - Maintainer: the composite test should run only composite tests, not
   install/uninstall. The installation at the start came from `--repo`
@@ -253,7 +253,7 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   mode change while capturing, audio gain, H.264, reopen, the green cable
   pulled, USB unplug, settings after replug and reload, compliance) and
   HDMI part (the same cases, modes 480p ... 1080p25 and 1080i for outside
-  testers; colour range of RGB sources measured, Expanded wider than
+  testers; color range of RGB sources measured, Expanded wider than
   Standard and without an encoder restart; no analog audio gain). Frame
   rates are patterns (60/1 or 60000/1001). Dry run of the component flow
   with a simulated device.
@@ -281,7 +281,7 @@ models, HDMI 1080i) and report it in an issue (maintainer, 2026-11-27).
   audio gain, H.264, reopen, unplug and persistence case PASS.
   - FAIL Allow 50/60 fps off at 720p60: a test error. The stream
     signals 60000/1001 also when it carries 30 frames per second (the
-    documented behaviour, as Windows), and the case read the signalled
+    documented behavior, as Windows), and the case read the signaled
     rate; the bitrate fell from 27.3 to 11.9 Mbit/s with the option off.
     Suite 0.4.2 counts the frames from their time stamps (checked on
     test streams: 30.0 and 59.9).

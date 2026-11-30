@@ -22,7 +22,7 @@
 # Names: letters, digits, space, '.', '_', '-'; at most 64 characters; not
 # starting with a space, '.' or '-'.
 # A profile holds: input, output size, bitrate and its mode (of the
-# profile's output size), stretch SD input, Allow 50/60 fps, HDMI color
+# profile's output size), stretch SD input, H.264 level 3.1, HDMI color
 # range, brightness, contrast, saturation, hue, analog audio gain.
 #
 # Exit status: 0 done; 1 error; 2 not all settings applied (load: a program
@@ -38,7 +38,7 @@ DIR=${XDG_CONFIG_HOME:-$HOME/.config}/elgato-gchd/profiles
 HEADER="# elgato-gchd profile 1"
 # Controls a profile holds, with their ranges.
 CONTROLS="video_bitrate_mode:0:1 video_bitrate:1:40000000
-stretch_sd_input:0:1 allow_50_60_fps:0:1 hdmi_color_range:0:1
+stretch_sd_input:0:1 h_264_level_3_1:0:1 hdmi_color_range:0:1
 brightness:-100:100 contrast:-100:100 saturation:-100:100 hue:-180:180
 analog_audio_gain_db:-12:12"
 
@@ -179,7 +179,12 @@ cmd_load() {
 		v=$(value "$f" "$k"); [ -n "$v" ] && ctrls+="$k=$v,"
 	done
 	if [ "$input" -ge 2 ]; then k=stretch_sd_input; v=$(value "$f" $k); [ -n "$v" ] && ctrls+="$k=$v,"; fi
-	if [ "$input" -le 1 ]; then k=allow_50_60_fps; v=$(value "$f" $k); [ -n "$v" ] && ctrls+="$k=$v,"; fi
+	if [ "$input" -le 1 ]; then
+		k=h_264_level_3_1; v=$(value "$f" $k)
+		# Profiles of 0.5: "Allow 50/60 fps", the inverse.
+		if [ -z "$v" ]; then v=$(value "$f" allow_50_60_fps); [[ "$v" =~ ^[01]$ ]] && v=$((1 - v)) || v=; fi
+		[ -n "$v" ] && ctrls+="$k=$v,"
+	fi
 	if [ "$input" = 0 ]; then k=hdmi_color_range; v=$(value "$f" $k); [ -n "$v" ] && ctrls+="$k=$v,"; fi
 	if [ "$input" -ge 1 ]; then k=analog_audio_gain_db; v=$(value "$f" $k); [ -n "$v" ] && ctrls+="$k=$v,"; fi
 	[ -n "$ctrls" ] && set_step "The settings" -c "${ctrls%,}"

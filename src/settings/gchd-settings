@@ -3,7 +3,7 @@
 #
 # gchd-settings: settings of the Elgato Game Capture HD (elgato_gchd
 # driver) in a text menu: input, output size, bitrate, stretch of SD input,
-# for HDMI and component "Allow 50/60 fps", for HDMI the colour range,
+# for HDMI and component "H.264 Level 3.1", for HDMI the color range,
 # picture settings, analog audio gain; profiles (named sets of all
 # settings, with gchd-profile). The driver remembers the settings.
 #
@@ -98,13 +98,19 @@ menu_comp_output() {
 	apply "The output size" -v "width=$w,height=$h"
 }
 
-menu_allow() {
+menu_level31() {
 	local cur n
-	cur=$(ctrl_get allow_50_60_fps)
-	n=$(whiptail --title "$TITLE" --default-item "${cur:-1}" --menu \
-		"Allow 50/60 fps (HDMI/component: 720p at 60, 480p/576p short GOP)" 12 60 2 \
-		1 On 0 Off 3>&1 1>&2 2>&3) || return
-	apply "Allow 50/60 fps" -c "allow_50_60_fps=$n"
+	cur=$(ctrl_get h_264_level_3_1)
+	n=$(whiptail --title "$TITLE" --default-item "${cur:-0}" --menu \
+		"H.264 Level 3.1: makes the video playable on older devices, at a lower bitrate." 12 70 2 \
+		0 Off 1 On 3>&1 1>&2 2>&3) || return
+	apply "H.264 level 3.1" -c "h_264_level_3_1=$n"
+}
+
+# The driver marks "H.264 Level 3.1" inactive for sources it does not
+# change (interlaced, 1080).
+level31_off() {
+	v4l2-ctl -d "$DEV" -l 2>/dev/null | grep -qE '^ *h_264_level_3_1 .*flags=[^ ]*inactive'
 }
 
 # Bitrate as the settings window's slider, in Mbit/s: below 10.00 variable
@@ -147,7 +153,7 @@ menu_range() {
 	local cur n
 	cur=$(ctrl_get hdmi_color_range)
 	n=$(whiptail --title "$TITLE" --default-item "${cur:-0}" --menu \
-		"HDMI color range (RGB sources)" 12 50 2 \
+		"HDMI color range. For computers: choose Expanded if blacks look gray." 12 70 2 \
 		0 Standard 1 Expanded 3>&1 1>&2 2>&3) || return
 	apply "The HDMI color range" -c "hdmi_color_range=$n"
 }
@@ -156,7 +162,7 @@ menu_stretch() {
 	local cur n
 	cur=$(ctrl_get stretch_sd_input)
 	n=$(whiptail --title "$TITLE" --default-item "${cur:-0}" --menu \
-		"Stretch SD input (composite and S-video)" 12 50 2 \
+		"Stretch SD input: shows a widescreen (16:9) console picture at full width." 12 70 2 \
 		0 Off 1 On 3>&1 1>&2 2>&3) || return
 	apply "Stretch" -c "stretch_sd_input=$n"
 }
@@ -264,14 +270,16 @@ while :; do
 	items=(profiles "Profiles: load, save, delete"
 		input "Input: ${inputs[${i:-0}]}")
 	# Output size and bitrate for every input; stretch composite/S-video;
-	# 50/60 fps HDMI and component; colour range HDMI.
+	# H.264 Level 3.1 HDMI and component (where it applies); color range
+	# HDMI.
 	if [ "${i:-0}" -ge 2 ]; then
 		items+=(output "Output size: $(size_get)"
 			bitrate "Bitrate: $(bitrate_shown)")
 	else
 		items+=(compout "Output size: $(size_get)"
-			bitrate "Bitrate: $(bitrate_shown)"
-			allow "Allow 50/60 fps: $( [ "$(ctrl_get allow_50_60_fps)" = 0 ] && echo off || echo on )")
+			bitrate "Bitrate: $(bitrate_shown)")
+		level31_off ||
+			items+=(level31 "H.264 Level 3.1: $( [ "$(ctrl_get h_264_level_3_1)" = 1 ] && echo on || echo off )")
 	fi
 	if [ "${i:-0}" = 0 ]; then
 		items+=(range "HDMI color range: $( [ "$(ctrl_get hdmi_color_range)" = 1 ] && echo Expanded || echo Standard )")
@@ -299,7 +307,7 @@ while :; do
 	gain) value_menu analog_audio_gain_db "Audio gain in dB" -12 12 ;;
 	stretch) menu_stretch ;;
 	compout) menu_comp_output ;;
-	allow) menu_allow ;;
+	level31) menu_level31 ;;
 	*) break ;;
 	esac
 done

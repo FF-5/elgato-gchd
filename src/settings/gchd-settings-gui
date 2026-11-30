@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-2.0
 """Elgato Game Capture HD settings: a window with the settings of the
 elgato_gchd driver (input, output size, bitrate, stretch of SD input, for
-HDMI and component "Allow 50/60 fps", for HDMI the colour range, picture
-settings, analog audio gain). Changes are applied at once, also while a
+HDMI and component "H.264 Level 3.1", for HDMI the color range, picture
+settings, analog audio gain), each with a short help (the tooltip of its
+name and control). Changes are applied at once, also while a
 program captures, and the driver remembers them. The window shows changes
 made by other programs (it reads the device every 1.5 s). Profiles: named
 sets of all settings, saved and loaded with gchd-profile.
@@ -49,6 +50,34 @@ PICTURE = [("Brightness", "brightness", -100, 100),
            ("Hue (degrees)", "hue", -180, 180)]
 AUDIO = ("Audio gain (dB)", "analog_audio_gain_db", -12, 12)
 
+# Help of each setting: the tooltip of its name and of its control (the
+# same texts as the OBS source's).
+HELP = {
+    "Profile": "Saves all settings under a name, to load them again later.",
+    "Input": "The connector to capture from.",
+    "Output size": "The picture size of the video. Smaller sizes need less "
+                   "bitrate.",
+    "HDMI color range": "For computers: choose Expanded if blacks look gray.",
+    "Bitrate": "Higher gives a better picture and larger files.",
+    "Stretch SD input": "Shows a widescreen (16:9) console picture at full "
+                        "width.",
+    "H.264 Level 3.1": "Makes the video playable on older devices, at a "
+                       "lower bitrate.",
+    "Brightness": "Makes the picture lighter or darker.",
+    "Contrast": "The difference between dark and light parts.",
+    "Saturation": "The strength of the colors.",
+    "Hue (degrees)": "Shifts the colors.",
+    "Audio gain (dB)": "The volume of the red and white audio input.",
+}
+
+
+def with_help(text):
+    """A setting's name, with its help as the tooltip."""
+    lab = Gtk.Label(label=text, xalign=0)
+    if text in HELP:
+        lab.set_tooltip_text(HELP[text])
+    return lab
+
 
 def profile_command():
     """gchd-profile: next to this program, else in PATH."""
@@ -89,7 +118,7 @@ class Device:
         """All settings in one call, or None when the device is gone."""
         rc, out = self.run("-I", "-V", "--list-framesizes", "MPEG", "-l", "-C",
                            "video_bitrate,video_bitrate_mode,"
-                           "stretch_sd_input,allow_50_60_fps,hdmi_color_range," +
+                           "stretch_sd_input,h_264_level_3_1,hdmi_color_range," +
                            ",".join(c[1] for c in PICTURE + [AUDIO]))
         if rc != 0:
             return None
@@ -105,7 +134,7 @@ class Device:
             "bitrate": num(r"video_bitrate:\s*(\d+)", 11250000),
             "mode": num(r"video_bitrate_mode:\s*(\d+)", 1),
             "stretch": num(r"stretch_sd_input:\s*(\d+)", 0),
-            "allow": num(r"allow_50_60_fps:\s*(\d+)", 1),
+            "level31": num(r"h_264_level_3_1:\s*(\d+)", 0),
             "range": num(r"hdmi_color_range:\s*(\d+)", 0),
             "picture": {c[1]: num(r"%s:\s*(-?\d+)" % c[1], 0)
                         for c in PICTURE + [AUDIO]},
@@ -116,6 +145,10 @@ class Device:
             # inactive).
             "hue_inactive": bool(re.search(r"^\s*hue\s.*flags=\S*inactive", out,
                                            re.M)),
+            # "H.264 Level 3.1" changes only 480p/576p/720p sources (the
+            # driver marks it inactive for the others).
+            "level31_inactive": bool(re.search(
+                r"^\s*h_264_level_3_1\s.*flags=\S*inactive", out, re.M)),
             # Output sizes the source allows (HDMI/component: source size
             # first).
             "sizes": [(int(w), int(h)) for w, h in
@@ -145,10 +178,11 @@ class Window(Gtk.Window):
         self.profiles_shown = []  # as shown (the list may be reordered)
         pbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         prow = Gtk.Box(spacing=12)
-        prow.pack_start(Gtk.Label(label="Profile", xalign=0), False, False, 0)
+        prow.pack_start(with_help("Profile"), False, False, 0)
         self.profile = Gtk.ComboBoxText()
         self.profile.set_hexpand(True)
         self.profile.connect("changed", lambda _c: self.profile_buttons())
+        self.profile.set_tooltip_text(HELP["Profile"])
         prow.pack_start(self.profile, True, True, 0)
         pbox.pack_start(prow, False, False, 0)
         brow = Gtk.Box(spacing=6, halign=Gtk.Align.END)
@@ -168,7 +202,7 @@ class Window(Gtk.Window):
         box.pack_start(grid, False, False, 0)
 
         def label(text, row):
-            lab = Gtk.Label(label=text, xalign=0)
+            lab = with_help(text)
             grid.attach(lab, 0, row, 1, 1)
             return lab
 
@@ -208,10 +242,10 @@ class Window(Gtk.Window):
         self.stretch = Gtk.Switch(halign=Gtk.Align.START)
         self.stretch.connect("notify::active", self.on_stretch)
         grid.attach(self.stretch, 1, 6, 1, 1)
-        self.allow_label = label("Allow 50/60 fps", 7)
-        self.allow = Gtk.Switch(halign=Gtk.Align.START)
-        self.allow.connect("notify::active", self.on_allow)
-        grid.attach(self.allow, 1, 7, 1, 1)
+        self.level31_label = label("H.264 Level 3.1", 7)
+        self.level31 = Gtk.Switch(halign=Gtk.Align.START)
+        self.level31.connect("notify::active", self.on_level31)
+        grid.attach(self.level31, 1, 7, 1, 1)
         # Picture settings and audio gain: sliders, applied 0.4 s after the
         # last change (or where a dragged slider is released).
         self.pic = {}
@@ -230,6 +264,11 @@ class Window(Gtk.Window):
         reset.connect("clicked", self.on_pic_reset)
         grid.attach(reset, 1, 8 + len(PICTURE) + 1, 1, 1)
         self.pic_reset = reset
+        # The help also on each control (slider, list, switch) of the row.
+        for row in range(8 + len(PICTURE) + 1):
+            name, ctrl = grid.get_child_at(0, row), grid.get_child_at(1, row)
+            if name and ctrl and name.get_tooltip_text():
+                ctrl.set_tooltip_text(name.get_tooltip_text())
         self.out_sizes = None  # HDMI/component: sizes in the output list
         self.top = None  # the output's highest bitrate in Mbit/s
 
@@ -306,8 +345,8 @@ class Window(Gtk.Window):
                 self.set_output_items([o[0] for o in OUTPUTS], None)
                 out = {(640, 480): 1, (480, 360): 2}.get(vals["size"], 0)
             self.set_active(self.output, out)
-            # Stretch: composite/S-video; 50/60 fps: HDMI and component;
-            # colour range: HDMI. The bitrate once its range is known
+            # Stretch: composite/S-video; H.264 Level 3.1: HDMI and component
+            # with a source it applies to; color range: HDMI. The bitrate once its range is known
             # (HDMI/component: once a source was seen).
             for w in (self.stretch_label, self.stretch):
                 w.set_visible(analog)
@@ -315,12 +354,12 @@ class Window(Gtk.Window):
             self.top = top / 1e6 if 0 < top < 40000000 else None
             for w in (self.rate_label, self.rate):
                 w.set_visible(self.top is not None)
-            for w in (self.allow_label, self.allow):
-                w.set_visible(hd)
+            for w in (self.level31_label, self.level31):
+                w.set_visible(hd and not vals["level31_inactive"])
             for w in (self.range_label, self.range):
                 w.set_visible(vals["input"] == 0)
-            if self.allow.get_active() != bool(vals["allow"]):
-                self.allow.set_active(bool(vals["allow"]))
+            if self.level31.get_active() != bool(vals["level31"]):
+                self.level31.set_active(bool(vals["level31"]))
             self.set_active(self.range, 1 if vals["range"] else 0)
             lo, hi = self.rate_range()
             vbr = self.mobile() or vals["mode"] == 0
@@ -378,7 +417,7 @@ class Window(Gtk.Window):
 
     def set_controls(self, on):
         for w in (self.input, self.output, self.rate, self.range,
-                  self.stretch, self.allow, self.pic_reset,
+                  self.stretch, self.level31, self.pic_reset,
                   *(sc for _lab, sc in self.pic.values())):
             w.set_sensitive(on)
         self.device_ok = on
@@ -658,9 +697,9 @@ class Window(Gtk.Window):
         self.apply_rate()
         return False
 
-    def on_allow(self, sw, _param):
-        self.apply("Allow 50/60 fps", "-c",
-                   "allow_50_60_fps=%d" % int(sw.get_active()))
+    def on_level31(self, sw, _param):
+        self.apply("H.264 level 3.1", "-c",
+                   "h_264_level_3_1=%d" % int(sw.get_active()))
 
     def on_pic(self, sc, ctrl):
         if self.loading:

@@ -990,7 +990,7 @@ int gchd_hw_init(struct gchd *d)
    return r;
 
   /*
-   * The post-download acknowledgement is a different register from the
+   * The post-download acknowledgment is a different register from the
    * state-transition completion flag above: 0900:0070.
    */
   r = gchd_reg_write16(d, GCHD_REG_POST_IDLE_FW, GCHD_SCMD_COMPLETE_BIT);
