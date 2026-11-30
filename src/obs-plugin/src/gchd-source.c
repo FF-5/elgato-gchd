@@ -1394,7 +1394,7 @@ read_done:
 		"Shows a widescreen (16:9) console picture at full width.");
 	obs_property_set_long_description(
 		obs_properties_add_bool(props, "level31", "H.264 Level 3.1"),
-		"Makes the video playable on older devices, at a lower bitrate.");
+		"Makes the video playable on older devices, at a lower bitrate (HDMI 720p: also half the frame rate).");
 	p = obs_properties_add_list(props, "hdmi_range", "HDMI color range",
 				    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_set_long_description(

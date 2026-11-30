@@ -62,7 +62,8 @@ HELP = {
     "Stretch SD input": "Shows a widescreen (16:9) console picture at full "
                         "width.",
     "H.264 Level 3.1": "Makes the video playable on older devices, at a "
-                       "lower bitrate.",
+                       "lower bitrate (HDMI 720p: also half the frame "
+                       "rate).",
     "Brightness": "Makes the picture lighter or darker.",
     "Contrast": "The difference between dark and light parts.",
     "Saturation": "The strength of the colors.",

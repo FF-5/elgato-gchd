@@ -118,6 +118,14 @@ additionally `v_rate_mode = 1` and `v_max_cpb_delay = 10`.
 The driver encodes HDMI with these output sizes and transport outputs, as
 component ([component.md §6](component.md)).
 
+"H.264 Level 3.1" (480p/576p/720p sources) programs the encoder as on
+component (720p: GOP 8, 15000 kbit/s, level 31; 480p/576p: the long
+GOP, level 31), but the timing differs: 720p gets `time_scale_l` and
+`time_scale_l_bl` 60 (50 at 50 Hz) with `num_units_in_tick` 1 on both
+streams, as the 640 × 480 output, and is encoded at half the source
+rate, 30 (25) frames per second; on component only the second stream
+signals 60000/1001 and the stream keeps the source rate.
+
 ## 5. Color conversion
 
 `0x9C:92`–`0x9C:AA` (bank `CC`, 25 bytes): a header byte, a 3 × 3 matrix of
