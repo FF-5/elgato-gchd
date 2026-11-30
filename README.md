@@ -85,7 +85,7 @@ Driver with DKMS, and the udev rule:
 
 ```sh
 sudo dkms add ./src/driver
-sudo dkms install elgato-gchd/0.6.1
+sudo dkms install elgato-gchd/0.6.2
 sudo modprobe elgato_gchd
 sudo cp udev-rules/55-elgato-gchd-device.rules udev-rules/56-elgato-gchd-settings.rules /etc/udev/rules.d/
 sudo udevadm control --reload
@@ -127,7 +127,7 @@ that do not apply to the selected input or source are hidden; each has a
 short help (the icon next to its name). For HDMI and component the window
 offers the output sizes the source allows and, for 480p, 576p and 720p
 sources, "H.264 Level 3.1" (a stream that older players, phones and TVs
-can play: 720p up to 15 Mbit/s; the frame rate stays), for HDMI
+can play: 720p up to 15 Mbit/s, on HDMI at half the frame rate), for HDMI
 the color range (Standard, Expanded). Picture settings (brightness, contrast, saturation,
 hue) and the analog audio gain (−12 … +12 dB) are offered for every input
 (the gain for the analog audio of component, composite and S-video). The

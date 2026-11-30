@@ -33,7 +33,7 @@ DKMS:
 
 ```sh
 sudo dkms add ./src/driver
-sudo dkms install elgato-gchd/0.6.1
+sudo dkms install elgato-gchd/0.6.2
 ```
 
 ## Module parameters
@@ -54,7 +54,7 @@ sudo dkms install elgato-gchd/0.6.1
 | `out_bitrate_cbr` | `0,0,0,0,0,0` | Last CBR bitrate per output mode (same order) in kbit/s, 0 automatic. |
 | `out_bitrate_vbr` | `0,0,0,0,0,0` | Last VBR bitrate per output mode (same order) in kbit/s (the control value, twice the average), 0 automatic. |
 | `hd_output` | 0 | HDMI/component output size: 0 source size, 1 640 × 480, 2 480 × 360, 3 1280 × 720 (1080 sources only; other sources give the source size). |
-| `level31` | 0 | HDMI/component: 1 encodes 480p/576p/720p sources within H.264 level 3.1 (for older players): 720p up to 15 Mbit/s with GOP 8, 480p/576p with the long GOP; the frame rate stays the source's. 0 the higher levels (720p 4.0, 480p/576p 3.0). Settings files of 0.5 give `allow_5060` instead, the inverse. |
+| `level31` | 0 | HDMI/component: 1 encodes 480p/576p/720p sources within H.264 level 3.1 (for older players): 720p up to 15 Mbit/s with GOP 8 (HDMI at half the frame rate, 30 or 25), 480p/576p with the long GOP; otherwise the frame rate stays the source's. 0 the higher levels (720p 4.0, 480p/576p 3.0). Settings files of 0.5 give `allow_5060` instead, the inverse. |
 | `hdmi_range` | 0 | HDMI color range of RGB sources: 0 standard, 1 expanded (the RGB values scaled by 255/219). |
 | `picture` | `0,0,0,0` | Brightness, contrast, saturation (−100 … 100) and hue (−180 … 180 degrees). |
 | `audio_gain` | 0 | Analog audio gain in dB (−12 … 12; component, composite, S-video). |

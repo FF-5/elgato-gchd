@@ -102,7 +102,7 @@ menu_level31() {
 	local cur n
 	cur=$(ctrl_get h_264_level_3_1)
 	n=$(whiptail --title "$TITLE" --default-item "${cur:-0}" --menu \
-		"H.264 Level 3.1: makes the video playable on older devices, at a lower bitrate." 12 70 2 \
+		"H.264 Level 3.1: makes the video playable on older devices, at a lower bitrate (HDMI 720p: also half the frame rate)." 12 70 2 \
 		0 Off 1 On 3>&1 1>&2 2>&3) || return
 	apply "H.264 level 3.1" -c "h_264_level_3_1=$n"
 }

@@ -221,7 +221,8 @@ output mode's settings. `VIDIOC_G_DV_TIMINGS` gives the mode detected last
 while none is detected.
 
 Control "H.264 Level 3.1" (default off; until 0.5 "Allow 50/60 fps", the
-inverse): on encodes 720p within level 3.1 (GOP 8, 15000 kbit/s,
+inverse): on encodes 720p within level 3.1 (HDMI: at half the source
+rate, see [hdmi.md](hdmi.md) §4; component: GOP 8, 15000 kbit/s,
 signaled 60000/1001, still 60 pictures per second) and 576p/480p with
 GOP 12/14 and level 31 (also their 640 × 480). The driver marks it
 inactive for the sources it does not change (interlaced and 1080
