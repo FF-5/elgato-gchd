@@ -1,6 +1,6 @@
 # T-108: component fixes from the component deep test (suite 0.4.1).
 # Runs 1-2 (0.5.20, 0.5.21): compliance fixed; the pull was not seen by
-# the timing registers, and a black colour conversion had no effect (the
+# the timing registers, and a black color conversion had no effect (the
 # device repeats its last picture). 0.5.23 as the Windows software
 # (recording of the green cable pulled): signal flags 0x9C:2B/2A, stop,
 # detection, start again; the input reports no signal meanwhile, and the

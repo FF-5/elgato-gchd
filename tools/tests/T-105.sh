@@ -1,4 +1,4 @@
-# T-105, second run: the hue hidden (not greyed out) with a PAL source in
+# T-105, second run: the hue hidden (not grayed out) with a PAL source in
 # the settings window, text menu and OBS plugin, also when the source
 # changes while they are open; the window's title. (Passed in the first
 # run: the driver's inactive flag with PAL / active with NTSC, the signal

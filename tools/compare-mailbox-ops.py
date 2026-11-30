@@ -14,7 +14,7 @@ tool works one level higher:
    all integer constants evaluated;
 3. drop the error plumbing (`r = ...; if (r) return r;`, GCHD_TRY wrappers,
    `do { } while (0)`), whitespace, and the names of temporary variables;
-4. diff each function's normalised body.
+4. diff each function's normalized body.
 
 Identical output means: same functions, same control flow, same mailbox
 operations with the same bytes in the same order. Anything else is printed.

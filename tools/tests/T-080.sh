@@ -44,9 +44,9 @@ sweep() {
 	for c in "contrast=-100" "contrast=100" "contrast=0"; do run v4l2-ctl -d $D -c $c; sleep 3; done
 	confirm "$2 contrast: flat, then hard, then normal?"
 	for c in "saturation=-100" "saturation=100" "saturation=0"; do run v4l2-ctl -d $D -c $c; sleep 3; done
-	confirm "$2 saturation: black and white, then very colourful, then normal?"
+	confirm "$2 saturation: black and white, then very colorful, then normal?"
 	for c in "hue=-180" "hue=180" "hue=0"; do run v4l2-ctl -d $D -c $c; sleep 3; done
-	confirm "$2 hue: colours shifted one way, then the other way, then normal?"
+	confirm "$2 hue: colors shifted one way, then the other way, then normal?"
 	viewer_stop
 	expect "$2: no encoder restart for the picture changes" "^0$" count_new "encoder restart"
 }
@@ -71,7 +71,7 @@ kept() {
 	run v4l2-ctl -d $D -c saturation=0,brightness=0
 	viewer_start $1 "Elgato $2"
 	prompt "Watch the window 'Elgato $2' again (all settings 0)."
-	confirm "$2 at 0: normal colours and brightness (like before this test)?"
+	confirm "$2 at 0: normal colors and brightness (like before this test)?"
 	viewer_stop
 }
 

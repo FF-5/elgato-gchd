@@ -10,7 +10,7 @@
 # and answers reads with the recording's values in order (the detection
 # registers 0x9C:63-68 with their last value). app.c is appended to input.i
 # and calls gchd_configure_component_exact() (or, with "hdmi",
-# gchd_configure_hdmi_exact() with the colour range RANGE, 0 standard, 1
+# gchd_configure_hdmi_exact() with the color range RANGE, 0 standard, 1
 # expanded; RX 1: receiver already set up (source mode change); ALLOW:
 # "Allow 50/60 fps") and the encoder programming. Prints the encoder
 # fields that differ from the recording (enccmp.py).

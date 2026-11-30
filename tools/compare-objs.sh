@@ -3,7 +3,7 @@
 # compare the generated machine code.
 #
 # Used to prove that a cleanup/refactor (renames, macros, moved code) does not
-# change behaviour (RULES.md C9). Identical output means identical code.
+# change behavior (RULES.md C9). Identical output means identical code.
 #
 # Usage: tools/compare-objs.sh [--relaxed] [--alias old=new ...] [OLD_REV] [NEW_REV|WORKTREE]
 #   --alias    rename symbol `old` to `new` in OLD_REV's dump (renamed functions)
@@ -82,7 +82,7 @@ dump() { # dir out
 		}' "$2.code" >"$2.code.tmp" && mv "$2.code.tmp" "$2.code"
 	fi
 	# Data: printable strings of all .rodata* sections, with source line
-	# numbers (from FORTIFY/WARN strings) normalised.
+	# numbers (from FORTIFY/WARN strings) normalized.
 	: >"$2.data"
 	for sec in $(objdump -h "$1/elgato_gchd.ko" | awk '$2 ~ /^\.rodata/ {print $2}'); do
 		objcopy -O binary --only-section="$sec" "$1/elgato_gchd.ko" "$1/sec.bin"
