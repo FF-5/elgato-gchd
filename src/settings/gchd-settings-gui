@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-2.0
 """Elgato Game Capture HD settings: a window with the settings of the
 elgato_gchd driver (input, output size, bitrate, stretch of SD input, for
-HDMI and component "H.264 Level 3.1", for HDMI the colour range, picture
-settings, analog audio gain), each with a short help (the icon next to its
-name). Changes are applied at once, also while a
+HDMI and component "H.264 Level 3.1", for HDMI the color range, picture
+settings, analog audio gain), each with a short help (the tooltip of its
+name and control). Changes are applied at once, also while a
 program captures, and the driver remembers them. The window shows changes
 made by other programs (it reads the device every 1.5 s). Profiles: named
 sets of all settings, saved and loaded with gchd-profile.
@@ -50,14 +50,14 @@ PICTURE = [("Brightness", "brightness", -100, 100),
            ("Hue (degrees)", "hue", -180, 180)]
 AUDIO = ("Audio gain (dB)", "analog_audio_gain_db", -12, 12)
 
-# Help of each setting: the tooltip of its name and of the icon next to it
-# (the same texts as the OBS source's).
+# Help of each setting: the tooltip of its name and of its control (the
+# same texts as the OBS source's).
 HELP = {
     "Profile": "Saves all settings under a name, to load them again later.",
     "Input": "The connector to capture from.",
     "Output size": "The picture size of the video. Smaller sizes need less "
                    "bitrate.",
-    "HDMI color range": "For computers: choose Expanded if blacks look grey.",
+    "HDMI color range": "For computers: choose Expanded if blacks look gray.",
     "Bitrate": "Higher gives a better picture and larger files.",
     "Stretch SD input": "Shows a widescreen (16:9) console picture at full "
                         "width.",
@@ -65,23 +65,18 @@ HELP = {
                        "lower bitrate.",
     "Brightness": "Makes the picture lighter or darker.",
     "Contrast": "The difference between dark and light parts.",
-    "Saturation": "The strength of the colours.",
-    "Hue (degrees)": "Shifts the colours.",
+    "Saturation": "The strength of the colors.",
+    "Hue (degrees)": "Shifts the colors.",
     "Audio gain (dB)": "The volume of the red and white audio input.",
 }
 
 
 def with_help(text):
-    """A setting's name with its help: the tooltip, and an icon."""
-    box = Gtk.Box(spacing=4)
+    """A setting's name, with its help as the tooltip."""
     lab = Gtk.Label(label=text, xalign=0)
-    box.pack_start(lab, False, False, 0)
     if text in HELP:
-        icon = Gtk.Image.new_from_icon_name("dialog-question-symbolic",
-                                            Gtk.IconSize.MENU)
-        box.pack_start(icon, False, False, 0)
-        box.set_tooltip_text(HELP[text])
-    return box
+        lab.set_tooltip_text(HELP[text])
+    return lab
 
 
 def profile_command():
@@ -187,6 +182,7 @@ class Window(Gtk.Window):
         self.profile = Gtk.ComboBoxText()
         self.profile.set_hexpand(True)
         self.profile.connect("changed", lambda _c: self.profile_buttons())
+        self.profile.set_tooltip_text(HELP["Profile"])
         prow.pack_start(self.profile, True, True, 0)
         pbox.pack_start(prow, False, False, 0)
         brow = Gtk.Box(spacing=6, halign=Gtk.Align.END)
@@ -268,6 +264,11 @@ class Window(Gtk.Window):
         reset.connect("clicked", self.on_pic_reset)
         grid.attach(reset, 1, 8 + len(PICTURE) + 1, 1, 1)
         self.pic_reset = reset
+        # The help also on each control (slider, list, switch) of the row.
+        for row in range(8 + len(PICTURE) + 1):
+            name, ctrl = grid.get_child_at(0, row), grid.get_child_at(1, row)
+            if name and ctrl and name.get_tooltip_text():
+                ctrl.set_tooltip_text(name.get_tooltip_text())
         self.out_sizes = None  # HDMI/component: sizes in the output list
         self.top = None  # the output's highest bitrate in Mbit/s
 
@@ -345,7 +346,7 @@ class Window(Gtk.Window):
                 out = {(640, 480): 1, (480, 360): 2}.get(vals["size"], 0)
             self.set_active(self.output, out)
             # Stretch: composite/S-video; H.264 Level 3.1: HDMI and component
-            # with a source it applies to; colour range: HDMI. The bitrate once its range is known
+            # with a source it applies to; color range: HDMI. The bitrate once its range is known
             # (HDMI/component: once a source was seen).
             for w in (self.stretch_label, self.stretch):
                 w.set_visible(analog)

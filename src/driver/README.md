@@ -55,7 +55,7 @@ sudo dkms install elgato-gchd/0.6.0
 | `out_bitrate_vbr` | `0,0,0,0,0,0` | Last VBR bitrate per output mode (same order) in kbit/s (the control value, twice the average), 0 automatic. |
 | `hd_output` | 0 | HDMI/component output size: 0 source size, 1 640 × 480, 2 480 × 360, 3 1280 × 720 (1080 sources only; other sources give the source size). |
 | `level31` | 0 | HDMI/component: 1 encodes 480p/576p/720p sources within H.264 level 3.1 (for older players): 720p up to 15 Mbit/s with GOP 8, 480p/576p with the long GOP; the frame rate stays the source's. 0 the higher levels (720p 4.0, 480p/576p 3.0). Settings files of 0.5 give `allow_5060` instead, the inverse. |
-| `hdmi_range` | 0 | HDMI colour range of RGB sources: 0 standard, 1 expanded (the RGB values scaled by 255/219). |
+| `hdmi_range` | 0 | HDMI color range of RGB sources: 0 standard, 1 expanded (the RGB values scaled by 255/219). |
 | `picture` | `0,0,0,0` | Brightness, contrast, saturation (−100 … 100) and hue (−180 … 180 degrees). |
 | `audio_gain` | 0 | Analog audio gain in dB (−12 … 12; component, composite, S-video). |
 | `stretch` | 0 | Stretch standard-definition input (composite/S-video). |
@@ -98,7 +98,7 @@ composite, S-video) are changed while capturing without an encoder restart.
 Contrast scales the luma, saturation the chroma, hue rotates the chroma
 (±61.5° at ±180 on HDMI and component), brightness moves the black level;
 on HDMI RGB sources after the RGB conversion. HDMI and component apply them
-in the colour conversion of the input front end, composite and S-video in
+in the color conversion of the input front end, composite and S-video in
 the analog decoder. The decoder's hue has no effect with a PAL source: the
 `hue` control is inactive (`V4L2_CTRL_FLAG_INACTIVE`) while composite or
 S-video has a PAL source; its value is kept for NTSC.

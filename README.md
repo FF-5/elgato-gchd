@@ -13,7 +13,7 @@ Elgato.
 | Composite | Supported: NTSC 480i/240p, PAL 576i/288p, mode changes while capturing, output sizes, bitrate |
 | S-video | Supported, as composite |
 | Component | Supported: 480i, 480p, 576i, 576p, 720p, 1080i, 1080p30, mode changes while capturing, output sizes, "H.264 Level 3.1", bitrate |
-| HDMI | Supported: 480p, 576p, 720p50/60, 1080p25/30/50/60 (1080p50/60 encoded at 25/30 frames per second), mode changes while capturing, output sizes, "H.264 Level 3.1", colour range, bitrate |
+| HDMI | Supported: 480p, 576p, 720p50/60, 1080p25/30/50/60 (1080p50/60 encoded at 25/30 frames per second), mode changes while capturing, output sizes, "H.264 Level 3.1", color range, bitrate |
 
 Supported device: Elgato Game Capture HD (USB `0fd9:005d`). The older
 revisions `0fd9:0044`, `0fd9:004e` and `0fd9:0051` are recognized but not
@@ -128,7 +128,7 @@ short help (the icon next to its name). For HDMI and component the window
 offers the output sizes the source allows and, for 480p, 576p and 720p
 sources, "H.264 Level 3.1" (a stream that older players, phones and TVs
 can play: 720p up to 15 Mbit/s; the frame rate stays), for HDMI
-the colour range (Standard, Expanded). Picture settings (brightness, contrast, saturation,
+the color range (Standard, Expanded). Picture settings (brightness, contrast, saturation,
 hue) and the analog audio gain (−12 … +12 dB) are offered for every input
 (the gain for the analog audio of component, composite and S-video). The
 hue has no effect with a PAL source on composite or S-video (a limit of the
@@ -140,7 +140,7 @@ HDMI). Without a desktop:
 ### Profiles
 
 A profile is a named set of all settings (input, output size, bitrate,
-stretch, "H.264 Level 3.1", HDMI colour range, picture settings, audio
+stretch, "H.264 Level 3.1", HDMI color range, picture settings, audio
 gain), for example one per console; the name is free (include the input
 in it if you like, "PS3 component"). The settings window, the text menu
 and the OBS plugin save, load and delete them; all use the same
@@ -213,14 +213,14 @@ and its firmware made this driver possible; see
 repository any more; it remains in the git history and in the original
 repository.
 
-## Licence
+## License
 
-The repository has two licence files:
+The repository has two license files:
 
 - [`LICENSE`](LICENSE): the GNU General Public License, version 2. The
   kernel driver and everything else in this repository are released under
   it (`MODULE_LICENSE("GPL")`).
 - [`LICENSE.MIT`](LICENSE.MIT): the MIT License of the original project
   (copyright Tolga Cakir). Parts of the driver are derived from the
-  original project's research and code; the MIT licence allows this and
+  original project's research and code; the MIT license allows this and
   requires that its copyright and permission notice stay with them.

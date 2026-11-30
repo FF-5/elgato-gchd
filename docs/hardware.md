@@ -215,7 +215,7 @@ step 24.
    multiple of 512 bytes, so the transfer is not terminated) stays in a
    pending transfer.
 4. Right after the completion is acknowledged, all pending transfers are
-   cancelled: `0x81` first, then `0x84`. The partly filled transfer is
+   canceled: `0x81` first, then `0x84`. The partly filled transfer is
    discarded. No further reads take place until the next capture start.
 
 ## 8. Shutdown (Driver)

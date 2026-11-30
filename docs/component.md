@@ -55,7 +55,7 @@ The driver configuration is implemented in `gchd_configure_component_exact()`
    | `A150` | 480p60 | 8 |
    | `9576` | 480i60 | 4 |
 
-3. Per-mode front-end programming, colour space tables (`0x9C:92`–`AA`, with
+3. Per-mode front-end programming, color space tables (`0x9C:92`–`AA`, with
    the component-specific `0B`–`0D`, `08`–`0A`, `1E`, `1F` and per-mode
    `B2`/`B5`/`03` writes), per-mode back-end table and the common back-end
    blocks.
@@ -74,7 +74,7 @@ sequences CBR (`v_rate_mode 0`, `v_max_cpb_delay 3`), High profile
 `num_units_in_tick_bl`; output 2: `v_ts_out2_mode = 1` (audio on output 2
 as well).
 
-| Source | Output | Frames/s | `v_format` | `v_ip_format` | `v_in_source_type` | `v_vinpelclk` | GOP | Bitrate B / max / ave / min (kbit/s) | Level (`_bl`) | `system_rate` | `ts` | TS output | Colour |
+| Source | Output | Frames/s | `v_format` | `v_ip_format` | `v_in_source_type` | `v_vinpelclk` | GOP | Bitrate B / max / ave / min (kbit/s) | Level (`_bl`) | `system_rate` | `ts` | TS output | Color |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 576i | 720 × 576 | 25 (50 fields) | 5 | 0 | 3 | 1 | 12 | 11250 / 10125 / 5625 / 2812 | 31 (31) | 12531 | 0 / 0 | 1 | 6 |
 | 576i | 640 × 480 | 25 | 5 | 2 | 3 | 1 | 6 | 11250 / 10125 / 5625 / 2812 | 30 (30) | 12531 | 0 / 0 | 2 | 6 |
@@ -88,7 +88,7 @@ as well).
 | 576p | 720 × 576 | 50 | 9 | 2 | 3 | 1 | 6 | 15000 / 13500 / 7500 / 3750 | 30 (30) | 16597 | 0 / 0 | 1 | 6 |
 | 576p, level 3.1 | 720 × 576 | 50 | 9 | 2 | 3 | 1 | 12 | 15000 / 13500 / 7500 / 3750 | 31 (31) | 16597 | 0 / 0 | 1 | 6 |
 | 720p | 1280 × 720 | 60 | 2 | 2 | 0 | 0 | 14 | 26250 / 23625 / 13125 / 9187 | 40 (31) | 28683 | 0 / 0 | 1 | 1 |
-| 720p, level 3.1 | 1280 × 720 | 60 (signalled 30) | 2 | 2 | 0 | 0 | 8 | 15000 / 13500 / 7500 / 3750 | 31 (31) | 16562 | 60000 / 1001 | 1 | 1 |
+| 720p, level 3.1 | 1280 × 720 | 60 (signaled 30) | 2 | 2 | 0 | 0 | 8 | 15000 / 13500 / 7500 / 3750 | 31 (31) | 16562 | 60000 / 1001 | 1 | 1 |
 | 720p | 640 × 480 | 30 | 2 | 2 | 0 | 0 | 8 | 11250 / 10125 / 5625 / 2812 | 30 (30) | 12539 | 60000 / 1001 | 2 | 1 |
 | 1080i | 1920 × 1080 | 30 (60 fields) | 0 | 0 | 0 | 0 | 14 | 30000 / 27000 / 15000 / 10500 | 40 (31) | 32655 | 0 / 0 | 1 | 1 |
 | 1080i | 1280 × 720 | 30 | 0 | 2 | 0 | 0 | 8 | 15000 / 13500 / 7500 / 3750 | 31 (31) | 16562 | 0 / 0 | 1 | 1 |
@@ -99,7 +99,7 @@ as well).
 | 1080p30 | 640 × 480 | 30 | 32 | 2 | 0 | 0 | 8 | 11250 / 10125 / 5625 / 2812 | 30 (30) | 12539 | 60000 / 1001 | 2 | 1 |
 | 1080p30 | 480 × 360 | 30 | 32 | 2 | 0 | 0 | 8 | 15000 / 13500 / 7500 / 3750 | 22 (22) | 16562 | 60000 / 1001 | 2 | 1 |
 
-Colour: `colour_primaries` and `matrix_coefficients` (6 SMPTE 170M, 1
+Color: `colour_primaries` and `matrix_coefficients` (6 SMPTE 170M, 1
 BT.709). The values are the defaults of each output size; the bitrate
 slider of the Windows software changes B (seen: 576p 8000–15000, 720p
 14000–26250 at 60 and 8000–15000 at 30 frames per second, 1080i/1080p
@@ -145,7 +145,7 @@ while capturing); the driver follows it at every capture start
    `0x65 = 88`, `0x04 = 8D`, `0x62 = 91`; pulses `0x0D = C8`, `0x0E =
    (0x98:F5 & 0x10) | 0x05` and the same with bit 0 clear, repeated until
    `0x98:F5` reads `72` (usually `05/04`, then `15/14`); `0x9C:0F = E4`.
-5. Front-end colour block (`0x08`–`0x0D`, `0x1E`/`0x1F`, `0x92`–`0xAA`).
+5. Front-end color block (`0x08`–`0x0D`, `0x1E`/`0x1F`, `0x92`–`0xAA`).
 6. Final values per mode: `0xB2` (SD `CF`, HD `CC`), `0xB5` (720p,
    1080i `CC`, others `C4`), `0x03` (576i `8C`, 576p `84`, 720p `8C`,
    1080i `0C`, 1080p `04`), `0x04 = CC`, `0xE0 = CC`; pulses again when
@@ -222,7 +222,7 @@ while none is detected.
 
 Control "H.264 Level 3.1" (default off; until 0.5 "Allow 50/60 fps", the
 inverse): on encodes 720p within level 3.1 (GOP 8, 15000 kbit/s,
-signalled 60000/1001, still 60 pictures per second) and 576p/480p with
+signaled 60000/1001, still 60 pictures per second) and 576p/480p with
 GOP 12/14 and level 31 (also their 640 × 480). The driver marks it
 inactive for the sources it does not change (interlaced and 1080
 sources). Encoder values per source, output and option as in §4. The

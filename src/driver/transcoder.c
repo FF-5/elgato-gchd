@@ -240,7 +240,7 @@ static u8 gchd_enc_source_type(const struct gchd *d)
 }
 
 struct gchd_enc_cfg {
- u16 width, height, bitrate, audio, gop, anchor, colour;
+ u16 width, height, bitrate, audio, gop, anchor, color;
  u32 max_bitrate, ave_bitrate, min_bitrate, system_rate;
  u8 profile, level, vformat;
  u8 out;   /* GCHD_OUT_STANDARD, GCHD_OUT_640X480 or GCHD_OUT_MOBILE */
@@ -330,9 +330,9 @@ static int gchd_transcoder_write_start(struct gchd *d,
  GCHD_TC_SET(d, GCHD_TC_E_MPEG_EMP, 0);
  GCHD_TC_SET(d, GCHD_TC_A_BITRATE, c->audio);
  GCHD_TC_SET(d, GCHD_TC_COLOUR_DESCRIPTION_PRESENT_FLAG, 1);
- GCHD_TC_SET(d, GCHD_TC_COLOUR_PRIMARIES, c->colour);
+ GCHD_TC_SET(d, GCHD_TC_COLOUR_PRIMARIES, c->color);
  GCHD_TC_SET(d, GCHD_TC_TRANSFER_CHARACTERISTICS, 1);
- GCHD_TC_SET(d, GCHD_TC_MATRIX_COEFFICIENTS, c->colour);
+ GCHD_TC_SET(d, GCHD_TC_MATRIX_COEFFICIENTS, c->color);
  GCHD_TC_SET(d, GCHD_TC_VIDEO_FULL_RANGE_FLAG, 0);
  GCHD_TC_SET(d, GCHD_TC_VIDEO_SIGNAL_TYPE_PRESENT_FLAG, 1);
  GCHD_TC_SET(d, GCHD_TC_VIDEO_FORMAT, 5);
@@ -375,9 +375,9 @@ static int gchd_transcoder_write_start(struct gchd *d,
  GCHD_TC_SET(d, GCHD_TC_E_MPEG_EMP_BL, 0);
  GCHD_TC_SET(d, GCHD_TC_A_BITRATE_BL, c->audio);
  GCHD_TC_SET(d, GCHD_TC_COLOUR_DESCRIPTION_PRESENT_FLAG_BL, 1);
- GCHD_TC_SET(d, GCHD_TC_COLOUR_PRIMARIES_BL, c->colour);
+ GCHD_TC_SET(d, GCHD_TC_COLOUR_PRIMARIES_BL, c->color);
  GCHD_TC_SET(d, GCHD_TC_TRANSFER_CHARACTERISTICS_BL, 1);
- GCHD_TC_SET(d, GCHD_TC_MATRIX_COEFFICIENTS_BL, c->colour);
+ GCHD_TC_SET(d, GCHD_TC_MATRIX_COEFFICIENTS_BL, c->color);
  GCHD_TC_SET(d, GCHD_TC_VIDEO_FULL_RANGE_FLAG_BL, 0);
  GCHD_TC_SET(d, GCHD_TC_VIDEO_SIGNAL_TYPE_PRESENT_FLAG_BL, 1);
  GCHD_TC_SET(d, GCHD_TC_VIDEO_FORMAT_BL, 5);
@@ -452,20 +452,20 @@ static int gchd_transcoder_program(struct gchd *d, bool start)
   * 15000. Maximum 90 %, average 50 %, minimum 0 up to 4000, 10 % below
   * 10000, 25 % above, 35 % from 26250. 60 Hz progressive sources encoded
   * at 30 frames per second (1080p30, 720p with the option off, 720p and
-  * 1080p scaled outputs) are signalled 60000/1001.
+  * 1080p scaled outputs) are signaled 60000/1001.
   */
  bool comp = gchd_hd(d);
  bool hdmi = d->input == 0;
  bool comp_sd = comp && src_height <= 576;
  bool comp_sd_p = comp_sd && !d->input_interlaced;
- bool comp_half = false;	/* half-rate timing (1080p: 25/30 frames/s; 720p level 3.1: signalled only) */
+ bool comp_half = false;	/* half-rate timing (1080p: 25/30 frames/s; 720p level 3.1: signaled only) */
  bool comp_fast = false;	/* progressive output at 50/60 frames/s */
  u32 comp_system_rate = 0;
  u8 comp_level = 0;
 
  if (comp) {
   if (out == GCHD_OUT_STANDARD) {
-   /* Component 1080p30 is signalled as half of 60 Hz; HDMI 1080p30/25
+   /* Component 1080p30 is signaled as half of 60 Hz; HDMI 1080p30/25
     * as a source of that rate. */
    comp_half = (src_height == 1080 && !d->input_interlaced &&
                 (!hdmi || fps >= 50)) ||
@@ -548,13 +548,13 @@ static int gchd_transcoder_program(struct gchd *d, bool start)
  }
 
  u32 system_rate = (1075U * ((u32)bitrate + audio)) / 1000U + 256U;
- u16 colour = d->input == 0 ? 1 : 6;
+ u16 color = d->input == 0 ? 1 : 6;
 
  if (d->input >= 2)
   system_rate = analog_system_rate;
  if (comp) {
   system_rate = comp_system_rate;
-  colour = src_height > 576 ? 1 : 6; /* BT.709 / SMPTE 170M */
+  color = src_height > 576 ? 1 : 6; /* BT.709 / SMPTE 170M */
  }
  u8 vformat;
 
@@ -569,7 +569,7 @@ static int gchd_transcoder_program(struct gchd *d, bool start)
  if (start) {
   struct gchd_enc_cfg c = {
    .width = width, .height = height, .bitrate = bitrate,
-   .audio = audio, .gop = gop, .anchor = anchor, .colour = colour,
+   .audio = audio, .gop = gop, .anchor = anchor, .color = color,
    .max_bitrate = auto_max_bitrate, .ave_bitrate = auto_average_bitrate,
    .min_bitrate = auto_min_bitrate, .system_rate = system_rate,
    .profile = profile, .level = level, .vformat = vformat,
@@ -598,7 +598,7 @@ static int gchd_transcoder_program(struct gchd *d, bool start)
  GCHD_TC_SET(d, GCHD_TC_V_IDR_INTERVAL_H,0); GCHD_TC_SET(d, GCHD_TC_V_IDR_INTERVAL_L,0);
  GCHD_TC_SET(d, GCHD_TC_V_H264_LEVEL,level); GCHD_TC_SET(d, GCHD_TC_V_H264_PROFILE,profile);
  GCHD_TC_SET(d, GCHD_TC_A_SAMPLE,0); GCHD_TC_SET(d, GCHD_TC_E_MPEG_PROTECT,0); GCHD_TC_SET(d, GCHD_TC_E_MPEG_MODE,0); GCHD_TC_SET(d, GCHD_TC_E_MPEG_COPYR,0); GCHD_TC_SET(d, GCHD_TC_E_MPEG_ORIG,1); GCHD_TC_SET(d, GCHD_TC_E_MPEG_EMP,0); GCHD_TC_SET(d, GCHD_TC_A_BITRATE,audio);
- GCHD_TC_SET(d, GCHD_TC_COLOUR_DESCRIPTION_PRESENT_FLAG,1); GCHD_TC_SET(d, GCHD_TC_COLOUR_PRIMARIES,colour); GCHD_TC_SET(d, GCHD_TC_TRANSFER_CHARACTERISTICS,1); GCHD_TC_SET(d, GCHD_TC_MATRIX_COEFFICIENTS,colour); GCHD_TC_SET(d, GCHD_TC_VIDEO_FULL_RANGE_FLAG,0); GCHD_TC_SET(d, GCHD_TC_VIDEO_SIGNAL_TYPE_PRESENT_FLAG,1); GCHD_TC_SET(d, GCHD_TC_VIDEO_FORMAT,5);
+ GCHD_TC_SET(d, GCHD_TC_COLOUR_DESCRIPTION_PRESENT_FLAG,1); GCHD_TC_SET(d, GCHD_TC_COLOUR_PRIMARIES,color); GCHD_TC_SET(d, GCHD_TC_TRANSFER_CHARACTERISTICS,1); GCHD_TC_SET(d, GCHD_TC_MATRIX_COEFFICIENTS,color); GCHD_TC_SET(d, GCHD_TC_VIDEO_FULL_RANGE_FLAG,0); GCHD_TC_SET(d, GCHD_TC_VIDEO_SIGNAL_TYPE_PRESENT_FLAG,1); GCHD_TC_SET(d, GCHD_TC_VIDEO_FORMAT,5);
  if (d->family == GCHD_FAMILY_HDNEW) { GCHD_TC_SET(d, 0x1674, 15, 1,0); GCHD_TC_SET(d, GCHD_TC_V_MAX_CPB_DELAY_BL,3); }
  GCHD_TC_SET(d, GCHD_TC_SYSTEM_RATE_TS_OUT2,system_rate); GCHD_TC_SET(d, GCHD_TC_SYSTEM_MIN_RATE_TS_OUT2,0);
  GCHD_TC_SET(d, GCHD_TC_V_CL_GOP_BL,1); GCHD_TC_SET(d, GCHD_TC_V_GOP_STRUCT_BL,anchor); GCHD_TC_SET(d, GCHD_TC_V_GOP_SIZE_BL,gop); GCHD_TC_SET(d, GCHD_TC_V_VLC_MODE_BL,0); GCHD_TC_SET(d, GCHD_TC_V_VBR_CONVERGE_MODE_BL,0); GCHD_TC_SET(d, GCHD_TC_V_RATE_MODE_BL,0);
@@ -606,7 +606,7 @@ static int gchd_transcoder_program(struct gchd *d, bool start)
  GCHD_TC_SET(d, GCHD_TC_V_HSIZE_OUT_BL,width); GCHD_TC_SET(d, GCHD_TC_V_VSIZE_OUT_BL,height); GCHD_TC_SET(d, GCHD_TC_V_IDR_INTERVAL_L_BL,0); GCHD_TC_SET(d, GCHD_TC_V_H264_LEVEL_BL,31); GCHD_TC_SET(d, GCHD_TC_V_H264_PROFILE_BL,profile);
  GCHD_TC_SET(d, GCHD_TC_TIME_SCALE_H_BL,0); GCHD_TC_SET(d, GCHD_TC_TIME_SCALE_L_BL,0); GCHD_TC_SET(d, GCHD_TC_NUM_UNITS_IN_TICK_BL,1);
  GCHD_TC_SET(d, GCHD_TC_E_MPEG_PROTECT_BL,0); GCHD_TC_SET(d, GCHD_TC_E_MPEG_MODE_BL,0); GCHD_TC_SET(d, GCHD_TC_E_MPEG_COPYR_BL,0); GCHD_TC_SET(d, GCHD_TC_E_MPEG_ORIG_BL,1); GCHD_TC_SET(d, GCHD_TC_E_MPEG_EMP_BL,0); GCHD_TC_SET(d, GCHD_TC_A_BITRATE_BL,audio);
- GCHD_TC_SET(d, GCHD_TC_COLOUR_DESCRIPTION_PRESENT_FLAG_BL,1); GCHD_TC_SET(d, GCHD_TC_COLOUR_PRIMARIES_BL,colour); GCHD_TC_SET(d, GCHD_TC_TRANSFER_CHARACTERISTICS_BL,1); GCHD_TC_SET(d, GCHD_TC_MATRIX_COEFFICIENTS_BL,colour); GCHD_TC_SET(d, GCHD_TC_VIDEO_FULL_RANGE_FLAG_BL,0); GCHD_TC_SET(d, GCHD_TC_VIDEO_SIGNAL_TYPE_PRESENT_FLAG_BL,1); GCHD_TC_SET(d, GCHD_TC_VIDEO_FORMAT_BL,5);
+ GCHD_TC_SET(d, GCHD_TC_COLOUR_DESCRIPTION_PRESENT_FLAG_BL,1); GCHD_TC_SET(d, GCHD_TC_COLOUR_PRIMARIES_BL,color); GCHD_TC_SET(d, GCHD_TC_TRANSFER_CHARACTERISTICS_BL,1); GCHD_TC_SET(d, GCHD_TC_MATRIX_COEFFICIENTS_BL,color); GCHD_TC_SET(d, GCHD_TC_VIDEO_FULL_RANGE_FLAG_BL,0); GCHD_TC_SET(d, GCHD_TC_VIDEO_SIGNAL_TYPE_PRESENT_FLAG_BL,1); GCHD_TC_SET(d, GCHD_TC_VIDEO_FORMAT_BL,5);
  /*
   * Both transport outputs enabled in the setup after the firmware INIT, as
   * recorded; a later START with only output 2 enabled does not complete

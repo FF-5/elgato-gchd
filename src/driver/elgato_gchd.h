@@ -163,9 +163,9 @@ struct gchd {
  bool bitrate_forced;
  bool signal_present;
  bool rgb_input;
- u8 hdmi_range;     /* HDMI RGB colour range: 0 standard, 1 expanded */
+ u8 hdmi_range;     /* HDMI RGB color range: 0 standard, 1 expanded */
  bool hdmi_rx_ready; /* HDMI receiver set up since the input was selected */
- bool csc_dirty;     /* colour conversion to rewrite while capturing */
+ bool csc_dirty;     /* color conversion to rewrite while capturing */
  bool audio_dirty;   /* audio gain to write while capturing */
  s8 brightness, contrast, saturation; /* -100 ... +100 */
  s16 hue;            /* degrees, -180 ... +180 */

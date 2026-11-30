@@ -238,7 +238,7 @@ module_param_named(allow_5060, gchd_set_allow_5060, uint, 0444);
 MODULE_PARM_DESC(allow_5060, "Older settings files: 'Allow 50/60 fps', the inverse of level31");
 static unsigned int gchd_set_hdmi_range;
 module_param_named(hdmi_range, gchd_set_hdmi_range, uint, 0644);
-MODULE_PARM_DESC(hdmi_range, "HDMI colour range of RGB sources: 0 standard, 1 expanded");
+MODULE_PARM_DESC(hdmi_range, "HDMI color range of RGB sources: 0 standard, 1 expanded");
 static int gchd_set_picture[4];
 static int gchd_set_picture_n;
 module_param_array_named(picture, gchd_set_picture, int, &gchd_set_picture_n, 0644);
@@ -1645,14 +1645,14 @@ static void gchd_mode_workfn(struct work_struct *work)
  int r = 0;
 
  mutex_lock(&d->lifecycle_lock);
- /* Picture settings (colour conversion on HDMI/component, decoder on
-  * composite/S-video), HDMI colour range, analog audio gain: no restart. */
+ /* Picture settings (color conversion on HDMI/component, decoder on
+  * composite/S-video), HDMI color range, analog audio gain: no restart. */
  if (READ_ONCE(d->csc_dirty) && !d->disconnected &&
      READ_ONCE(d->capture_active) && d->input_configured) {
   WRITE_ONCE(d->csc_dirty, false);
   r = gchd_hd(d) ? gchd_csc_update(d) : gchd_dec_picture(d);
   if (r)
-   dev_warn(&d->intf->dev, "colour conversion update failed: %d\n", r);
+   dev_warn(&d->intf->dev, "color conversion update failed: %d\n", r);
  }
  if (READ_ONCE(d->audio_dirty) && !d->disconnected &&
      READ_ONCE(d->capture_active) && d->input_configured && d->input >= 1) {
@@ -2951,7 +2951,7 @@ static int gchd_ctrl(struct v4l2_ctrl *c)
  case V4L2_CID_CONTRAST:
  case V4L2_CID_SATURATION:
  case V4L2_CID_HUE:
-  /* Only the colour conversion changes: no encoder restart. */
+  /* Only the color conversion changes: no encoder restart. */
   if (c->id == V4L2_CID_GCHD_HDMI_RANGE)
    d->hdmi_range = c->val;
   else if (c->id == V4L2_CID_BRIGHTNESS)

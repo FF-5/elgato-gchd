@@ -5,7 +5,7 @@ driver. It finds the device by itself, captures video and audio from the
 driver's video device and offers the device settings in the source
 properties.
 
-## Behaviour
+## Behavior
 
 - **Device:** the first video device of the `elgato_gchd` driver; found
   again after unplugging and plugging in.

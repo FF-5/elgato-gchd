@@ -42,7 +42,7 @@ A 480i source is displayed with a regular deinterlacer, for example
 The driver registers a V4L2 capture device (`/dev/videoN`) with the inputs
 HDMI (0), Component (1), Composite (2) and S-Video (3).
 
-| Item | Current behaviour |
+| Item | Current behavior |
 |---|---|
 | Pixel formats | `V4L2_PIX_FMT_H264` (default) and `V4L2_PIX_FMT_MPEG`; the selected format is kept while the device stays connected |
 | Buffer content, H.264 | Payload of one video PES packet (PID `0x1011`) per buffer, starting with the first packet that contains an SPS; no audio |

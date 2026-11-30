@@ -21,7 +21,7 @@ material.
       instructions). Those comments override the rest of `TASK.md`.
    3. **`TODO.md`**: the roadmap and the known
       differences between the driver and the traces.
-3. Act on the maintainer comments first: analyse logs, fix the driver,
+3. Act on the maintainer comments first: analyze logs, fix the driver,
    update the test steps.
 
 ## While working
@@ -44,7 +44,7 @@ material.
   branch (`git show origin/tools:tools/compare-objs.sh`).
 - Documentation (`docs/`, `src/*/README.md`, top-level `README.md`) is neutral product
   documentation (RULES C).
-- Credits and licence files: RULES B4.
+- Credits and license files: RULES B4.
 
 ## Branches
 

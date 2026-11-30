@@ -101,7 +101,7 @@ struct gchd_vals {
 	bool stretch;
 	bool level31;		/* HDMI/component: "H.264 Level 3.1" */
 	bool level31_off;	/* inactive (a source it does not change) */
-	int range;		/* HDMI colour range: 0 standard, 1 expanded */
+	int range;		/* HDMI color range: 0 standard, 1 expanded */
 	int pic[5];		/* gchd_pic[] values */
 	int src_h;		/* HDMI/component source: height, 0 unknown */
 	bool src_i;		/* interlaced */
@@ -130,7 +130,7 @@ struct gchd_src {
 				   themselves (not the user's changes) */
 	bool have_base;
 	pthread_mutex_t lock;	/* device, cur, base, dlg, apply_pending */
-	pthread_t worker;	/* applies and synchronises the settings */
+	pthread_t worker;	/* applies and synchronizes the settings */
 	bool worker_running;
 	volatile bool worker_stop;
 	bool apply_pending;
@@ -1398,7 +1398,7 @@ read_done:
 	p = obs_properties_add_list(props, "hdmi_range", "HDMI color range",
 				    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_set_long_description(
-		p, "For computers: choose Expanded if blacks look grey.");
+		p, "For computers: choose Expanded if blacks look gray.");
 	obs_property_list_add_int(p, "Standard", 0);
 	obs_property_list_add_int(p, "Expanded", 1);
 	for (int i = 0; i < 5; i++)
@@ -1408,8 +1408,8 @@ read_done:
 		static const char *const help[5] = {
 			"Makes the picture lighter or darker.",
 			"The difference between dark and light parts.",
-			"The strength of the colours.",
-			"Shifts the colours.",
+			"The strength of the colors.",
+			"Shifts the colors.",
 			"The volume of the red and white audio input.",
 		};
 
