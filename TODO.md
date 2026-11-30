@@ -25,7 +25,7 @@ on the `traces` branch.
 
 ## Current state
 
-- `dev` (0.6.0): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
+- `dev` (0.6.1): composite and S-video, NTSC 480i/240p and PAL 576i/288p,
   fresh start, mode changes while capturing (NTSC ~1.5 s with encoder
   restart, PAL ~0.5 s decoder-only), 60 ↔ 50 Hz changes while capturing
   (console reset, power cycle, console swap; ~1-5 s, `docs/composite.md
@@ -97,7 +97,7 @@ slider (T-050, 0.5.12), picture settings and analog audio gain (T-080,
 0.5.13), user profiles (T-091, 0.5.14), uninstall with the firmware (T-101,
 0.5.15), release logging (T-103, 0.5.16), reset of an unresponsive device (T-104,
 0.5.17), device kept running between captures and the analog fixes
-(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19), component compliance and signal lost while capturing (T-108, 0.5.24), bitrate range after a detection without capture (0.5.25), "H.264 Level 3.1" and help for every setting (T-109, 0.6.0). Test results: `logs/hardware-test-log.md` on the `traces` branch.
+(T-106, T-105, 0.5.18), stop diagnostics (T-107, 0.5.19), component compliance and signal lost while capturing (T-108, 0.5.24), bitrate range after a detection without capture (0.5.25), "H.264 Level 3.1" and help for every setting (T-109, 0.6.0), the bitrate control's value after a set (T-110, 0.6.1). Test results: `logs/hardware-test-log.md` on the `traces` branch.
 
 ## Stage 4 — Picture and audio settings (after HDMI, before the release)
 
@@ -145,6 +145,12 @@ In this order, each its own task and branch:
       it has no effect; help for every setting in the settings window,
       text menu and OBS plugin (tooltips); en-US everywhere (0.6.0,
       2026-11-30).
+- [x] **T-110 (S)** v4l2-compliance, bitrate control (G/S_CTRL) failing
+      on two inputs after some driver loads: a set of the volatile control
+      returned its stored value, which V4L2 never updates (the value from
+      the driver's load); the stored value now follows the bitrate in use.
+      Shown with 0.6.0 and fixed (0.6.1, 2026-11-30; T-110: 0.6.0 FAIL,
+      0.6.1 PASS after loads with the 1080i and 720p bitrates and without).
 - [x] **T-106 (M)** The device stays initialized between captures as in
       the Windows software (stream stopped, encoder loaded); the full
       shutdown only when the driver releases an attached device
@@ -294,7 +300,8 @@ In this order, each its own task and branch:
       `feat/component`, `feat/hdmi`, `feat/picture-audio`, `feat/profiles`,
       `feat/uninstall-firmware`, `feat/release-logging`, `feat/device-reset`,
       `feat/analog-fixes`, `feat/keep-running`, `feat/stop-diag`,
-      `fix/component-signal`, `fix/compliance-allow`, `feat/level31`.
+      `fix/component-signal`, `fix/compliance-allow`, `feat/level31`,
+      `fix/bitrate-cur`.
 - [ ] HDMI 1080i: not testable (the PS3 fails HDCP on the device; no
       laptop offers 1080i); detection value and encoder values from the
       component 1080i and the older code (maintainer, 2026-11-27).
